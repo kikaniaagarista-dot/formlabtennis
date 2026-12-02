@@ -85,12 +85,25 @@ class MidtransService
                 'email'      => $user?->email,
             ],
             // Hanya tampilkan GoPay dan QRIS.
-            'enabled_payments' => ['gopay', 'other_qris'],
+            // Metode yang ditampilkan: GoPay, QRIS, dan Virtual Account bank.
+            'enabled_payments' => [
+                'gopay', 'other_qris',
+                'bni_va', 'bri_va', 'echannel', 'permata_va', 'cimb_va',
+            ],
             // Transaksi Midtrans ikut habis bersamaan dengan timer booking.
             'expiry' => [
                 'start_time' => $startTime->format('Y-m-d H:i:s O'),
                 'unit'       => 'minutes',
                 'duration'   => $remainingMinutes,
+            ],
+                        // Setelah bayar, Midtrans mengembalikan member ke halaman payment FORMLAB
+            // (bukan ke halaman contoh bawaan Midtrans).
+            'callbacks' => [
+                'finish' => route('member.booking.payment', $booking->id),
+            ],
+            'gopay' => [
+                'enable_callback' => true,
+                'callback_url'    => route('member.booking.payment', $booking->id),
             ],
         ];
 

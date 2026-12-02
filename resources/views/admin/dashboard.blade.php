@@ -16,6 +16,12 @@
         <p>ADMIN PANEL</p>
 
         <a href="/admin" class="active">Dashboard</a>
+        <a href="/admin/notifications">
+             Notifications
+            @if($unread = auth()->user()->unreadNotifications()->count())
+                <span class="notif-badge">{{ $unread }}</span>
+            @endif
+        </a>
         <a href="/admin/bookings">Bookings</a>
         <a href="/admin/members">Members</a>
         <a href="/admin/classes">Classes</a>
@@ -69,6 +75,23 @@
                 <p>Pending Payment</p>
                 <h2>Rp {{ number_format($pendingPayment, 0, ',', '.') }}</h2>
             </div>
+        </div>
+        
+        {{-- NOTIFIKASI TERBARU --}}
+        <div class="notif-panel">
+            <div class="notif-header">
+                <h3>
+                    Latest Notifications
+                    @if($unread = auth()->user()->unreadNotifications()->count())
+                        <span class="notif-badge">{{ $unread }} new</span>
+                    @endif
+                </h3>
+                <a href="/admin/notifications" class="notif-link">View all</a>
+            </div>
+
+            @include('admin.partials.notification-list', [
+                'items' => auth()->user()->notifications()->take(5)->get(),
+            ])
         </div>
 
     </main>

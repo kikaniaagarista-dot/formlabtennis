@@ -6,6 +6,7 @@ use App\Models\ClassSchedule;
 use App\Models\TennisClass;
 use App\Models\TrainingLocation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
 class ClassScheduleController extends Controller
@@ -181,6 +182,17 @@ class ClassScheduleController extends Controller
 
         $schedule->update($validated);
 
+        DB::transaction(function () use ($schedule, $validated) {
+            $schedule->update($validated);
+
+            // Booking yang menyimpan tanggal/jam jadwal ini ikut diperbarui,
+            // supaya yang dilihat member dan admin tetap sama dengan jadwalnya.
+            $schedule->bookings()->update([
+                'booking_date' => $schedule->schedule_date->format('Y-m-d'),
+                'booking_time' => $schedule->start_time,
+            ]);
+        });
+
         return redirect()
             ->route('admin.schedules.index')
             ->with('success', 'Jadwal berhasil diperbarui!');
@@ -188,17 +200,40 @@ class ClassScheduleController extends Controller
 
     public function destroy(ClassSchedule $schedule)
     {
-        if ($schedule->bookings()->exists()) {
-            return back()->with(
-                'error',
-                'Jadwal tidak bisa dihapus karena sudah memiliki booking.'
-            );
-        }
+        // 1. Booking aktif (belum dibatalkan) yang memakai jadwal ini,
+        //    baik booking per-pertemuan (jalur 1) maupun paket 4/6 sesi (jalur 2).
+        $activeBookingIds = $schedule->bookingsMany()
+            ->where('bookings.status', '!=', 'cancelled')
+            ->pluck('bookings.id')
+            ->merge(
+                $schedule->bookings()->where('status', '!=', 'cancelled')->pluck('id')
+            )
+            ->unique()
+            ->sort()
+            ->values();
 
-        $schedule->delete();
+        $isUpcoming = $schedule->schedule_date->isToday() || $schedule->schedule_date->isFuture();
+
+        DB::transaction(function () use ($schedule) {
+            // 2. Lepas ikatan jalur 2 (data booking & pembayaran TETAP disimpan).
+            DB::table('booking_schedules')->where('schedule_id', $schedule->id)->delete();
+
+            // 3. Hapus jadwal. Jalur 1 (bookings.schedule_id) otomatis dikosongkan database.
+            $schedule->delete();
+        });
+
+        $message = 'Jadwal berhasil dihapus!';
+
+        // 4. Jadwal yang belum berlangsung tapi sudah ada yang booking → ingatkan admin.
+        if ($isUpcoming && $activeBookingIds->isNotEmpty()) {
+            $message .= ' Perhatian: jadwal ini dipakai booking aktif #'
+                . $activeBookingIds->implode(', #')
+                . '. Data booking & pembayarannya tetap tersimpan. '
+                . 'Hubungi member tersebut untuk reschedule atau refund.';
+        }
 
         return redirect()
             ->route('admin.schedules.index')
-            ->with('success', 'Jadwal berhasil dihapus!');
+            ->with('success', $message);
     }
 }

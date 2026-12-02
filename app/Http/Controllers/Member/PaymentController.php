@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Member;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Services\MidtransService;
+use App\Support\AdminNotifier;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -54,6 +55,47 @@ class PaymentController extends Controller
         return response()->json([
             'snap_token' => $transaction->snap_token,
             'order_id'   => $transaction->order_id,
+        ]);
+ 
+    }
+
+    
+    /**
+     * Dipanggil halaman pembayaran setelah jendela Midtrans selesai.
+     * Menanyakan status langsung ke server Midtrans, supaya booking langsung
+     * terkonfirmasi walaupun kabar (webhook) dari Midtrans terlambat atau tidak sampai.
+     */
+    public function syncStatus($id, MidtransService $midtrans)
+    {
+        $booking = Booking::where('user_id', Auth::id())->findOrFail($id);
+
+        if ($booking->payment_status !== 'paid') {
+            $transaction = $booking->paymentTransactions()->latest()->first();
+
+            if ($transaction) {
+                try {
+                    $status = $midtrans->fetchStatus($transaction->order_id);
+
+                    if (($status['order_id'] ?? null) === $transaction->order_id) {
+                        $result = $midtrans->applyStatus($status);
+
+                        AdminNotifier::handlePaymentResult($booking, $status, $result);
+                    }
+                } catch (\Throwable $e) {
+                    // Belum ada status di Midtrans / gangguan sementara: biarkan, webhook tetap jalan.
+                    Log::info('Midtrans: sync status belum berhasil', [
+                        'booking_id' => $booking->id,
+                        'error'      => $e->getMessage(),
+                    ]);
+                }
+
+                $booking->refresh();
+            }
+        }
+
+        return response()->json([
+            'status'         => $booking->status,
+            'payment_status' => $booking->payment_status,
         ]);
     }
 }

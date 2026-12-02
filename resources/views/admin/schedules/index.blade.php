@@ -240,10 +240,20 @@
                                         Edit
                                     </a>
 
+                                    @php
+                                        $activeCount = $schedule->bookingsMany()
+                                            ->where('bookings.status', '!=', 'cancelled')
+                                            ->count();
+                                        $isUpcoming = $schedule->schedule_date->isToday() || $schedule->schedule_date->isFuture();
+                                        $confirmText = ($isUpcoming && $activeCount > 0)
+                                            ? "Jadwal ini masih dipakai {$activeCount} booking aktif yang BELUM berlangsung. Data booking & pembayaran tetap tersimpan, tapi member perlu dihubungi untuk reschedule/refund. Tetap hapus jadwal ini?"
+                                            : 'Yakin ingin menghapus jadwal ini?';
+                                    @endphp
+
                                     <form action="{{ route('admin.schedules.destroy', $schedule->id) }}"
                                           method="POST"
                                           style="display:inline;"
-                                          onsubmit="return confirm('Yakin ingin menghapus jadwal ini?')">
+                                          onsubmit="return confirm(@js($confirmText))">
 
                                         @csrf
                                         @method('DELETE')

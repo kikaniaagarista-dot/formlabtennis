@@ -80,6 +80,12 @@
         <p>ADMIN PANEL</p>
 
         <a href="/admin">Dashboard</a>
+        <a href="/admin/notifications">
+            Notifications
+            @if($unread = auth()->user()->unreadNotifications()->count())
+                <span class="notif-badge">{{ $unread }}</span>
+            @endif
+        </a>
         <a href="/admin/bookings">Bookings</a>
         <a href="/admin/members">Members</a>
         <a href="/admin/classes">Classes</a>

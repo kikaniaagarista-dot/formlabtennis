@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\PaymentTransaction;
 use App\Services\MidtransService;
+use App\Support\AdminNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+
 
 class MidtransNotificationController extends Controller
 {
@@ -57,6 +59,16 @@ class MidtransNotificationController extends Controller
             'result'   => $result,
         ]);
 
+        // 5. Kabari admin dan member.
+        $this->notifyAdmin($orderId, $status, $result);
+
         return response()->json(['message' => 'ok', 'result' => $result]);
+    }  
+    
+    private function notifyAdmin(string $orderId, array $status, string $result): void
+    {
+        $booking = PaymentTransaction::where('order_id', $orderId)->first()?->booking;
+
+        AdminNotifier::handlePaymentResult($booking, $status, $result);
     }
 }

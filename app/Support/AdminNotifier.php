@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Booking;
 use App\Models\User;
 use App\Notifications\AdminAlert;
+use App\Notifications\PaymentReceipt;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -16,6 +17,54 @@ use Illuminate\Support\Facades\Notification;
  */
 class AdminNotifier
 {
+        /**
+     * Dipanggil setiap ada hasil status dari Midtrans (webhook ATAU cek manual).
+     * Karena applyStatus() hanya mengembalikan 'paid' sekali per booking,
+     * notifikasi dan email tidak akan terkirim dobel.
+     */
+    public static function handlePaymentResult(?Booking $booking, array $status, string $result): void
+    {
+        if (! $booking) {
+            return;
+        }
+
+        $txStatus = $status['transaction_status'] ?? '';
+        $method   = $status['payment_type'] ?? null;
+
+        if (in_array($result, ['paid', 'paid_restored'], true)) {
+            self::paymentReceived($booking, $method);
+            self::memberReceipt($booking, $method);
+        } elseif ($result === 'needs_review') {
+            self::needsReview($booking);
+        } elseif ($result === 'updated' && in_array($txStatus, ['deny', 'cancel', 'failure'], true)) {
+            self::paymentFailed($booking, match ($txStatus) {
+                'deny'   => 'denied',
+                'cancel' => 'cancelled',
+                default  => 'failed',
+            });
+        }
+    }
+
+    /**
+     * Email bukti bayar ke member.
+     */
+    public static function memberReceipt(Booking $booking, ?string $method = null): void
+    {
+        if (! config('admin_notifications.member_receipt', true)) {
+            return;
+        }
+
+        DB::afterCommit(function () use ($booking, $method) {
+            try {
+                $booking->user?->notify(new PaymentReceipt($booking->fresh(), $method));
+            } catch (\Throwable $e) {
+                Log::warning('Member receipt email failed', [
+                    'booking_id' => $booking->id,
+                    'error'      => $e->getMessage(),
+                ]);
+            }
+        });
+    }
     public static function newBooking(Booking $booking): void
     {
         self::send(

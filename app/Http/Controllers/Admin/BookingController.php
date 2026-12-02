@@ -3,7 +3,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\PaymentTransaction;
+use App\Support\AdminNotifier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class BookingController extends Controller
 {
@@ -49,13 +52,54 @@ class BookingController extends Controller
             'payment_status' => 'required|in:unpaid,paid',
         ]);
 
-        $booking->update([
-            'status' => $request->status,
-            'payment_status' => $request->payment_status,
-        ]);
+        $wasPaid  = $booking->payment_status === 'paid';
+        $nowPaid  = $request->payment_status === 'paid';
+        $status   = $request->status;
+        $message  = 'Booking updated successfully!';
+
+        // Admin baru saja menandai LUNAS → booking otomatis CONFIRMED.
+        if (! $wasPaid && $nowPaid) {
+            $status = 'confirmed';
+            $message = 'Payment marked as paid. Booking #' . $booking->id . ' is now confirmed.';
+
+            if (! $this->hasRoomFor($booking)) {
+                $message .= ' Warning: this schedule is now over capacity. Please check it.';
+            }
+        }
+
+        DB::transaction(function () use ($booking, $request, $status, $wasPaid, $nowPaid) {
+            $booking->update([
+                'status'              => $status,
+                'payment_status'      => $request->payment_status,
+                'payment_verified_at' => $nowPaid ? ($booking->payment_verified_at ?? now()) : null,
+            ]);
+
+            // Catat pembayaran manual supaya ikut muncul di halaman Payments & total pemasukan.
+            if (! $wasPaid && $nowPaid && ! $booking->paymentTransactions()->whereNotNull('paid_at')->exists()) {
+                PaymentTransaction::create([
+                    'booking_id'         => $booking->id,
+                    'order_id'           => 'MANUAL-' . $booking->id . '-' . now()->format('YmdHis'),
+                    'payment_type'       => 'manual',
+                    'gross_amount'       => $booking->total_price,
+                    'transaction_status' => 'settlement',
+                    'transaction_time'   => now(),
+                    'paid_at'            => now(),
+                ]);
+            }
+
+            // Admin membatalkan status lunas → hapus catatan pembayaran manualnya.
+            if ($wasPaid && ! $nowPaid) {
+                $booking->paymentTransactions()->where('order_id', 'like', 'MANUAL-%')->delete();
+            }
+        });
+
+        // Kirim email bukti bayar ke member.
+        if (! $wasPaid && $nowPaid) {
+            AdminNotifier::memberReceipt($booking->fresh(), 'manual qris');
+        }
 
         return redirect('/admin/bookings')
-            ->with('success', 'Booking updated successfully!');
+            ->with('success', $message);
     }
 
     public function destroy(Booking $booking)
@@ -64,5 +108,27 @@ class BookingController extends Controller
 
         return redirect('/admin/bookings')
             ->with('success', 'Booking deleted successfully!');
+    }
+
+    /**
+     * Apakah semua jadwal booking ini masih muat untuk pesertanya
+     * (dihitung bersama booking aktif lain)?
+     */
+    private function hasRoomFor(Booking $booking): bool
+    {
+        foreach ($booking->schedules as $schedule) {
+            $booked = DB::table('booking_schedules')
+                ->join('bookings', 'booking_schedules.booking_id', '=', 'bookings.id')
+                ->where('booking_schedules.schedule_id', $schedule->id)
+                ->where('bookings.status', '!=', 'cancelled')
+                ->where('bookings.id', '!=', $booking->id)
+                ->sum('bookings.participants');
+
+            if ($booking->participants > $schedule->capacity - $booked) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

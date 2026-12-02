@@ -11,4 +11,7 @@ return [
         'payment_failed',
         'needs_review',
     ],
+
+    // Kirim email bukti pembayaran ke member setelah bayar berhasil.
+    'member_receipt' => env('MEMBER_RECEIPT_EMAIL', true),
 ];

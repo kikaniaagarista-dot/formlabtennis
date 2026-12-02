@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Member\BookingController as MemberBookingController;
 use App\Http\Controllers\Admin\PaymentSettingController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
+use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\TrainingLocationController;
 use App\Http\Controllers\Admin\ClassScheduleController;
 use App\Http\Controllers\Admin\AdminNoteController;
@@ -88,6 +89,10 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/bookings/{booking}/snap-token', [MemberPaymentController::class, 'createSnapToken'])
         ->middleware('throttle:10,1')
         ->name('member.booking.snap-token');
+
+    Route::post('/bookings/{booking}/payment-status', [MemberPaymentController::class, 'syncStatus'])
+        ->middleware('throttle:20,1')
+        ->name('member.booking.payment-status');
 
     Route::get('/bookings/{booking}/download-qris', function (Booking $booking) {
 
@@ -176,6 +181,15 @@ Route::middleware(['admin'])->group(function () {
 
     Route::get('/admin/payments', [AdminPaymentController::class, 'index'])
         ->name('admin.payments.index');
+
+    Route::get('/admin/notifications', [NotificationController::class, 'index'])
+        ->name('admin.notifications.index');
+
+    Route::post('/admin/notifications/read-all', [NotificationController::class, 'markAllRead'])
+        ->name('admin.notifications.read-all');
+
+    Route::get('/admin/notifications/{id}/open', [NotificationController::class, 'open'])
+        ->name('admin.notifications.open');
 
     Route::get('/admin/settings', [PaymentSettingController::class, 'edit']);
 

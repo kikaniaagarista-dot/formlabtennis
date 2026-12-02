@@ -182,6 +182,270 @@
         color: #ff6464;
     }
 
+    /* ===== BOOKING SUKSES ===== */
+    .booking-success {
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 25px;
+        padding: 38px 28px 30px;
+        background:
+            radial-gradient(circle at 50% -10%, rgba(182, 255, 0, 0.16), transparent 55%),
+            #1b1e1b;
+        border: 1px solid rgba(182, 255, 0, 0.55);
+        border-radius: 20px;
+        text-align: center;
+        animation: successFadeUp 0.5s ease both;
+    }
+
+    .success-check {
+        position: relative;
+        width: 84px;
+        height: 84px;
+        margin: 0 auto 18px;
+    }
+
+    .success-check::before,
+    .success-check::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 2px solid rgba(182, 255, 0, 0.5);
+        animation: successRipple 2.4s ease-out infinite;
+    }
+
+    .success-check::after {
+        animation-delay: 1.2s;
+    }
+
+    .success-check-circle {
+        position: relative;
+        z-index: 1;
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        background: #b6ff00;
+        box-shadow: 0 0 40px rgba(182, 255, 0, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: successPop 0.6s cubic-bezier(.2, 1.4, .4, 1) both;
+    }
+
+    .success-check-circle svg {
+        width: 42px;
+        height: 42px;
+    }
+
+    .success-check-circle path {
+        stroke-dasharray: 48;
+        stroke-dashoffset: 48;
+        animation: successDraw 0.5s 0.35s ease forwards;
+    }
+
+    .success-badge {
+        display: inline-block;
+        margin-bottom: 10px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(182, 255, 0, 0.12);
+        color: #b6ff00;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2px;
+    }
+
+    .booking-success h2 {
+        color: #fff;
+        font-size: 28px;
+        font-weight: 800;
+        margin-bottom: 6px;
+    }
+
+    .success-lead {
+        color: #aaa;
+        font-size: 14px;
+        margin-bottom: 26px;
+    }
+
+    /* Tiket jadwal */
+    .success-ticket {
+        display: flex;
+        align-items: stretch;
+        max-width: 520px;
+        margin: 0 auto 18px;
+        background: #232723;
+        border: 1px solid #343a34;
+        border-radius: 16px;
+        text-align: left;
+        overflow: hidden;
+    }
+
+    .ticket-date {
+        flex: 0 0 96px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 16px 10px;
+        background: #b6ff00;
+        color: #111;
+    }
+
+    .ticket-date .day {
+        font-size: 34px;
+        font-weight: 900;
+        line-height: 1;
+    }
+
+    .ticket-date .month {
+        margin-top: 4px;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    .ticket-info {
+        flex: 1;
+        padding: 16px 20px;
+        border-left: 2px dashed #3a403a;
+    }
+
+    .ticket-info h3 {
+        color: #fff !important;
+        font-size: 18px !important;
+        margin-bottom: 8px !important;
+    }
+
+    .ticket-info p {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #c9c9c9;
+        font-size: 13px;
+        line-height: 1.5;
+        margin: 4px 0;
+    }
+
+    .ticket-info p span {
+        width: 18px;
+        text-align: center;
+    }
+
+    /* Ringkasan pembayaran */
+    .success-receipt {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        max-width: 520px;
+        margin: 0 auto 18px;
+        border: 1px solid #343a34;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .receipt-item {
+        padding: 12px 10px;
+        border-right: 1px solid #343a34;
+    }
+
+    .receipt-item:last-child {
+        border-right: none;
+    }
+
+    .receipt-item small {
+        display: block;
+        color: #888;
+        font-size: 11px;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+
+    .receipt-item strong {
+        color: #fff;
+        font-size: 14px;
+    }
+
+    .receipt-item strong.accent {
+        color: #b6ff00;
+    }
+
+    .success-email {
+        color: #9a9a9a;
+        font-size: 13px;
+        margin-bottom: 24px;
+    }
+
+    .success-email strong {
+        color: #ddd;
+    }
+
+    .success-actions {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .success-actions a {
+        padding: 13px 24px;
+        border-radius: 12px;
+        font-weight: 800;
+        font-size: 14px;
+        text-decoration: none;
+        transition: 0.2s ease;
+    }
+
+    .success-primary {
+        background: #b6ff00;
+        color: #111 !important;
+    }
+
+    .success-primary:hover {
+        background: #d0ff55;
+        transform: translateY(-2px);
+    }
+
+    .success-secondary {
+        border: 1px solid #3f463f;
+        color: #fff !important;
+    }
+
+    .success-secondary:hover {
+        border-color: #b6ff00;
+        color: #b6ff00 !important;
+    }
+
+    @keyframes successFadeUp {
+        from { opacity: 0; transform: translateY(14px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes successPop {
+        from { transform: scale(0.4); opacity: 0; }
+        to   { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes successDraw {
+        to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes successRipple {
+        from { transform: scale(1); opacity: 0.8; }
+        to   { transform: scale(1.7); opacity: 0; }
+    }
+
+    @media (max-width: 600px) {
+        .booking-success { padding: 30px 16px 24px; }
+        .booking-success h2 { font-size: 23px; }
+        .ticket-date { flex-basis: 78px; }
+        .ticket-date .day { font-size: 28px; }
+        .success-receipt { grid-template-columns: repeat(2, 1fr); }
+        .receipt-item:nth-child(2) { border-right: none; }
+        .receipt-item:nth-child(-n+2) { border-bottom: 1px solid #343a34; }
+        .success-actions a { flex: 1 1 100%; text-align: center; }
+    }
+
     /* ===== MIDTRANS (GoPay / QRIS otomatis) ===== */
     .gateway-area {
         text-align: center;
@@ -315,9 +579,92 @@
     <div class="payment-container">
 
         <div class="payment-title">
-            <h1>Complete Your Payment</h1>
-            <p>Please review your booking details and complete your payment.</p>
+            @if($booking->payment_status === 'paid')
+                <h1>You're All Set!</h1>
+                <p>Thank you for booking with FORMLAB.</p>
+            @else
+                <h1>Complete Your Payment</h1>
+                <p>Please review your booking details and complete your payment.</p>
+            @endif
         </div>
+
+                
+        @if($booking->payment_status === 'paid')
+            @php
+                $paidTrx  = $booking->paymentTransactions()->whereNotNull('paid_at')->latest('paid_at')->first();
+                $date     = \Carbon\Carbon::parse($booking->booking_date)->locale('en');
+                $schedule = $booking->schedule;
+                $start    = substr((string) $booking->booking_time, 0, 5);
+                $end      = $schedule ? substr((string) $schedule->end_time, 0, 5) : null;
+                $location = $schedule?->location?->name;
+            @endphp
+
+            <div class="booking-success">
+                <div class="success-check">
+                    <div class="success-check-circle">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M5 12.5l4.5 4.5L19 7.5" stroke="#111" stroke-width="3"
+                                  stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <span class="success-badge">PAID</span>
+                <h2>Booking Confirmed!</h2>
+                <p class="success-lead">Your spot on court is secured. See you there! 🎾</p>
+
+                {{-- Tiket jadwal --}}
+                <div class="success-ticket">
+                    <div class="ticket-date">
+                        <span class="day">{{ $date->format('d') }}</span>
+                        <span class="month">{{ $date->format('M') }}</span>
+                    </div>
+                    <div class="ticket-info">
+                        <h3>{{ $booking->class_name }}</h3>
+                        <p><span>📅</span> {{ $date->translatedFormat('l, d F Y') }}</p>
+                        <p><span>⏰</span> {{ $start }}{{ $end ? ' – ' . $end : '' }} WITA</p>
+                        @if($location)
+                            <p><span>📍</span> {{ $location }}</p>
+                        @endif
+                        @if($booking->total_sessions > 1)
+                            <p><span>🎾</span> {{ $booking->total_sessions }} sessions package</p>
+                        @endif
+                    </div>
+                </div>
+
+                {{-- Ringkasan pembayaran --}}
+                <div class="success-receipt">
+                    <div class="receipt-item">
+                        <small>Amount</small>
+                        <strong class="accent">Rp{{ number_format($booking->total_price, 0, ',', '.') }}</strong>
+                    </div>
+                    <div class="receipt-item">
+                        <small>Method</small>
+                        <strong>{{ $paidTrx?->payment_type ? strtoupper($paidTrx->payment_type) : 'QRIS' }}</strong>
+                    </div>
+                    <div class="receipt-item">
+                        <small>Participants</small>
+                        <strong>{{ $booking->participants }}</strong>
+                    </div>
+                    <div class="receipt-item">
+                        <small>Booking</small>
+                        <strong>#{{ $booking->id }}</strong>
+                    </div>
+                </div>
+
+                <p class="success-email">
+                    ✉️ Receipt sent to <strong>{{ $booking->user?->email }}</strong>
+                    @if($paidTrx?->paid_at)
+                        · paid {{ $paidTrx->paid_at->copy()->timezone('Asia/Makassar')->format('d M Y, H:i') }} WITA
+                    @endif
+                </p>
+
+                <div class="success-actions">
+                    <a href="/" class="success-primary">Back to Home</a>
+                    <a href="/classes" class="success-secondary">Book Another Class</a>
+                </div>
+            </div>
+        @endif
 
 
         @if($booking->status === 'pending' && $booking->payment_status === 'unpaid')
@@ -331,6 +678,8 @@
             </div>
         @endif
 
+        {{-- Detail & pembayaran: disembunyikan setelah lunas (sudah ada di tiket di atas) --}}
+        @if($booking->payment_status !== 'paid')
         <div class="payment-grid">
 
             {{-- BOOKING DETAILS --}}
@@ -406,6 +755,7 @@
                             id="payButton"
                             class="midtrans-pay-btn"
                             data-url="{{ route('member.booking.snap-token', $booking->id) }}"
+                            data-status-url="{{ route('member.booking.payment-status', $booking->id) }}"
                             data-csrf="{{ csrf_token() }}"
                         >
                             <i class="fas fa-wallet"></i>
@@ -467,8 +817,8 @@
                 </p>
                 @endif
             </div>
-
         </div>
+        @endif
     </div>
 </section>
 
@@ -541,6 +891,46 @@ document.addEventListener('DOMContentLoaded', function () {
         payButton.innerHTML = originalLabel;
     }
 
+    
+    // Tanya server: "booking ini sudah lunas?" (server mengecek langsung ke Midtrans).
+    async function checkPaid() {
+        try {
+            const response = await fetch(payButton.dataset.statusUrl, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': payButton.dataset.csrf,
+                    'Accept': 'application/json',
+                },
+            });
+            const data = await response.json();
+            return data.payment_status === 'paid';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    // Cek berulang setiap 3 detik, maksimal `tries` kali.
+    let waiting = false;
+    async function waitUntilPaid(tries) {
+        if (waiting) return;
+        waiting = true;
+
+        for (let i = 0; i < tries; i++) {
+            if (await checkPaid()) {
+                window.location.reload();
+                return;
+            }
+            await new Promise(resolve => setTimeout(resolve, 3000));
+        }
+
+        waiting = false;
+        showMessage('info', 'Payment is still being confirmed. Please refresh this page in a moment.');
+    }
+
+    // Member kembali ke halaman ini setelah membayar (misalnya dari aplikasi GoPay):
+    // langsung cek sekali.
+    checkPaid().then(paid => { if (paid) window.location.reload(); });
+
     payButton.addEventListener('click', async function () {
         payButton.disabled = true;
         payButton.innerHTML = 'Preparing payment...';
@@ -569,14 +959,15 @@ document.addEventListener('DOMContentLoaded', function () {
             // 2. Buka jendela pembayaran Midtrans
             window.snap.pay(data.snap_token, {
                 onSuccess: function () {
-                    // Status "paid" TIDAK diatur di sini.
-                    // Yang mengubah status hanya webhook dari Midtrans (Tahap 5).
-                    showMessage('success', 'Payment received. Updating your booking...');
-                    setTimeout(() => window.location.reload(), 3000);
+                    // Status "paid" TIDAK diatur di browser.
+                    // Server menanyakan status asli ke Midtrans, lalu halaman di-refresh.
+                    showMessage('success', 'Payment received. Confirming your booking...');
+                    waitUntilPaid(10);
                 },
                 onPending: function () {
                     showMessage('info', 'Waiting for your payment. Complete it in GoPay or your payment app.');
                     resetButton();
+                    waitUntilPaid(20);
                 },
                 onError: function () {
                     showMessage('error', 'Payment failed. Please try again.');

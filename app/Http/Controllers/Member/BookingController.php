@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Member;
 
+use App\Support\AdminNotifier;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\TennisClass;
@@ -140,6 +141,9 @@ class BookingController extends Controller
 
             return $booking;
         });
+
+        // Kabari admin ada booking baru.
+        AdminNotifier::newBooking($booking);
 
         return redirect()->route('member.booking.payment', $booking->id);
     }

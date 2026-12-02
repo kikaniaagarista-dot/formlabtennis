@@ -407,3 +407,135 @@ body {
     background: #b6ff00;
     color: #111 !important;
 }
+
+/* ===== NOTIFICATIONS ===== */
+.notif-badge {
+    display: inline-block;
+    min-width: 20px;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #ff5a5a;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.notif-panel {
+    margin-top: 30px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+
+.notif-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.notif-header h2,
+.notif-header h3 {
+    margin: 0;
+}
+
+.notif-header p {
+    margin: 6px 0 0;
+    color: #68736a;
+    font-size: 14px;
+}
+
+.notif-btn,
+.notif-link {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #111;
+    color: #b6ff00;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.notif-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.notif-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    border-left: 4px solid #ccc;
+    background: #f7f8f7;
+    color: #222;
+    text-decoration: none;
+    transition: 0.15s ease;
+}
+
+.notif-item:hover {
+    background: #eef1ee;
+}
+
+.notif-unread {
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+}
+
+.notif-blue  { border-left-color: #3b82f6; }
+.notif-green { border-left-color: #7ccf00; }
+.notif-red   { border-left-color: #ef4444; }
+.notif-gray  { border-left-color: #9ca3af; }
+
+.notif-icon {
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+.notif-body {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+}
+
+.notif-body span {
+    color: #444;
+    font-size: 14px;
+}
+
+.notif-body small {
+    color: #888;
+    font-size: 12px;
+}
+
+.notif-dot {
+    width: 10px;
+    height: 10px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: #ff5a5a;
+}
+
+.notif-empty {
+    color: #888;
+    text-align: center;
+    padding: 20px;
+}
+
+.notif-flash {
+    margin-bottom: 15px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #e5f9d0;
+    color: #2f6b00;
+}
