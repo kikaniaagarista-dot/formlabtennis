@@ -23,7 +23,7 @@
                     <h1>Jadwal, Kelas &amp; Lokasi</h1>
                     <p>Semua pengaturan latihan ada di satu halaman.</p>
                 </div>
-                <a href="{{ route('admin.schedules.create') }}" class="fl-btn fl-btn-lime">＋ Tambah Jadwal</a>
+                <button type="button" class="fl-btn fl-btn-lime" id="addScheduleBtn">＋ Tambah Jadwal</button>
             </div>
         </div>
 
@@ -142,7 +142,7 @@
                     </div>
                     <div class="fl-sidebody">
                         <div id="sideList"><div class="fl-empty">Tanggal merah = ada jadwal.</div></div>
-                        <a id="sideAdd" class="fl-btn fl-btn-dark" style="width:100%" href="{{ route('admin.schedules.create') }}">＋ Tambah jadwal di tanggal ini</a>
+                        <button type="button" id="sideAdd" class="fl-btn fl-btn-dark" style="width:100%">＋ Tambah jadwal di tanggal ini</button>
                     </div>
                 </div>
             </div>
@@ -326,7 +326,7 @@
 
             <div class="fl-acts">
                 <a class="fl-btn" id="dEdit">✏️ Edit</a>
-                <a class="fl-btn" id="dDuplicate" href="{{ route('admin.schedules.create') }}">⧉ Duplikat</a>
+                <button type="button" class="fl-btn" id="dDuplicate">⧉ Duplikat</button>
                 <form method="POST" id="dDeleteForm">
                     @csrf
                     @method('DELETE')
@@ -412,11 +412,107 @@
     </div>
 </div>
 
+{{-- ================= JENDELA: TAMBAH JADWAL ================= --}}
+<div class="fl-overlay fl" id="scheduleModal">
+    <div class="fl-modal">
+        <div class="fl-mhead" style="height:140px;background-image:url('{{ asset('images/dashboard-hero.png') }}')">
+            <button type="button" class="fl-x" data-close>✕</button>
+            <div>
+                <span class="fl-tag" style="background:var(--fl-lime);color:#111">＋ Tambah jadwal</span>
+                <h2 id="sTitle">Jadwal baru</h2>
+            </div>
+        </div>
+
+        <form method="POST" action="{{ route('admin.schedules.store') }}" class="fl-mbody" id="scheduleForm">
+            @csrf
+            <input type="hidden" name="form_name" value="jadwal">
+
+            <div class="fl-two">
+                <div class="fl-f">
+                    <label>Tanggal</label>
+                    <input class="fl-inp" type="date" name="schedule_date" required min="{{ $today->format('Y-m-d') }}" value="{{ old('schedule_date') }}">
+                </div>
+                <div class="fl-f">
+                    <label>Lokasi</label>
+                    <select class="fl-inp" name="location_id" required>
+                        @foreach($locations->where('is_active', true) as $location)
+                            <option value="{{ $location->id }}" @selected(old('location_id') == $location->id)>{{ $location->name }}</option>
+                        @endforeach
+                    </select>
+                    <div class="fl-hint">Lokasi belum ada? <button type="button" class="fl-link" id="sNewLocation">＋ Tambah lokasi</button></div>
+                </div>
+            </div>
+
+            <div class="fl-f">
+                <label>Kelas</label>
+                <div class="fl-choices">
+                    @foreach($classes->where('is_active', true) as $class)
+                        <label>
+                            <input type="radio" name="class_id" value="{{ $class->id }}" required
+                                   data-capacity="{{ $class->capacity }}" data-regular="{{ stripos($class->name, 'regular') !== false ? 1 : 0 }}"
+                                   @checked(old('class_id') == $class->id)>
+                            <span><i style="background:{{ $class->color }}"></i>{{ $class->name }}</span>
+                        </label>
+                    @endforeach
+                    <button type="button" class="fl-choice-new" id="sNewClass">＋ Kelas baru</button>
+                </div>
+            </div>
+
+            <div class="fl-f">
+                <label>Jam mulai <span>· selesai otomatis +2 jam</span></label>
+                <div class="fl-times">
+                    @foreach(['06:00', '07:00', '08:00', '14:00', '15:00', '16:00', '17:00', '19:00'] as $time)
+                        <button type="button" data-time="{{ $time }}">{{ $time }}</button>
+                    @endforeach
+                    <input class="fl-inp" type="time" name="start_time" required value="{{ old('start_time') }}" style="width:auto">
+                </div>
+                <div class="fl-hint" id="sTimeHint">Pilih jam, atau ketik jam lain di kotak paling kanan.</div>
+            </div>
+
+            <div class="fl-check-box" id="sConflict"></div>
+
+            <div class="fl-two">
+                <div class="fl-f">
+                    <label>Kapasitas</label>
+                    <div class="fl-stepper">
+                        <button type="button" data-step="-1">−</button>
+                        <input class="fl-inp" type="number" name="capacity" min="1" max="100" required value="{{ old('capacity', 6) }}">
+                        <button type="button" data-step="1">＋</button>
+                    </div>
+                    <div class="fl-hint" id="sCapHint">orang</div>
+                </div>
+                <div class="fl-f">
+                    <label>Catatan <span>(opsional)</span></label>
+                    <input class="fl-inp" name="note" maxlength="1000" placeholder="Contoh: bawa raket sendiri" value="{{ old('note') }}">
+                </div>
+            </div>
+
+            <div class="fl-toggle">
+                <div>
+                    <b>🔁 Ulangi tiap minggu</b>
+                    <div class="fl-hint" id="sRepeatHint">Buat jadwal yang sama di minggu-minggu berikutnya</div>
+                </div>
+                <select class="fl-inp" name="repeat_weeks" style="width:auto">
+                    <option value="1">Tidak</option>
+                    @foreach(range(2, 12) as $weeks)
+                        <option value="{{ $weeks }}" @selected(old('repeat_weeks') == $weeks)>{{ $weeks }} minggu</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="fl-weeks" id="sWeeks"></div>
+
+            <div class="fl-formbtns">
+                <button type="button" class="fl-btn" data-close>Batal</button>
+                <button type="submit" class="fl-btn fl-btn-lime" id="sSubmit">Simpan jadwal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
 // Data semua jadwal di kalender (dikirim dari ClassScheduleController@index).
 const SCHEDULES = @json($calendarData);
 const TODAY = @json($today->format('Y-m-d'));
-const CREATE_URL = @json(route('admin.schedules.create'));
 const DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
@@ -462,7 +558,7 @@ function showDay(date) {
     const items = SCHEDULES.filter(s => s.date === date);
     document.getElementById('sideTitle').textContent = niceDate(date);
     document.getElementById('sideCount').textContent = items.length ? items.length + ' jadwal · klik untuk detail' : 'Tidak ada jadwal';
-    document.getElementById('sideAdd').href = CREATE_URL + '?date=' + date;
+    document.getElementById('sideAdd').dataset.date = date;
 
     document.getElementById('sideList').innerHTML = items.length
         ? items.map(s => {
@@ -527,7 +623,17 @@ function showDetail(id) {
         : '<div class="fl-empty">Belum ada yang booking.</div>';
 
     document.getElementById('dEdit').href = s.edit_url;
-    document.getElementById('dDuplicate').href = CREATE_URL + '?duplicate=' + s.id;
+        document.getElementById('dDuplicate').onclick = () => {
+        closeModals();
+        openScheduleForm({
+            date: addDays(s.date, 7),
+            class_id: s.class_id,
+            location_id: s.location_id,
+            start: s.start,
+            capacity: s.capacity,
+            note: s.note,
+        });
+    };
 
     const form = document.getElementById('dDeleteForm');
     form.action = s.delete_url;
@@ -593,6 +699,113 @@ document.getElementById('addLocationBtn').addEventListener('click', () => openLo
 document.querySelectorAll('[data-edit-location]').forEach(btn =>
     btn.addEventListener('click', () => openLocationForm(JSON.parse(btn.dataset.editLocation))));
 
+/* ---------- Jendela tambah jadwal ---------- */
+const scheduleForm = document.getElementById('scheduleForm');
+const sField = name => scheduleForm.elements[name];
+
+function addDays(ymd, days) {
+    const [y, m, d] = ymd.split('-').map(Number);
+    const date = new Date(y, m - 1, d + days);
+    return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+}
+
+function plusTwoHours(hhmm) {
+    const [h, m] = hhmm.split(':').map(Number);
+    return String((h + 2) % 24).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+}
+
+// Cek bentrok dari data kalender yang sedang tampil (server tetap mengecek ulang saat simpan).
+function refreshScheduleForm() {
+    const date = sField('schedule_date').value;
+    const start = sField('start_time').value;
+    const locationId = Number(sField('location_id').value);
+    const weeks = Number(sField('repeat_weeks').value);
+
+    document.getElementById('sTitle').textContent = date ? niceDate(date) : 'Jadwal baru';
+
+    // Jam yang sudah terpakai di lokasi & tanggal ini dicoret.
+    document.querySelectorAll('.fl-times button').forEach(btn => {
+        const t = btn.dataset.time;
+        const used = SCHEDULES.some(s => s.date === date && s.location_id === locationId && s.start < plusTwoHours(t) && s.end > t);
+        btn.classList.toggle('used', used);
+        btn.classList.toggle('on', t === start);
+    });
+
+    document.getElementById('sTimeHint').textContent = start
+        ? '⏰ ' + start + ' – ' + plusTwoHours(start) + ' WITA · jam yang dicoret sudah terpakai di lokasi ini'
+        : 'Pilih jam, atau ketik jam lain di kotak paling kanan.';
+
+    const box = document.getElementById('sConflict');
+    if (date && start && locationId) {
+        const clash = SCHEDULES.find(s => s.date === date && s.location_id === locationId && s.start < plusTwoHours(start) && s.end > start);
+        box.className = 'fl-check-box ' + (clash ? 'bad' : 'good');
+        box.textContent = clash
+            ? '⚠️ Bentrok dengan ' + clash.class + ' (' + clash.start + '–' + clash.end + ') di lokasi ini.'
+            : '✅ Lokasi & jam ini kosong, tidak bentrok dengan jadwal lain.';
+    } else {
+        box.className = 'fl-check-box';
+        box.textContent = '';
+    }
+
+    // Kapasitas: kelas Regular maksimal 6.
+    const picked = scheduleForm.querySelector('input[name=class_id]:checked');
+    const isRegular = picked && picked.dataset.regular === '1';
+    sField('capacity').max = isRegular ? 6 : 100;
+    document.getElementById('sCapHint').textContent = isRegular ? 'orang (kelas Regular maks 6)' : 'orang';
+
+    // Daftar tanggal kalau diulang.
+    const list = [];
+    for (let i = 0; date && i < weeks; i++) list.push(addDays(date, i * 7));
+    document.getElementById('sWeeks').innerHTML = weeks > 1
+        ? list.map(d => '<span>' + niceDate(d).split(', ')[0].slice(0, 3) + ' ' + niceDate(d, false).split(' ').slice(0, 2).join(' ') + '</span>').join('')
+        : '';
+    document.getElementById('sSubmit').textContent = weeks > 1 ? 'Simpan ' + weeks + ' jadwal' : 'Simpan jadwal';
+}
+
+function openScheduleForm(prefill = {}) {
+    scheduleForm.reset();
+    if (prefill.date) sField('schedule_date').value = prefill.date;
+    if (prefill.location_id) sField('location_id').value = prefill.location_id;
+    if (prefill.start) sField('start_time').value = prefill.start;
+    if (prefill.capacity) sField('capacity').value = prefill.capacity;
+    if (prefill.note) sField('note').value = prefill.note;
+    if (prefill.class_id) {
+        const radio = scheduleForm.querySelector(`input[name=class_id][value="${prefill.class_id}"]`);
+        if (radio) radio.checked = true;
+    }
+    refreshScheduleForm();
+    openModal('scheduleModal');
+}
+
+// Pilih kelas → kapasitas otomatis ikut kapasitas default kelas.
+scheduleForm.querySelectorAll('input[name=class_id]').forEach(radio => radio.addEventListener('change', () => {
+    sField('capacity').value = radio.dataset.regular === '1' ? Math.min(6, radio.dataset.capacity) : radio.dataset.capacity;
+    refreshScheduleForm();
+}));
+
+document.querySelectorAll('.fl-times button').forEach(btn => btn.addEventListener('click', () => {
+    sField('start_time').value = btn.dataset.time;
+    refreshScheduleForm();
+}));
+
+document.querySelectorAll('.fl-stepper button').forEach(btn => btn.addEventListener('click', () => {
+    const input = sField('capacity');
+    const next = Number(input.value || 0) + Number(btn.dataset.step);
+    input.value = Math.max(1, Math.min(Number(input.max), next));
+}));
+
+['schedule_date', 'start_time', 'location_id', 'repeat_weeks'].forEach(name =>
+    sField(name).addEventListener('change', refreshScheduleForm));
+
+document.getElementById('addScheduleBtn').addEventListener('click', () =>
+    openScheduleForm({ date: document.querySelector('.fl-day.sel')?.dataset.date || TODAY }));
+document.getElementById('sideAdd').addEventListener('click', event =>
+    openScheduleForm({ date: event.currentTarget.dataset.date || TODAY }));
+
+// Dari form jadwal langsung ke form kelas / lokasi baru.
+document.getElementById('sNewClass').addEventListener('click', () => { closeModals(); openClassForm(null); });
+document.getElementById('sNewLocation').addEventListener('click', () => { closeModals(); openLocationForm(null); });
+    
 /* ---------- Saat halaman dibuka ---------- */
 // Pilih hari ini (kalau ada di bulan ini), atau tanggal pertama yang punya jadwal.
 const firstDate = document.querySelector(`.fl-day[data-date="${TODAY}"]:not(.other)`)?.dataset.date
@@ -611,6 +824,9 @@ function reopenForm(formId, methodId, modalId, editId) {
     reopenForm('classForm', 'classMethod', 'classModal', @json(old('edit_id')));
 @elseif($errors->any() && old('form_name') === 'lokasi')
     reopenForm('locationForm', 'locationMethod', 'locationModal', @json(old('edit_id')));
+@elseif($errors->any() && old('form_name') === 'jadwal')
+    refreshScheduleForm();
+    openModal('scheduleModal');
 @endif
 </script>
 

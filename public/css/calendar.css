@@ -200,6 +200,33 @@ textarea.fl-inp { min-height: 80px; resize: vertical; }
 .fl-formbtns { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-top: 6px; }
 .fl-formbtns .fl-btn { padding: 14px; }
 
+/* ---------- Form tambah jadwal ---------- */
+.fl-hint { font-size: 12px; color: var(--fl-muted); margin-top: 7px; }
+.fl-link { border: 0; background: none; color: #4a7a00; font-weight: 800; cursor: pointer; font-family: inherit; font-size: 12px; padding: 0; }
+.fl-choices { display: flex; gap: 8px; flex-wrap: wrap; }
+.fl-choices label { margin: 0; cursor: pointer; }
+.fl-choices input { display: none; }
+.fl-choices span { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 13px; border: 2px solid var(--fl-line); font-weight: 800; font-size: 13.5px; background: var(--fl-card); }
+.fl-choices span i { width: 12px; height: 12px; border-radius: 50%; }
+.fl-choices input:checked + span { border-color: #141714; background: #141714; color: #fff; }
+.fl-choice-new { padding: 10px 14px; border-radius: 13px; border: 2px dashed #cfd4c9; background: none; color: #5b625b; font-weight: 800; font-size: 13.5px; cursor: pointer; font-family: inherit; }
+.fl-times { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.fl-times button { padding: 8px 12px; border-radius: 11px; border: 1.5px solid var(--fl-line); font-size: 13px; font-weight: 700; background: var(--fl-card); cursor: pointer; font-family: inherit; color: var(--fl-ink); }
+.fl-times button.on { background: #141714; color: var(--fl-lime); border-color: #141714; }
+.fl-times button.used { opacity: .4; text-decoration: line-through; }
+.fl-check-box:empty { display: none; }
+.fl-check-box { border-radius: 13px; padding: 10px 12px; font-size: 12.5px; font-weight: 650; margin-bottom: 14px; }
+.fl-check-box.good { background: #effbdc; border: 1px solid #d3f09c; color: #2f5f00; }
+.fl-check-box.bad { background: #fff1f1; border: 1px solid #ffd3d3; color: #b42323; }
+.fl-stepper { display: flex; gap: 8px; align-items: center; }
+.fl-stepper button { width: 40px; height: 42px; border-radius: 11px; border: 1.5px solid var(--fl-line); background: var(--fl-card); font-size: 18px; cursor: pointer; flex: 0 0 40px; }
+.fl-stepper .fl-inp { text-align: center; font-weight: 800; }
+.fl-toggle { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1.5px solid var(--fl-line); border-radius: 15px; padding: 12px 13px; margin-bottom: 10px; }
+.fl-toggle b { font-size: 13.5px; }
+.fl-weeks { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.fl-weeks:empty { display: none; }
+.fl-weeks span { font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 9px; background: #f6ffd6; border: 1px solid #d9ef8a; }
+
 /* ---------- Tab Kelas ---------- */
 .fl-kgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .fl-kc { background: var(--fl-card); border: 1px solid var(--fl-line); border-radius: 20px; padding: 16px; border-top: 6px solid; }
@@ -219,8 +246,17 @@ textarea.fl-inp { min-height: 80px; resize: vertical; }
 .fl-off { font-size: 10px; font-weight: 900; background: #eee; color: #777; border-radius: 999px; padding: 2px 8px; margin-left: auto; }
 
 /* ---------- Tab Lokasi ---------- */
-.fl-lrow { display: flex; align-items: center; gap: 14px; background: var(--fl-card); border: 1px solid var(--fl-line); border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; flex-wrap: wrap; }
-.fl-lrow .t { flex: 1; min-width: 200px; }
+.fl-lrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--fl-card);
+  border: 1px solid var(--fl-line);
+  border-radius: 18px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}.fl-lrow .t { flex: 1; min-width: 200px; }
 .fl-lrow .t b { font-size: 15px; }
 .fl-lrow .t small { display: block; color: var(--fl-muted); font-size: 12.5px; margin-top: 3px; }
 .fl-lrow form { display: inline; }

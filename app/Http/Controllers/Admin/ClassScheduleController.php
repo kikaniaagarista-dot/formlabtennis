@@ -161,15 +161,17 @@ class ClassScheduleController extends Controller
         ));
     }
 
-    public function store(Request $request)
+        public function store(Request $request)
     {
         $validated = $request->validate([
-            'class_id' => 'required|exists:classes,id',
-            'location_id' => 'required|exists:training_locations,id',
+            'class_id'      => 'required|exists:classes,id',
+            'location_id'   => 'required|exists:training_locations,id',
             'schedule_date' => 'required|date|after_or_equal:today',
-            'start_time' => 'required|date_format:H:i',
-            'capacity' => 'required|integer|min:1|max:100',
-            'note' => 'nullable|string|max:1000',
+            'start_time'    => 'required|date_format:H:i',
+            'capacity'      => 'required|integer|min:1|max:100',
+            'note'          => 'nullable|string|max:1000',
+            // Ulangi tiap minggu: 1 = tidak diulang, 2–12 = jumlah minggu.
+            'repeat_weeks'  => 'nullable|integer|min:1|max:12',
         ]);
 
         // Kelas Regular maksimal 6 peserta.
@@ -185,27 +187,49 @@ class ClassScheduleController extends Controller
         }
 
         // Setiap pertemuan berlangsung selama 2 jam.
-        $start = Carbon::createFromFormat(
-            'H:i',
-            $validated['start_time']
-        );
+        $start = Carbon::createFromFormat('H:i', $validated['start_time']);
+        $startTime = $start->format('H:i:s');
+        $endTime   = $start->copy()->addHours(2)->format('H:i:s');
 
-        $end = $start->copy()->addHours(2);
+        $weeks     = (int) ($validated['repeat_weeks'] ?? 1);
+        $firstDate = Carbon::parse($validated['schedule_date']);
 
-        $validated['end_time'] = $end->format('H:i:s');
-        $validated['is_available'] = true;
+        $created = [];
+        $skipped = [];
 
-        // Cegah jadwal bertabrakan di lokasi yang sama.
-        $overlap = ClassSchedule::where(
-            'location_id',
-            $validated['location_id']
-        )
-        ->where('schedule_date', $validated['schedule_date'])
-        ->where('start_time', '<', $validated['end_time'])
-        ->where('end_time', '>', $validated['start_time'])
-        ->exists();
+        DB::transaction(function () use ($validated, $weeks, $firstDate, $startTime, $endTime, &$created, &$skipped) {
+            for ($i = 0; $i < $weeks; $i++) {
+                $date = $firstDate->copy()->addWeeks($i);
 
-        if ($overlap) {
+                // Cegah jadwal bertabrakan di lokasi yang sama.
+                $overlap = ClassSchedule::where('location_id', $validated['location_id'])
+                    ->whereDate('schedule_date', $date->toDateString())
+                    ->where('start_time', '<', $endTime)
+                    ->where('end_time', '>', $startTime)
+                    ->exists();
+
+                if ($overlap) {
+                    $skipped[] = $date->locale('id')->translatedFormat('d M');
+                    continue;
+                }
+
+                ClassSchedule::create([
+                    'class_id'      => $validated['class_id'],
+                    'location_id'   => $validated['location_id'],
+                    'schedule_date' => $date->toDateString(),
+                    'start_time'    => $startTime,
+                    'end_time'      => $endTime,
+                    'capacity'      => $validated['capacity'],
+                    'note'          => $validated['note'] ?? null,
+                    'is_available'  => true,
+                ]);
+
+                $created[] = $date->locale('id')->translatedFormat('d M');
+            }
+        });
+
+        // Semua tanggal bentrok → tidak ada yang tersimpan.
+        if (empty($created)) {
             return back()
                 ->withInput()
                 ->withErrors([
@@ -213,13 +237,22 @@ class ClassScheduleController extends Controller
                 ]);
         }
 
-        ClassSchedule::create($validated);
+        $message = count($created) === 1
+            ? 'Jadwal latihan berhasil ditambahkan!'
+            : count($created) . ' jadwal berhasil ditambahkan (' . implode(', ', $created) . ').';
 
-        return redirect()
-            ->route('admin.schedules.index')
-            ->with('success', 'Jadwal latihan berhasil ditambahkan!');
+        $redirect = redirect()->route('admin.schedules.index', [
+            'tab'   => 'kalender',
+            'month' => $firstDate->format('Y-m'),
+        ])->with('success', $message);
+
+        if (! empty($skipped)) {
+            $redirect->with('error', 'Dilewati karena bentrok di lokasi & jam yang sama: ' . implode(', ', $skipped) . '.');
+        }
+
+        return $redirect;
     }
-
+    
     public function show(ClassSchedule $schedule)
     {
         return redirect()->route('admin.schedules.edit', $schedule);
