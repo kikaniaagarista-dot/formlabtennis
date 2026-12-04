@@ -15,6 +15,7 @@ class TennisClass extends Model
         'capacity',
         'is_active',
         'type',
+        'color',
     ];
 
     protected $casts = [
