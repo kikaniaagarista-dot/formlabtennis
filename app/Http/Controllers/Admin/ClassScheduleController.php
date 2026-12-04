@@ -13,12 +13,18 @@ class ClassScheduleController extends Controller
 {
     public function index(Request $request)
     {
+        // Tab yang dibuka: kalender (default), kelas, lokasi, atau daftar.
+        $tab = in_array($request->query('tab'), ['kalender', 'kelas', 'lokasi', 'daftar'])
+            ? $request->query('tab')
+            : 'kalender';
+
+        /* ---------- TAB DAFTAR (tabel lama) ---------- */
         $search = $request->input('search');
 
-        $query = ClassSchedule::with([
-            'tennisClass',
-            'location'
-        ]);
+        $query = ClassSchedule::with(['tennisClass', 'location'])
+            ->withSum([
+                'bookingsMany as booked_participants' => fn ($q) => $q->where('bookings.status', '!=', 'cancelled'),
+            ], 'participants');
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -36,7 +42,111 @@ class ClassScheduleController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('admin.schedules.index', compact('schedules'));
+        /* ---------- TAB KALENDER ---------- */
+        // Bulan yang ditampilkan, dari ?month=2026-12. Kalau kosong → bulan ini (WITA).
+        $today = now('Asia/Makassar')->startOfDay();
+        $month = $today->copy()->startOfMonth();
+
+        if (preg_match('/^\d{4}-\d{2}$/', (string) $request->query('month'))) {
+            $month = Carbon::createFromFormat('Y-m-d', $request->query('month') . '-01', 'Asia/Makassar')->startOfDay();
+        }
+
+        // Kotak kalender mulai Senin sebelum tanggal 1, sampai Minggu setelah akhir bulan.
+        $gridStart = $month->copy()->startOfWeek(Carbon::MONDAY);
+        $gridEnd   = $month->copy()->endOfMonth()->endOfWeek(Carbon::SUNDAY)->startOfDay();
+
+        $calendarSchedules = ClassSchedule::with([
+                'tennisClass',
+                'location',
+                'bookingsMany' => fn ($q) => $q->where('bookings.status', '!=', 'cancelled')->with('user'),
+            ])
+            ->whereDate('schedule_date', '>=', $gridStart->toDateString())
+            ->whereDate('schedule_date', '<=', $gridEnd->toDateString())
+            ->orderBy('schedule_date')
+            ->orderBy('start_time')
+            ->get();
+
+        $calendarData = $calendarSchedules
+            ->map(fn (ClassSchedule $schedule) => $this->calendarItem($schedule, $today))
+            ->values();
+
+        // Ringkasan bulan ini (hanya jadwal di dalam bulan, bukan sisa minggu bulan lain).
+        $monthItems = $calendarData->filter(
+            fn ($item) => substr($item['date'], 0, 7) === $month->format('Y-m')
+        );
+
+        $stats = [
+            'schedules'    => $monthItems->count(),
+            'participants' => $monthItems->sum('booked'),
+            'fill'         => $monthItems->sum('capacity') > 0
+                ? round($monthItems->sum('booked') / $monthItems->sum('capacity') * 100)
+                : 0,
+            'full'         => $monthItems->filter(fn ($item) => $item['booked'] >= $item['capacity'])->count(),
+        ];
+
+        /* ---------- TAB KELAS & LOKASI ---------- */
+        $monthCountByClass = $monthItems->countBy('class_id');
+
+        $classes = TennisClass::orderBy('name')->get();
+
+        $locations = TrainingLocation::orderBy('name')->get();
+        $monthCountByLocation = $monthItems->countBy('location_id');
+
+        return view('admin.schedules.index', compact(
+            'tab',
+            'schedules',
+            'month',
+            'today',
+            'gridStart',
+            'gridEnd',
+            'calendarData',
+            'stats',
+            'classes',
+            'locations',
+            'monthCountByClass',
+            'monthCountByLocation'
+        ));
+    }
+
+    /**
+     * Data satu jadwal untuk kalender (dipakai JavaScript di halaman).
+     */
+    private function calendarItem(ClassSchedule $schedule, Carbon $today): array
+    {
+        $bookings = $schedule->bookingsMany;
+        $booked   = (int) $bookings->sum('participants');
+
+        $activeCount = $bookings->count();
+        // Jadwal hari ini atau setelahnya = belum berlangsung.
+        $isUpcoming  = $schedule->schedule_date->format('Y-m-d') >= $today->format('Y-m-d');
+
+        return [
+            'id'          => $schedule->id,
+            'date'        => $schedule->schedule_date->format('Y-m-d'),
+            'start'       => substr($schedule->start_time, 0, 5),
+            'end'         => substr($schedule->end_time, 0, 5),
+            'class_id'    => $schedule->class_id,
+            'class'       => $schedule->tennisClass->name ?? '-',
+            'color'       => $schedule->tennisClass->color ?? '#22c55e',
+            'location_id' => $schedule->location_id,
+            'location'    => $schedule->location->name ?? '-',
+            'maps'        => $schedule->location->google_maps_link ?? null,
+            'capacity'    => (int) $schedule->capacity,
+            'booked'      => $booked,
+            'available'   => (bool) $schedule->is_available,
+            'note'        => $schedule->note,
+            'people'      => $bookings->map(fn ($booking) => [
+                'name'         => $booking->user->name ?? 'Member',
+                'participants' => (int) $booking->participants,
+                'package'      => TennisClass::PACKAGES[$booking->payment_method]['label'] ?? 'Booking',
+                'paid'         => $booking->payment_status === 'paid',
+            ])->values(),
+            'edit_url'    => route('admin.schedules.edit', $schedule->id),
+            'delete_url'  => route('admin.schedules.destroy', $schedule->id),
+            'confirm'     => ($isUpcoming && $activeCount > 0)
+                ? "Jadwal ini masih dipakai {$activeCount} booking aktif yang BELUM berlangsung. Data booking & pembayaran tetap tersimpan, tapi member perlu dihubungi untuk reschedule/refund. Tetap hapus jadwal ini?"
+                : 'Yakin ingin menghapus jadwal ini?',
+        ];
     }
 
     public function create()
