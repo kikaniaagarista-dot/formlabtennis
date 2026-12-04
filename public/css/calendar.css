@@ -2,6 +2,9 @@
    FORMLAB KALENDER JADWAL
    Dipakai di: admin/schedules/index (terang) dan member/booking (gelap, .fl-dark)
    ========================================================= */
+.fl, .fl *, .fl *::before, .fl *::after { box-sizing: border-box; }
+.fl h1, .fl h2, .fl h3, .fl p { margin: 0; }
+
 .fl {
     --fl-ink: #141714;
     --fl-muted: #6b726b;
@@ -271,6 +274,68 @@ textarea.fl-inp { min-height: 80px; resize: vertical; }
 .fl-table tr:hover td { background: var(--fl-soft); }
 .fl-table td .fl-btn { padding: 7px 12px; }
 
+/* =========================================================
+   VERSI GELAP (halaman booking member)
+   ========================================================= */
+.fl-dark {
+    --fl-ink: #f2f4f2;
+    --fl-muted: #9aa29a;
+    --fl-line: #2a302a;
+    --fl-card: #161916;
+    --fl-soft: #1d221d;
+    --fl-day: #121512;
+    --fl-has: #2a1416;
+    --fl-has-line: #5a2a2e;
+}
+body.fl-member { margin: 0; background: #0f110f; min-height: 100vh; }
+.fl-dark .fl-day { border-color: #222722; }
+.fl-dark .fl-day:hover { border-color: #3a423a; }
+.fl-dark .fl-day.today .n { background: var(--fl-lime); color: #111; }
+.fl-dark .fl-day.sel { outline-color: var(--fl-lime); }
+.fl-dark .fl-day.picked { background: #24300d; border-color: #9cc21a; }
+.fl-dark .fl-day.picked .fl-badge { background: var(--fl-lime); color: #111; }
+.fl-dark .fl-pill b { color: #fff; }
+.fl-dark .fl-bar, .fl-dark .fl-seats i { background: #2a302a; }
+.fl-dark .fl-ring span { background: var(--fl-card); }
+.fl-dark .fl-btn-dark { background: var(--fl-lime); border-color: var(--fl-lime); color: #111; }
+.fl-dark .fl-x { background: rgba(255,255,255,.92); }
+.fl-dark .fl-info a { color: var(--fl-lime); }
+.fl-dark .fl-alert-err { background: #2a1416; border-color: #5a2a2e; color: #ffb4b4; }
+.fl-dark .fl-inp:focus { border-color: var(--fl-lime); }
+.fl-dark .fl-stepper button { color: var(--fl-ink); }
+.fl-dark .fl-sec { color: var(--fl-lime); }
+
+.fl-wrap { max-width: 1120px; margin: auto; padding: 24px 16px 140px; }
+.fl-btn-glass { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.3); color: #fff; }
+.fl-cta { width: 100%; padding: 15px; font-size: 14.5px; border-radius: 15px; }
+
+.fl-steps { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.fl-step { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); border-radius: 12px; padding: 8px 12px; font-size: 12.5px; color: rgba(255,255,255,.8); }
+.fl-step b { width: 21px; height: 21px; border-radius: 50%; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; }
+.fl-step.done b { background: var(--fl-lime); color: #111; }
+.fl-step strong { color: #fff; margin-left: 3px; }
+
+.fl-setup { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 16px; }
+.fl-packages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.fl-packages label { cursor: pointer; display: block; }
+.fl-packages input { display: none; }
+.fl-packages span { position: relative; display: block; border: 1.5px solid var(--fl-line); border-radius: 16px; padding: 13px; background: var(--fl-soft); height: 100%; }
+.fl-packages small { display: block; font-size: 11.5px; color: var(--fl-muted); }
+.fl-packages b { display: block; font-size: 16px; margin: 4px 0; }
+.fl-packages em { position: absolute; top: -9px; right: 10px; font-style: normal; font-size: 10px; font-weight: 900; background: var(--fl-lime); color: #111; padding: 2px 7px; border-radius: 999px; }
+.fl-packages input:checked + span { border-color: var(--fl-lime); background: #24300d; }
+
+.fl-sumbar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(10,12,10,.95); backdrop-filter: blur(8px); border-top: 1px solid #262b26; padding: 14px 16px; z-index: 40; }
+.fl-sumbar-in { max-width: 1120px; margin: auto; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.fl-progress b { font-size: 14px; display: block; }
+.fl-progress small { color: var(--fl-muted); font-size: 11.5px; }
+.fl-chips { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+.fl-dchip { font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 10px; background: var(--fl-lime); color: #111; border: 0; cursor: pointer; font-family: inherit; }
+.fl-dchip.empty { background: transparent; color: #7a817a; border: 1px dashed #4a514a; cursor: default; }
+.fl-total small { display: block; font-size: 11px; color: var(--fl-muted); }
+.fl-total b { font-size: 19px; color: var(--fl-lime); }
+.fl-sumbar .fl-btn { padding: 13px 18px; font-size: 14px; }
+
 /* ---------- HP / layar kecil ---------- */
 @media (max-width: 1100px) {
     .fl-layout { grid-template-columns: 1fr; }
@@ -294,4 +359,11 @@ textarea.fl-inp { min-height: 80px; resize: vertical; }
     .fl-mhead { height: 150px; }
     .fl-info, .fl-two { grid-template-columns: 1fr; }
     .fl-acts { grid-template-columns: 1fr 1fr; }
+    .fl-setup { grid-template-columns: 1fr; }
+    .fl-packages { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .fl-packages span { padding: 10px 8px; }
+    .fl-packages b { font-size: 13px; }
+    .fl-step span { font-size: 11.5px; }
+    .fl-sumbar .fl-chips { display: none; }
+    .fl-sumbar .fl-btn { flex: 1; }
 }

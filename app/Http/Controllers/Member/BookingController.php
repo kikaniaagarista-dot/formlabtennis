@@ -18,6 +18,8 @@ class BookingController extends Controller
     {
         $class = TennisClass::where('is_active', true)->findOrFail($id);
 
+        $today = now('Asia/Makassar')->startOfDay();
+
         $schedules = ClassSchedule::with('location')
             ->withSum([
                 'bookingsMany as booked_participants' => function ($query) {
@@ -26,12 +28,25 @@ class BookingController extends Controller
             ], 'participants')
             ->where('class_id', $class->id)
             ->where('is_available', true)
-            ->whereDate('schedule_date', '>=', today())
+            ->whereDate('schedule_date', '>=', $today->toDateString())
             ->orderBy('schedule_date')
             ->orderBy('start_time')
             ->get();
 
-        return view('member.booking', compact('class', 'schedules'));
+        // Data jadwal untuk kalender member (dipakai JavaScript di halaman).
+        $calendarData = $schedules->map(fn (ClassSchedule $schedule) => [
+            'id'        => $schedule->id,
+            'date'      => $schedule->schedule_date->format('Y-m-d'),
+            'start'     => substr($schedule->start_time, 0, 5),
+            'end'       => substr($schedule->end_time, 0, 5),
+            'location'  => $schedule->location->name ?? '-',
+            'maps'      => $schedule->location->google_maps_link ?? null,
+            'capacity'  => (int) $schedule->capacity,
+            'remaining' => max(0, (int) $schedule->capacity - (int) $schedule->booked_participants),
+            'note'      => $schedule->note,
+        ])->values();
+
+        return view('member.booking', compact('class', 'schedules', 'calendarData', 'today'));
     }
 
 
