@@ -3,383 +3,460 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Book Class - FORMLAB Tennis</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            margin: 0;
-            padding: 40px 20px;
-            background: #101010;
-            color: white;
-        }
-
-        .booking-container {
-            max-width: 950px;
-            margin: auto;
-            padding: 35px;
-            background: #1b1b1b;
-            border-radius: 12px;
-        }
-
-        h1, h2 {
-            color: #b6ff00;
-        }
-
-        .class-info, .package-info {
-            padding: 18px;
-            background: #292929;
-            border-radius: 8px;
-            margin-bottom: 25px;
-        }
-
-        .table-wrapper {
-            overflow-x: auto;
-            margin-top: 15px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 650px;
-        }
-
-        th, td {
-            padding: 14px;
-            border-bottom: 1px solid #444;
-            text-align: left;
-        }
-
-        th {
-            color: #b6ff00;
-            background: #292929;
-        }
-
-        input[type="checkbox"] {
-            accent-color: #b6ff00;
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
-        }
-
-        select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #444;
-            border-radius: 6px;
-            background: #292929;
-            color: white;
-        }
-
-        button {
-            width: 100%;
-            padding: 14px;
-            margin-top: 25px;
-            border: none;
-            border-radius: 6px;
-            background: #b6ff00;
-            color: black;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .error {
-            color: #ff7777;
-            font-size: 13px;
-        }
-
-        .back {
-            display: inline-block;
-            margin-top: 20px;
-            color: #b6ff00;
-            text-decoration: none;
-        }
-
-        .empty {
-            padding: 20px;
-            background: #292929;
-            border-radius: 8px;
-            color: #ccc;
-        }
-
-        .selection-info {
-            color: #b6ff00;
-            margin-top: 12px;
-        }
-    </style>
+    <title>Book {{ $class->name }} - FORMLAB Tennis</title>
+    <link rel="stylesheet" href="{{ asset('css/calendar.css') }}">
 </head>
 
-<body>
+@php
+    $packagePrices = $class->packagePrices();
+    $packages = [
+        'per_meeting' => ['label' => 'Per meeting', 'sub' => '1 jadwal', 'save' => null],
+        'monthly_4'   => ['label' => 'Monthly 4 sesi', 'sub' => '4 jadwal', 'save' => '-6,25%'],
+        'monthly_6'   => ['label' => 'Monthly 6 sesi', 'sub' => '6 jadwal', 'save' => '-10%'],
+    ];
+@endphp
 
-<div class="booking-container">
+<body class="fl fl-dark fl-member">
 
-    <h1>Book Your Class</h1>
-    <p>Select your training schedule below.</p>
+<div class="fl-wrap">
 
-    <div class="class-info">
-        <h2>{{ $class->name }}</h2>
-        <p>{{ $class->description }}</p>
+    {{-- ================= BANNER ================= --}}
+    <div class="fl-hero" style="background-image:url('{{ asset('images/schedule-court.jpg') }}');min-height:220px">
+        <div class="fl-hero-in">
+            <div>
+                <div class="fl-eyebrow">Booking · {{ $class->name }}</div>
+                <h1>Pilih Jadwal Latihan</h1>
+                <p>{{ \Illuminate\Support\Str::limit($class->description, 140) }}</p>
+                <div class="fl-steps">
+                    <div class="fl-step" id="stepPackage"><b>1</b><span>Paket</span></div>
+                    <div class="fl-step" id="stepPeople"><b>2</b><span>Peserta</span></div>
+                    <div class="fl-step" id="stepSchedule"><b>3</b><span>Jadwal <strong id="stepCount">0/1</strong></span></div>
+                    <div class="fl-step"><b>4</b><span>Bayar</span></div>
+                </div>
+            </div>
+            <a href="{{ route('member.classes') }}" class="fl-btn fl-btn-glass">← Kembali</a>
+        </div>
     </div>
 
     @if ($errors->any())
-        <div class="error">
+        <div class="fl-alert fl-alert-err">
             @foreach ($errors->all() as $error)
-                <p>{{ $error }}</p>
+                <div>{{ $error }}</div>
             @endforeach
         </div>
     @endif
 
-    <form action="{{ route('member.booking.store', $class->id) }}" method="POST">
+    <form action="{{ route('member.booking.store', $class->id) }}" method="POST" id="bookingForm">
         @csrf
 
-        <div class="package-info">
-            <h2>Choose Payment Package</h2>
-
-            @php
-                $packagePrices = $class->packagePrices();
-            @endphp
-
-            <select name="payment_method" id="payment_method" required>
-                <option value="">-- Select Package --</option>
-                <option value="per_meeting" {{ old('payment_method') == 'per_meeting' ? 'selected' : '' }}>
-                    Pay Per Meeting - Rp{{ number_format($packagePrices['per_meeting'], 0, ',', '.') }} (1 Schedule)
-                </option>
-                <option value="monthly_4" {{ old('payment_method') == 'monthly_4' ? 'selected' : '' }}>
-                    Monthly Membership - 4 Sessions - Rp{{ number_format($packagePrices['monthly_4'], 0, ',', '.') }} (save 6.25%)
-                </option>
-                <option value="monthly_6" {{ old('payment_method') == 'monthly_6' ? 'selected' : '' }}>
-                    Monthly Membership - 6 Sessions - Rp{{ number_format($packagePrices['monthly_6'], 0, ',', '.') }} (save 10%)
-                </option>
-            </select>
-        </div>
-
-
-
-        <div class="package-info">
-            <h2>Number of Participants</h2>
-
-            <label for="participants">How many people are booking?</label>
-
-            <input
-                type="number"
-                name="participants"
-                id="participants"
-                value="{{ old('participants', 1) }}"
-                min="1"
-                max="{{ $class->capacity }}"
-                required
-                style="
-                    width: 100%;
-                    padding: 12px;
-                    margin-top: 10px;
-                    border: 1px solid #444;
-                    border-radius: 6px;
-                    background: #292929;
-                    color: white;
-                    font-size: 16px;
-                "
-            >
-
-            <p style="color:#b6ff00; margin-top:12px; font-size:13px;">
-                Adjust the number of participants using the arrows.
-            </p>
-        </div>
-
-
-
-        <h2>Available Training Schedules</h2>
-        <p>Select the schedule according to your chosen package.</p>
-
-        @if ($schedules->count() > 0)
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Select</th>
-                            <th>Date</th>
-                            <th>Day</th>
-                            <th>Time</th>
-                            <th>Location</th>
-                            <th>Available Slots</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @foreach ($schedules as $schedule)
-                            <tr>
-                                <td>
-                                    @php
-                                        $booked = $schedule->booked_participants ?? 0;
-                                        $remaining = max(0, $schedule->capacity - $booked);
-                                    @endphp
-
-                                    <input
-                                        type="checkbox"
-                                        name="schedule_ids[]"
-                                        value="{{ $schedule->id }}"
-                                        data-remaining="{{ $remaining }}"
-                                        {{ in_array($schedule->id, old('schedule_ids', [])) ? 'checked' : '' }}
-                                        {{ $remaining < (int) old('participants', 1) ? 'disabled' : '' }}
-                                    >
-                                </td>
-
-                                <td>{{ $schedule->schedule_date->format('d-m-Y') }}</td>
-
-                                <td>
-                                    {{ $schedule->schedule_date->locale('id')->translatedFormat('l') }}
-                                </td>
-
-                                <td>
-                                    {{ substr($schedule->start_time, 0, 5) }}
-                                    -
-                                    {{ substr($schedule->end_time, 0, 5) }} WITA
-                                </td>
-
-                                <td>
-                                    {{ $schedule->location->name ?? '-' }}
-
-                                    @if ($schedule->location && $schedule->location->map_link)
-                                        <br>
-                                        <a href="{{ $schedule->location->map_link }}"
-                                           target="_blank"
-                                           style="color:#b6ff00;">
-                                            Open Map
-                                        </a>
-                                    @endif
-                                </td>
-
-                                <td>
-                                    @php
-                                        $booked = $schedule->booked_participants ?? 0;
-                                        $remaining = max(0, $schedule->capacity - $booked);
-                                    @endphp
-
-                                    @if ($remaining > 0)
-                                        <span style="color:#b6ff00;">
-                                            {{ $remaining }} / {{ $schedule->capacity }} Slots
-                                        </span>
-                                    @else
-                                        <span style="color:#ff7777;">
-                                            Full
-                                        </span>
-                                    @endif
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+        {{-- ================= 1. PAKET & 2. PESERTA ================= --}}
+        <div class="fl-setup">
+            <div class="fl-card">
+                <div class="fl-sec"><span>1 · Pilih paket</span></div>
+                <div class="fl-packages">
+                    @foreach($packages as $key => $package)
+                        <label>
+                            <input type="radio" name="payment_method" value="{{ $key }}" required
+                                   @checked(old('payment_method', 'per_meeting') === $key)>
+                            <span>
+                                @if($package['save'])<em>{{ $package['save'] }}</em>@endif
+                                <small>{{ $package['label'] }}</small>
+                                <b>Rp{{ number_format($packagePrices[$key], 0, ',', '.') }}</b>
+                                <small>{{ $package['sub'] }} · per orang</small>
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
             </div>
 
-            <p class="selection-info" id="selection-info">
-                Selected: 0 schedules
-            </p>
-
-            <div class="package-info" style="margin-top:20px;">
-                <h2>Payment Summary</h2>
-
-                <p id="price-per-person">Price per participant: -</p>
-                <p id="total-participants">Total participants: 1</p>
-
-                <h2 id="total-price" style="margin-top:15px;">
-                    Total: Rp0
-                </h2>
+            <div class="fl-card">
+                <div class="fl-sec"><span>2 · Jumlah peserta</span></div>
+                <div class="fl-stepper">
+                    <button type="button" data-step="-1">−</button>
+                    <input class="fl-inp" type="number" name="participants" id="participants"
+                           min="1" max="{{ $class->capacity }}" required value="{{ old('participants', 1) }}">
+                    <button type="button" data-step="1">＋</button>
+                </div>
+                <div class="fl-hint">Maksimal {{ $class->capacity }} orang. Jadwal yang slotnya kurang otomatis tidak bisa dipilih.</div>
             </div>
+        </div>
 
+        {{-- ================= 3. KALENDER ================= --}}
+        <div class="fl-sec" style="margin-top:6px"><span>3 · Pilih jadwal di kalender</span></div>
+
+        <div class="fl-legend">
+            <span><i style="background:{{ $class->color }}"></i>{{ $class->name }}</span>
+            <span><i style="background:#e5484d;border-radius:50%"></i>Ada jadwal</span>
+            <span><i style="background:#d9ff43;border-radius:50%"></i>Sudah kamu pilih</span>
+        </div>
+
+        @if($calendarData->isEmpty())
+            <div class="fl-card fl-empty">Belum ada jadwal yang tersedia untuk kelas ini.</div>
         @else
-            <div class="empty">
-                No training schedules are currently available.
+            <div class="fl-layout">
+                <div class="fl-card">
+                    <div class="fl-monthbar">
+                        <h2 id="monthTitle"></h2>
+                        <div class="fl-navs">
+                            <button type="button" class="fl-btn" id="prevMonth">◀</button>
+                            <button type="button" class="fl-btn" id="nextMonth">▶</button>
+                        </div>
+                    </div>
+                    <div class="fl-dow">
+                        <div>SEN</div><div>SEL</div><div>RAB</div><div>KAM</div><div>JUM</div><div>SAB</div><div>MIN</div>
+                    </div>
+                    <div class="fl-grid" id="grid"></div>
+                </div>
+
+                <div class="fl-card fl-side">
+                    <div class="fl-sidehead" style="background-image:url('{{ asset('images/hero-tenis.png') }}')">
+                        <div>
+                            <small id="sideCount">Klik tanggal merah</small>
+                            <h3 id="sideTitle">Pilih tanggal</h3>
+                        </div>
+                    </div>
+                    <div class="fl-sidebody" id="sideList">
+                        <div class="fl-empty">Tanggal merah = ada jadwal.</div>
+                    </div>
+                </div>
             </div>
         @endif
 
-        <button type="submit">Continue to Payment</button>
+        {{-- Jadwal yang dipilih dikirim lewat input tersembunyi ini (diisi JavaScript). --}}
+        <div id="pickedInputs"></div>
+
+        {{-- ================= BAR RINGKASAN BAWAH ================= --}}
+        <div class="fl-sumbar">
+            <div class="fl-sumbar-in">
+                <div class="fl-progress">
+                    <b id="sumCount">0 dari 1 jadwal</b>
+                    <small id="sumPackage"></small>
+                </div>
+                <div class="fl-chips" id="sumChips"></div>
+                <div class="fl-total">
+                    <small>Total</small>
+                    <b id="sumTotal">Rp0</b>
+                </div>
+                <button type="submit" class="fl-btn fl-btn-lime" id="submitBtn" disabled>Lanjut ke Pembayaran →</button>
+            </div>
+        </div>
     </form>
-
-    <a href="{{ route('member.classes') }}" class="back">
-        ← Back to Classes
-    </a>
-
 </div>
 
+{{-- ================= JENDELA DETAIL JADWAL ================= --}}
+<div class="fl-overlay fl fl-dark" id="detailModal">
+    <div class="fl-modal">
+        <div class="fl-mhead" style="background-image:url('{{ asset('images/hero-tenis.png') }}')">
+            <button type="button" class="fl-x" data-close>✕</button>
+            <div>
+                <span class="fl-tag" style="background:{{ $class->color }}">Jadwal latihan</span>
+                <h2>{{ $class->name }}</h2>
+                <p id="dWhen"></p>
+            </div>
+        </div>
+        <div class="fl-mbody">
+            <div class="fl-info">
+                <div>
+                    <span class="fl-pin">📍</span>
+                    <span><small>Lokasi</small><b id="dLocation"></b><a id="dMaps" target="_blank">Buka di Google Maps ↗</a></span>
+                </div>
+                <div>
+                    <span class="fl-pin" style="background:{{ $class->color }};color:#fff">⏰</span>
+                    <span><small>Waktu</small><b id="dTime"></b><small>Durasi 2 jam</small></span>
+                </div>
+            </div>
+
+            <div class="fl-cap">
+                <div class="fl-ring" id="dRing"><span id="dRingText"></span></div>
+                <div>
+                    <b id="dLeft"></b>
+                    <small id="dBooked"></small>
+                    <div class="fl-seats" id="dSeats"></div>
+                </div>
+            </div>
+
+            <div class="fl-note" id="dNote"></div>
+
+            <button type="button" class="fl-btn fl-btn-lime fl-cta" id="dPick"></button>
+            <p class="fl-hint" id="dHint" style="text-align:center"></p>
+        </div>
+    </div>
+</div>
 
 <script>
-    const packageSelect = document.getElementById('payment_method');
-    const participantsSelect = document.getElementById('participants');
-    const checkboxes = document.querySelectorAll('input[name="schedule_ids[]"]');
-    const selectionInfo = document.getElementById('selection-info');
+const SCHEDULES = @json($calendarData);
+const PRICES = @json($packagePrices);
+const COLOR = @json($class->color);
+const TODAY = @json($today->format('Y-m-d'));
+const NEEDED = { per_meeting: 1, monthly_4: 4, monthly_6: 6 };
+const PACKAGE_NAMES = { per_meeting: 'Per meeting', monthly_4: 'Monthly 4 sesi', monthly_6: 'Monthly 6 sesi' };
+const DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
-    function updateSelection() {
-        const participants = Number(participantsSelect.value);
+// Jadwal yang sudah dipilih (id). Kalau form gagal disimpan, pilihan lama dikembalikan.
+let picked = @json(array_map('intval', old('schedule_ids', [])));
+let selectedDate = null;
 
-        let required = 1;
+// Datang dari kalender halaman Classes (?schedule=ID) → jadwal itu langsung terpilih.
+const fromClasses = Number(new URLSearchParams(location.search).get('schedule'));
+if (!picked.length && SCHEDULES.some(s => s.id === fromClasses)) {
+    picked = [fromClasses];
+    selectedDate = SCHEDULES.find(s => s.id === fromClasses).date;
+}
+let viewYear, viewMonth;
 
-        if (packageSelect.value === 'monthly_4') {
-            required = 4;
-        } else if (packageSelect.value === 'monthly_6') {
-            required = 6;
+const form = document.getElementById('bookingForm');
+const participantsInput = document.getElementById('participants');
+
+function esc(text) {
+    const div = document.createElement('div');
+    div.textContent = text ?? '';
+    return div.innerHTML;
+}
+
+function niceDate(ymd, withDay = true) {
+    const [y, m, d] = ymd.split('-').map(Number);
+    const date = new Date(y, m - 1, d);
+    return (withDay ? DAYS[date.getDay()] + ', ' : '') + d + ' ' + MONTHS[m - 1] + ' ' + y;
+}
+
+function shortDate(ymd) {
+    const [y, m, d] = ymd.split('-').map(Number);
+    return DAYS[new Date(y, m - 1, d).getDay()].slice(0, 3) + ' ' + d + ' ' + MONTHS[m - 1].slice(0, 3);
+}
+
+const pad = n => String(n).padStart(2, '0');
+const packageKey = () => form.querySelector('input[name=payment_method]:checked')?.value || 'per_meeting';
+const needed = () => NEEDED[packageKey()];
+const participants = () => Math.max(1, Number(participantsInput.value) || 1);
+const findSchedule = id => SCHEDULES.find(s => s.id === id);
+
+/* ---------- Kalender ---------- */
+function renderCalendar() {
+    if (!document.getElementById('grid')) return;
+
+    document.getElementById('monthTitle').innerHTML = MONTHS[viewMonth] + ' <span>' + viewYear + '</span>';
+
+    const first = new Date(viewYear, viewMonth, 1);
+    const start = new Date(viewYear, viewMonth, 1 - ((first.getDay() + 6) % 7)); // mulai Senin
+    let html = '';
+
+    for (let i = 0; i < 42; i++) {
+        const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        if (i >= 35 && day.getMonth() !== viewMonth) break; // baris ke-6 hanya kalau perlu
+
+        const key = day.getFullYear() + '-' + pad(day.getMonth() + 1) + '-' + pad(day.getDate());
+        const items = SCHEDULES.filter(s => s.date === key);
+        const isPicked = items.some(s => picked.includes(s.id));
+
+        const cls = ['fl-day'];
+        if (day.getMonth() !== viewMonth) cls.push('other');
+        if (day.getDay() === 0) cls.push('sun');
+        if (key === TODAY) cls.push('today');
+        if (key < TODAY) cls.push('past');
+        if (items.length) cls.push('has');
+        if (isPicked) cls.push('picked');
+        if (key === selectedDate) cls.push('sel');
+
+        html += `<button type="button" class="${cls.join(' ')}" data-date="${key}"><div class="n">${day.getDate()}</div>`;
+        if (items.length) {
+            html += `<span class="fl-badge">${isPicked ? '✓' : items.length}</span>`;
+            html += '<div class="fl-pills">' + items.slice(0, 2).map(s =>
+                `<div class="fl-pill" style="background:${COLOR}26;color:${COLOR};border-color:${COLOR}"><b>${s.start}</b> ${esc(s.location)}</div>`
+            ).join('') + (items.length > 2 ? `<div class="fl-more">+${items.length - 2} lagi</div>` : '') + '</div>';
+            html += '<div class="fl-dots">' + items.map(() => `<i style="background:${COLOR}"></i>`).join('') + '</div>';
         }
-
-        // Lepaskan jadwal yang kapasitasnya tidak mencukupi.
-        checkboxes.forEach(checkbox => {
-            const remaining = Number(checkbox.dataset.remaining);
-
-            if (checkbox.checked && remaining < participants) {
-                checkbox.checked = false;
-            }
-        });
-
-        const selected = document.querySelectorAll(
-            'input[name="schedule_ids[]"]:checked'
-        ).length;
-
-        // Atur jadwal yang masih bisa dipilih.
-        checkboxes.forEach(checkbox => {
-            const remaining = Number(checkbox.dataset.remaining);
-
-            checkbox.disabled =
-                !checkbox.checked &&
-                (remaining < participants || selected >= required);
-        });
-
-        selectionInfo.textContent =
-            `Selected: ${selected} / ${required} schedules | ${participants} participants`;
-
-        // Harga diambil dari server (harga kelas yang diatur admin).
-        const prices = @json($packagePrices);
-
-            const price = prices[packageSelect.value] || 0;
-            const totalPrice = price * participants;
-
-            document.getElementById('price-per-person').textContent =
-                'Price per participant: Rp' + price.toLocaleString('id-ID');
-
-            document.getElementById('total-participants').textContent =
-                'Total participants: ' + participants;
-
-            document.getElementById('total-price').textContent =
-                'Total: Rp' + totalPrice.toLocaleString('id-ID');
+        html += '</button>';
     }
 
-    packageSelect.addEventListener('change', function () {
-        checkboxes.forEach(checkbox => {
-            checkbox.checked = false;
-        });
+    document.getElementById('grid').innerHTML = html;
+    document.querySelectorAll('#grid .fl-day').forEach(cell =>
+        cell.addEventListener('click', () => showDay(cell.dataset.date)));
+}
 
-        updateSelection();
+function changeMonth(step) {
+    const d = new Date(viewYear, viewMonth + step, 1);
+    viewYear = d.getFullYear();
+    viewMonth = d.getMonth();
+    renderCalendar();
+}
+
+/* ---------- Panel kanan ---------- */
+function showDay(date) {
+    selectedDate = date;
+    renderCalendar();
+    renderSide(date);
+
+    // Kalau hanya ada 1 jadwal di tanggal itu, langsung buka detailnya.
+    const items = SCHEDULES.filter(s => s.date === date);
+    if (items.length === 1) showDetail(items[0].id);
+}
+
+function renderSide(date) {
+    const items = SCHEDULES.filter(s => s.date === date);
+    document.getElementById('sideTitle').textContent = niceDate(date);
+    document.getElementById('sideCount').textContent = items.length ? items.length + ' jadwal · klik untuk detail' : 'Tidak ada jadwal';
+
+    document.getElementById('sideList').innerHTML = items.length
+        ? items.map(s => {
+            const mine = picked.includes(s.id);
+            const chip = mine ? ['DIPILIH ✓', '#d9ff43', '#111']
+                : s.remaining <= 0 ? ['PENUH', '#3a1d1f', '#ff8f8f']
+                : s.remaining < participants() ? ['KURANG SLOT', '#3a2f15', '#fbbf24']
+                : [s.remaining + ' SLOT', COLOR + '33', COLOR];
+            const pct = Math.min(100, Math.round((s.capacity - s.remaining) / s.capacity * 100));
+            return `<button type="button" class="fl-sess" style="border-left:5px solid ${COLOR}" data-id="${s.id}">
+                <div class="fl-sess-top"><span>${s.start}–${s.end} WITA</span><span class="fl-chip" style="background:${chip[1]};color:${chip[2]}">${chip[0]}</span></div>
+                <div class="fl-meta">📍 ${esc(s.location)}</div>
+                <div class="fl-bar"><span style="width:${pct}%;background:${COLOR}"></span></div>
+            </button>`;
+        }).join('')
+        : '<div class="fl-empty">Belum ada jadwal di tanggal ini.</div>';
+
+    document.querySelectorAll('#sideList .fl-sess').forEach(btn =>
+        btn.addEventListener('click', () => showDetail(Number(btn.dataset.id))));
+}
+
+/* ---------- Jendela detail ---------- */
+function showDetail(id) {
+    const s = findSchedule(id);
+    if (!s) return;
+
+    const booked = s.capacity - s.remaining;
+    const pct = Math.min(100, Math.round(booked / s.capacity * 100));
+
+    document.getElementById('dWhen').textContent = '📅 ' + niceDate(s.date) + ' · ⏰ ' + s.start + '–' + s.end + ' WITA';
+    document.getElementById('dLocation').textContent = s.location;
+    const maps = document.getElementById('dMaps');
+    maps.style.display = s.maps ? '' : 'none';
+    if (s.maps) maps.href = s.maps;
+    document.getElementById('dTime').textContent = s.start + '–' + s.end + ' WITA';
+
+    document.getElementById('dRing').style.background = `conic-gradient(${COLOR} ${pct}%, #2a302a 0)`;
+    document.getElementById('dRingText').textContent = booked + '/' + s.capacity;
+    document.getElementById('dLeft').textContent = s.remaining > 0 ? s.remaining + ' slot tersisa' : 'Kelas penuh';
+    document.getElementById('dBooked').textContent = booked + ' dari ' + s.capacity + ' peserta sudah booking';
+    document.getElementById('dSeats').innerHTML = Array.from({ length: s.capacity }, (_, i) =>
+        `<i style="${i < booked ? 'background:' + COLOR : ''}"></i>`).join('');
+
+    const note = document.getElementById('dNote');
+    note.style.display = s.note ? '' : 'none';
+    note.textContent = s.note ? '📝 ' + s.note : '';
+
+    const btn = document.getElementById('dPick');
+    const hint = document.getElementById('dHint');
+    const mine = picked.includes(s.id);
+    const count = picked.length;
+
+    btn.disabled = false;
+    btn.className = 'fl-btn fl-btn-lime fl-cta';
+
+    if (mine) {
+        btn.textContent = '✕ Batalkan pilihan ini';
+        btn.className = 'fl-btn fl-cta';
+        hint.textContent = 'Jadwal ini sudah kamu pilih.';
+    } else if (s.remaining <= 0) {
+        btn.textContent = 'Penuh';
+        btn.disabled = true;
+        hint.textContent = 'Slot jadwal ini sudah habis. Pilih tanggal lain.';
+    } else if (s.remaining < participants()) {
+        btn.textContent = 'Slot tidak cukup';
+        btn.disabled = true;
+        hint.textContent = 'Sisa ' + s.remaining + ' slot, kamu booking untuk ' + participants() + ' orang.';
+    } else if (count >= needed()) {
+        btn.textContent = 'Paket sudah penuh (' + count + '/' + needed() + ')';
+        btn.disabled = true;
+        hint.textContent = 'Batalkan salah satu jadwal di bar bawah dulu kalau mau ganti.';
+    } else {
+        btn.textContent = '✓ Pilih jadwal ini · ' + (count + 1) + ' dari ' + needed();
+        const left = needed() - count - 1;
+        hint.textContent = left > 0 ? 'Setelah ini pilih ' + left + ' jadwal lagi.' : 'Setelah ini kamu bisa lanjut ke pembayaran.';
+    }
+
+    btn.onclick = () => {
+        picked = mine ? picked.filter(x => x !== s.id) : [...picked, s.id];
+        closeModals();
+        update();
+    };
+
+    openModal('detailModal');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModals() { document.querySelectorAll('.fl-overlay').forEach(m => m.classList.remove('open')); }
+document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', closeModals));
+document.querySelectorAll('.fl-overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) closeModals(); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModals(); });
+
+/* ---------- Ringkasan, harga & input tersembunyi ---------- */
+function update() {
+    // Buang pilihan yang tidak valid lagi (slot kurang / kelebihan dari paket).
+    picked = picked.filter(id => {
+        const s = findSchedule(id);
+        return s && s.remaining >= participants();
+    }).slice(0, needed());
+
+    picked.sort((a, b) => {
+        const x = findSchedule(a), y = findSchedule(b);
+        return (x.date + x.start).localeCompare(y.date + y.start);
     });
 
-    participantsSelect.addEventListener('change', updateSelection);
+    // Input tersembunyi schedule_ids[] yang dikirim ke server.
+    document.getElementById('pickedInputs').innerHTML = picked
+        .map(id => `<input type="hidden" name="schedule_ids[]" value="${id}">`).join('');
 
-    checkboxes.forEach(checkbox => {
-        checkbox.addEventListener('change', updateSelection);
+    const count = picked.length;
+    const total = (PRICES[packageKey()] || 0) * participants();
+
+    document.getElementById('stepCount').textContent = count + '/' + needed();
+    document.getElementById('stepPackage').classList.add('done');
+    document.getElementById('stepPeople').classList.add('done');
+    document.getElementById('stepSchedule').classList.toggle('done', count === needed());
+
+    document.getElementById('sumCount').textContent = count + ' dari ' + needed() + ' jadwal';
+    document.getElementById('sumPackage').textContent = PACKAGE_NAMES[packageKey()] + ' · ' + participants() + ' peserta';
+    document.getElementById('sumTotal').textContent = 'Rp' + total.toLocaleString('id-ID');
+
+    const chips = picked.map(id => {
+        const s = findSchedule(id);
+        return `<button type="button" class="fl-dchip" data-remove="${id}" title="Klik untuk batal">${shortDate(s.date)} · ${s.start} ✕</button>`;
     });
+    for (let i = count; i < needed(); i++) chips.push('<span class="fl-dchip empty">+ pilih</span>');
+    document.getElementById('sumChips').innerHTML = chips.join('');
+    document.querySelectorAll('[data-remove]').forEach(chip => chip.addEventListener('click', () => {
+        picked = picked.filter(x => x !== Number(chip.dataset.remove));
+        update();
+    }));
 
-    updateSelection();
+    document.getElementById('submitBtn').disabled = count !== needed();
+
+    renderCalendar();
+    if (selectedDate) renderSide(selectedDate);
+}
+
+/* ---------- Paket & peserta ---------- */
+form.querySelectorAll('input[name=payment_method]').forEach(radio => radio.addEventListener('change', () => {
+    picked = []; // ganti paket → pilih ulang jadwal
+    update();
+}));
+
+document.querySelectorAll('.fl-stepper button').forEach(btn => btn.addEventListener('click', () => {
+    const next = participants() + Number(btn.dataset.step);
+    participantsInput.value = Math.max(1, Math.min(Number(participantsInput.max), next));
+    update();
+}));
+participantsInput.addEventListener('change', update);
+
+/* ---------- Saat halaman dibuka ---------- */
+const startFrom = (picked.length ? findSchedule(picked[0])?.date : null) || SCHEDULES[0]?.date || TODAY;
+viewYear = Number(startFrom.slice(0, 4));
+viewMonth = Number(startFrom.slice(5, 7)) - 1;
+
+document.getElementById('prevMonth')?.addEventListener('click', () => changeMonth(-1));
+document.getElementById('nextMonth')?.addEventListener('click', () => changeMonth(1));
+
+update();
 </script>
-
 
 </body>
 </html>

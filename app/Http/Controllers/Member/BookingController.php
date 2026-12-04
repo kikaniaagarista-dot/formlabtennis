@@ -13,6 +13,48 @@ use Illuminate\Support\Facades\DB;
 
 class BookingController extends Controller
 {
+    /**
+     * Halaman Classes member: kalender semua jadwal kelas + daftar kelas.
+     */
+    public function classes()
+    {
+        $classes = TennisClass::where('is_active', true)->orderBy('name')->get();
+
+        $today = now('Asia/Makassar')->startOfDay();
+
+        // Jadwal kelas regular yang masih akan datang (kelas privat punya halaman sendiri).
+        $schedules = ClassSchedule::with(['location', 'tennisClass'])
+            ->withSum([
+                'bookingsMany as booked_participants' => function ($query) {
+                    $query->where('bookings.status', '!=', 'cancelled');
+                }
+            ], 'participants')
+            ->whereIn('class_id', $classes->where('type', 'regular')->pluck('id'))
+            ->where('is_available', true)
+            ->whereDate('schedule_date', '>=', $today->toDateString())
+            ->orderBy('schedule_date')
+            ->orderBy('start_time')
+            ->get();
+
+        $calendarData = $schedules->map(fn (ClassSchedule $schedule) => [
+            'id'        => $schedule->id,
+            'date'      => $schedule->schedule_date->format('Y-m-d'),
+            'start'     => substr($schedule->start_time, 0, 5),
+            'end'       => substr($schedule->end_time, 0, 5),
+            'class_id'  => $schedule->class_id,
+            'class'     => $schedule->tennisClass->name ?? '-',
+            'color'     => $schedule->tennisClass->color ?? '#22c55e',
+            'price'     => (int) ($schedule->tennisClass->price ?? 0),
+            'location'  => $schedule->location->name ?? '-',
+            'maps'      => $schedule->location->google_maps_link ?? null,
+            'capacity'  => (int) $schedule->capacity,
+            'remaining' => max(0, (int) $schedule->capacity - (int) $schedule->booked_participants),
+            'note'      => $schedule->note,
+            'book_url'  => route('member.booking.create', $schedule->class_id) . '?schedule=' . $schedule->id,
+        ])->values();
+
+        return view('member.classes', compact('classes', 'calendarData', 'today'));
+    }
 
     public function create($id)
     {

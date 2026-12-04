@@ -68,12 +68,9 @@ Route::middleware(['auth'])->group(function () {
             'recentBookings'
         ));
     })->name('member.dashboard');
-
-    Route::get('/classes', function () {
-        $classes = TennisClass::where('is_active', true)->get();
-
-        return view('member.classes', compact('classes'));
-    })->name('member.classes');
+    
+    Route::get('/classes', [MemberBookingController::class, 'classes'])
+        ->name('member.classes');
 
     Route::get('/classes/{id}/book', [MemberBookingController::class, 'create'])
         ->name('member.booking.create');

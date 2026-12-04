@@ -1,180 +1,312 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Our Classes | FORMLAB Tennis</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            margin: 0;
-            padding: 0;
-            background: #101010;
-            color: white;
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px 5%;
-            background: #080808;
-            border-bottom: 1px solid #333;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .logo {
-            color: #b6ff00;
-            font-size: 24px;
-            font-weight: bold;
-        }
-
-        nav {
-            display: flex;
-            gap: 25px;
-            flex-wrap: wrap;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-            font-size: 14px;
-        }
-
-        nav a:hover,
-        nav a.active {
-            color: #b6ff00;
-        }
-
-        .main-content {
-            padding: 40px 5%;
-        }
-
-        h1 {
-            color: #b6ff00;
-        }
-
-        .classes-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin-top: 30px;
-        }
-
-        .class-card {
-            padding: 25px;
-            background: #1d1d1d;
-            border-radius: 12px;
-            border: 1px solid #333;
-        }
-
-        .class-card h2 {
-            color: #b6ff00;
-        }
-
-        .price {
-            font-weight: bold;
-        }
-
-        .book-button {
-            display: inline-block;
-            margin-top: 15px;
-            padding: 12px 20px;
-            background: #b6ff00;
-            color: black;
-            text-decoration: none;
-            border-radius: 6px;
-            font-weight: bold;
-        }
-
-        .book-button:hover {
-            background: white;
-        }
-
-        @media (max-width: 600px) {
-            header {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            nav {
-                gap: 15px;
-            }
-
-            .main-content {
-                padding: 30px 5%;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('css/calendar.css') }}">
 </head>
 
-<body>
+<body class="fl fl-dark fl-member">
 
-<header>
-    <div class="logo">FORMLAB</div>
-
+{{-- ================= MENU ATAS (sama seperti sebelumnya) ================= --}}
+<header class="fl-topnav">
+    <div class="fl-logo">FORMLAB</div>
     <nav>
         <a href="/member">Dashboard</a>
-
-        <a href="{{ route('member.classes') }}" class="active">
-            Classes
-        </a>
-
-        <a href="{{ route('member.bookings.index') }}">
-            My Bookings
-        </a>
+        <a href="{{ route('member.classes') }}" class="active">Classes</a>
+        <a href="{{ route('member.bookings.index') }}">My Bookings</a>
     </nav>
 </header>
 
-<div class="main-content">
+<div class="fl-wrap" style="padding-bottom:60px">
 
-    <h1>Choose Your Tennis Class</h1>
-    <p>Find the right training program for your game.</p>
-
-    <div class="classes-container">
-
-        @forelse ($classes as $class)
-
-            <div class="class-card">
-
-                <h2>{{ $class->name }}</h2>
-
-                <p>{{ $class->description }}</p>
-
-                <p class="price">
-                    Rp {{ number_format($class->price, 0, ',', '.') }}
-                </p>
-
-                @if ($class->type === 'regular')
-                    <a href="{{ route('member.booking.create', $class->id) }}"
-                       class="book-button">
-                        Book This Class
-                    </a>
-                @elseif ($class->type === 'private')
-                    <a href="{{ route('member.private.create', $class->id) }}"
-                       class="book-button">
-                        View Available Schedule
-                    </a>
-                @endif
-
+    {{-- ================= BANNER ================= --}}
+    <div class="fl-hero" style="background-image:url('{{ asset('images/program-banner.jpg') }}');min-height:200px">
+        <div class="fl-hero-in">
+            <div>
+                <div class="fl-eyebrow">Classes · Jadwal latihan</div>
+                <h1>Pilih Jadwal Latihanmu</h1>
+                <p>Tanggal merah berarti ada jadwal. Klik tanggalnya untuk lihat detail, lalu booking.</p>
             </div>
-
-        @empty
-
-            <p>No classes available yet.</p>
-
-        @endforelse
-
+        </div>
     </div>
 
+    {{-- ================= FILTER KELAS ================= --}}
+    <div class="fl-filter" id="filter">
+        <button type="button" class="on" data-class="">Semua kelas</button>
+        @foreach($classes->where('type', 'regular') as $class)
+            <button type="button" data-class="{{ $class->id }}"><i style="background:{{ $class->color }}"></i>{{ $class->name }}</button>
+        @endforeach
+    </div>
+
+    {{-- ================= KALENDER ================= --}}
+    @if($calendarData->isEmpty())
+        <div class="fl-card fl-empty">Belum ada jadwal latihan yang dibuka. Cek lagi nanti ya.</div>
+    @else
+        <div class="fl-layout">
+            <div class="fl-card">
+                <div class="fl-monthbar">
+                    <h2 id="monthTitle"></h2>
+                    <div class="fl-navs">
+                        <button type="button" class="fl-btn" id="prevMonth">◀</button>
+                        <button type="button" class="fl-btn" id="nextMonth">▶</button>
+                    </div>
+                </div>
+                <div class="fl-dow">
+                    <div>SEN</div><div>SEL</div><div>RAB</div><div>KAM</div><div>JUM</div><div>SAB</div><div>MIN</div>
+                </div>
+                <div class="fl-grid" id="grid"></div>
+            </div>
+
+            <div class="fl-card fl-side">
+                <div class="fl-sidehead" style="background-image:url('{{ asset('images/hero-tenis.png') }}')">
+                    <div>
+                        <small id="sideCount">Klik tanggal merah</small>
+                        <h3 id="sideTitle">Pilih tanggal</h3>
+                    </div>
+                </div>
+                <div class="fl-sidebody" id="sideList">
+                    <div class="fl-empty">Tanggal merah = ada jadwal.</div>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- ================= DAFTAR KELAS ================= --}}
+    <div class="fl-sec" style="margin-top:26px"><span>Semua kelas</span></div>
+    <div class="fl-kgrid">
+        @forelse($classes as $class)
+            <div class="fl-kc" style="border-top-color:{{ $class->color }}">
+                <h3><i style="background:{{ $class->color }}"></i>{{ $class->name }}</h3>
+                <div class="fl-ty">{{ $class->type === 'private' ? 'Private' : 'Regular' }}</div>
+                <p>{{ \Illuminate\Support\Str::limit($class->description, 120) ?: ' ' }}</p>
+                <div class="fl-nums" style="grid-template-columns:1fr 1fr">
+                    <div><small>Harga/sesi</small><b>Rp{{ number_format($class->price, 0, ',', '.') }}</b></div>
+                    <div><small>Kapasitas</small><b>{{ $class->capacity }} org</b></div>
+                </div>
+                @if($class->type === 'private')
+                    <a href="{{ route('member.private.create', $class->id) }}" class="fl-btn fl-btn-lime" style="width:100%">Lihat jadwal privat</a>
+                @else
+                    <a href="{{ route('member.booking.create', $class->id) }}" class="fl-btn fl-btn-lime" style="width:100%">Book kelas ini</a>
+                @endif
+            </div>
+        @empty
+            <div class="fl-card fl-empty">Belum ada kelas.</div>
+        @endforelse
+    </div>
 </div>
+
+{{-- ================= JENDELA DETAIL JADWAL ================= --}}
+<div class="fl-overlay fl fl-dark" id="detailModal">
+    <div class="fl-modal">
+        <div class="fl-mhead" style="background-image:url('{{ asset('images/hero-tenis.png') }}')">
+            <button type="button" class="fl-x" data-close>✕</button>
+            <div>
+                <span class="fl-tag" id="dTag">Jadwal latihan</span>
+                <h2 id="dClass"></h2>
+                <p id="dWhen"></p>
+            </div>
+        </div>
+        <div class="fl-mbody">
+            <div class="fl-info">
+                <div>
+                    <span class="fl-pin">📍</span>
+                    <span><small>Lokasi</small><b id="dLocation"></b><a id="dMaps" target="_blank">Buka di Google Maps ↗</a></span>
+                </div>
+                <div>
+                    <span class="fl-pin" id="dTimeIcon">⏰</span>
+                    <span><small>Mulai dari</small><b id="dPrice"></b><small>per orang / sesi</small></span>
+                </div>
+            </div>
+
+            <div class="fl-cap">
+                <div class="fl-ring" id="dRing"><span id="dRingText"></span></div>
+                <div>
+                    <b id="dLeft"></b>
+                    <small id="dBooked"></small>
+                    <div class="fl-seats" id="dSeats"></div>
+                </div>
+            </div>
+
+            <div class="fl-note" id="dNote"></div>
+
+            <a class="fl-btn fl-btn-lime fl-cta" id="dBook">Book jadwal ini →</a>
+            <p class="fl-hint" style="text-align:center">Di halaman berikutnya kamu bisa pilih paket (per meeting / 4 / 6 sesi) dan jumlah peserta.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+const SCHEDULES = @json($calendarData);
+const TODAY = @json($today->format('Y-m-d'));
+const DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+let classFilter = '';
+let selectedDate = null;
+let viewYear, viewMonth;
+
+const pad = n => String(n).padStart(2, '0');
+const visible = () => SCHEDULES.filter(s => !classFilter || String(s.class_id) === classFilter);
+
+function esc(text) {
+    const div = document.createElement('div');
+    div.textContent = text ?? '';
+    return div.innerHTML;
+}
+
+function niceDate(ymd) {
+    const [y, m, d] = ymd.split('-').map(Number);
+    return DAYS[new Date(y, m - 1, d).getDay()] + ', ' + d + ' ' + MONTHS[m - 1] + ' ' + y;
+}
+
+/* ---------- Kalender ---------- */
+function renderCalendar() {
+    if (!document.getElementById('grid')) return;
+
+    document.getElementById('monthTitle').innerHTML = MONTHS[viewMonth] + ' <span>' + viewYear + '</span>';
+
+    const first = new Date(viewYear, viewMonth, 1);
+    const start = new Date(viewYear, viewMonth, 1 - ((first.getDay() + 6) % 7)); // mulai Senin
+    let html = '';
+
+    for (let i = 0; i < 42; i++) {
+        const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        if (i >= 35 && day.getMonth() !== viewMonth) break;
+
+        const key = day.getFullYear() + '-' + pad(day.getMonth() + 1) + '-' + pad(day.getDate());
+        const items = visible().filter(s => s.date === key);
+
+        const cls = ['fl-day'];
+        if (day.getMonth() !== viewMonth) cls.push('other');
+        if (day.getDay() === 0) cls.push('sun');
+        if (key === TODAY) cls.push('today');
+        if (key < TODAY) cls.push('past');
+        if (items.length) cls.push('has');
+        if (key === selectedDate) cls.push('sel');
+
+        html += `<button type="button" class="${cls.join(' ')}" data-date="${key}"><div class="n">${day.getDate()}</div>`;
+        if (items.length) {
+            html += `<span class="fl-badge">${items.length}</span>`;
+            html += '<div class="fl-pills">' + items.slice(0, 2).map(s =>
+                `<div class="fl-pill" style="background:${s.color}26;color:${s.color};border-color:${s.color}"><b>${s.start}</b> ${esc(s.class)}</div>`
+            ).join('') + (items.length > 2 ? `<div class="fl-more">+${items.length - 2} lagi</div>` : '') + '</div>';
+            html += '<div class="fl-dots">' + items.map(s => `<i style="background:${s.color}"></i>`).join('') + '</div>';
+        }
+        html += '</button>';
+    }
+
+    document.getElementById('grid').innerHTML = html;
+    document.querySelectorAll('#grid .fl-day').forEach(cell =>
+        cell.addEventListener('click', () => showDay(cell.dataset.date)));
+}
+
+function changeMonth(step) {
+    const d = new Date(viewYear, viewMonth + step, 1);
+    viewYear = d.getFullYear();
+    viewMonth = d.getMonth();
+    renderCalendar();
+}
+
+/* ---------- Panel kanan ---------- */
+function showDay(date) {
+    selectedDate = date;
+    renderCalendar();
+
+    const items = visible().filter(s => s.date === date);
+    document.getElementById('sideTitle').textContent = niceDate(date);
+    document.getElementById('sideCount').textContent = items.length ? items.length + ' jadwal · klik untuk detail' : 'Tidak ada jadwal';
+
+    document.getElementById('sideList').innerHTML = items.length
+        ? items.map(s => {
+            const chip = s.remaining <= 0 ? ['PENUH', '#3a1d1f', '#ff8f8f'] : [s.remaining + ' SLOT', s.color + '33', s.color];
+            const pct = Math.min(100, Math.round((s.capacity - s.remaining) / s.capacity * 100));
+            return `<button type="button" class="fl-sess" style="border-left:5px solid ${s.color}" data-id="${s.id}">
+                <div class="fl-sess-top"><span>${esc(s.class)}</span><span class="fl-chip" style="background:${chip[1]};color:${chip[2]}">${chip[0]}</span></div>
+                <div class="fl-meta">⏰ ${s.start}–${s.end} · 📍 ${esc(s.location)}</div>
+                <div class="fl-bar"><span style="width:${pct}%;background:${s.color}"></span></div>
+            </button>`;
+        }).join('')
+        : '<div class="fl-empty">Belum ada jadwal di tanggal ini.</div>';
+
+    document.querySelectorAll('#sideList .fl-sess').forEach(btn =>
+        btn.addEventListener('click', () => showDetail(Number(btn.dataset.id))));
+
+    if (items.length === 1) showDetail(items[0].id);
+}
+
+/* ---------- Jendela detail ---------- */
+function showDetail(id) {
+    const s = SCHEDULES.find(item => item.id === id);
+    if (!s) return;
+
+    const booked = s.capacity - s.remaining;
+    const pct = Math.min(100, Math.round(booked / s.capacity * 100));
+
+    document.getElementById('dTag').style.background = s.color;
+    document.getElementById('dClass').textContent = s.class;
+    document.getElementById('dWhen').textContent = '📅 ' + niceDate(s.date) + ' · ⏰ ' + s.start + '–' + s.end + ' WITA';
+    document.getElementById('dLocation').textContent = s.location;
+    const maps = document.getElementById('dMaps');
+    maps.style.display = s.maps ? '' : 'none';
+    if (s.maps) maps.href = s.maps;
+
+    document.getElementById('dTimeIcon').style.background = s.color;
+    document.getElementById('dPrice').textContent = 'Rp' + s.price.toLocaleString('id-ID');
+
+    document.getElementById('dRing').style.background = `conic-gradient(${s.color} ${pct}%, #2a302a 0)`;
+    document.getElementById('dRingText').textContent = booked + '/' + s.capacity;
+    document.getElementById('dLeft').textContent = s.remaining > 0 ? s.remaining + ' slot tersisa' : 'Kelas penuh';
+    document.getElementById('dBooked').textContent = booked + ' dari ' + s.capacity + ' peserta sudah booking';
+    document.getElementById('dSeats').innerHTML = Array.from({ length: s.capacity }, (_, i) =>
+        `<i style="${i < booked ? 'background:' + s.color : ''}"></i>`).join('');
+
+    const note = document.getElementById('dNote');
+    note.style.display = s.note ? '' : 'none';
+    note.textContent = s.note ? '📝 ' + s.note : '';
+
+    const book = document.getElementById('dBook');
+    if (s.remaining > 0) {
+        book.href = s.book_url;
+        book.textContent = 'Book jadwal ini →';
+        book.removeAttribute('aria-disabled');
+        book.style.pointerEvents = '';
+        book.style.opacity = '';
+    } else {
+        book.removeAttribute('href');
+        book.textContent = 'Penuh';
+        book.setAttribute('aria-disabled', 'true');
+        book.style.pointerEvents = 'none';
+        book.style.opacity = '.45';
+    }
+
+    document.getElementById('detailModal').classList.add('open');
+}
+
+function closeModals() { document.querySelectorAll('.fl-overlay').forEach(m => m.classList.remove('open')); }
+document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', closeModals));
+document.querySelectorAll('.fl-overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) closeModals(); }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModals(); });
+
+/* ---------- Filter kelas ---------- */
+document.querySelectorAll('#filter button').forEach(btn => btn.addEventListener('click', () => {
+    classFilter = btn.dataset.class;
+    document.querySelectorAll('#filter button').forEach(b => b.classList.toggle('on', b === btn));
+    if (selectedDate) showDay(selectedDate); else renderCalendar();
+    closeModals();
+}));
+
+/* ---------- Saat halaman dibuka ---------- */
+const startFrom = SCHEDULES[0]?.date || TODAY;
+viewYear = Number(startFrom.slice(0, 4));
+viewMonth = Number(startFrom.slice(5, 7)) - 1;
+
+document.getElementById('prevMonth')?.addEventListener('click', () => changeMonth(-1));
+document.getElementById('nextMonth')?.addEventListener('click', () => changeMonth(1));
+
+renderCalendar();
+</script>
 
 </body>
 </html>
