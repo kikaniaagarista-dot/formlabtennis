@@ -1,0 +1,261 @@
+/* =========================================================
+   FORMLAB KALENDER JADWAL
+   Dipakai di: admin/schedules/index (terang) dan member/booking (gelap, .fl-dark)
+   ========================================================= */
+.fl {
+    --fl-ink: #141714;
+    --fl-muted: #6b726b;
+    --fl-line: #e6e8e3;
+    --fl-card: #ffffff;
+    --fl-soft: #f7f8f4;
+    --fl-day: #fafbf8;
+    --fl-lime: #d9ff43;
+    --fl-red: #e5484d;
+    --fl-has: #fff5f5;
+    --fl-has-line: #ffd0d0;
+    color: var(--fl-ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* ---------- Banner atas ---------- */
+.fl-hero {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    min-height: 170px;
+    display: flex;
+    align-items: flex-end;
+    padding: 26px;
+    color: #fff;
+    margin-bottom: 16px;
+    background-size: cover;
+    background-position: center;
+}
+.fl-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(10,14,10,.88) 0%, rgba(10,14,10,.5) 50%, rgba(10,14,10,.05) 100%);
+}
+.fl-hero > * { position: relative; }
+.fl-hero-in { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; width: 100%; flex-wrap: wrap; }
+.fl-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 2.5px; color: var(--fl-lime); text-transform: uppercase; margin-bottom: 8px; }
+.fl-hero h1 { font-size: 30px; line-height: 1.1; }
+.fl-hero p { color: rgba(255,255,255,.82); font-size: 14px; margin-top: 6px; }
+
+/* ---------- Tombol ---------- */
+.fl-btn {
+    border: 1px solid var(--fl-line);
+    background: var(--fl-card);
+    color: var(--fl-ink);
+    border-radius: 12px;
+    padding: 10px 15px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+    font-family: inherit;
+    white-space: nowrap;
+}
+.fl-btn:hover { filter: brightness(.97); }
+.fl-btn-lime { background: var(--fl-lime); border-color: var(--fl-lime); color: #111; }
+.fl-btn-dark { background: #141714; border-color: #141714; color: #fff; }
+.fl-btn-danger { background: #fff1f1; border-color: #ffd3d3; color: #d33; }
+.fl-btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+/* ---------- Tab ---------- */
+.fl-tabs { display: inline-flex; flex-wrap: wrap; gap: 6px; background: var(--fl-card); border: 1px solid var(--fl-line); border-radius: 16px; padding: 5px; margin-bottom: 16px; }
+.fl-tabs a { padding: 10px 18px; border-radius: 12px; font-weight: 800; font-size: 14px; color: #5b625b; text-decoration: none; }
+.fl-tabs a.on { background: #141714; color: var(--fl-lime); }
+.fl-tabs em { font-style: normal; font-size: 11px; background: #eef0ea; color: #444; border-radius: 999px; padding: 1px 7px; margin-left: 5px; }
+.fl-tabs a.on em { background: #2c322c; color: #fff; }
+.fl-panel { display: none; }
+.fl-panel.on { display: block; }
+
+/* ---------- Pesan ---------- */
+.fl-alert { padding: 12px 16px; border-radius: 14px; margin-bottom: 14px; font-size: 14px; font-weight: 600; }
+.fl-alert-ok { background: #effbdc; border: 1px solid #d3f09c; color: #2f5f00; }
+.fl-alert-err { background: #fff1f1; border: 1px solid #ffd3d3; color: #b42323; }
+.fl-alert ul { margin: 6px 0 0 18px; }
+
+/* ---------- Angka ringkasan ---------- */
+.fl-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+.fl-stat { background: var(--fl-card); border: 1px solid var(--fl-line); border-radius: 18px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; }
+.fl-ic { width: 42px; height: 42px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 19px; flex: 0 0 42px; }
+.fl-stat small { display: block; color: var(--fl-muted); font-size: 12px; margin-bottom: 3px; }
+.fl-stat b { font-size: 20px; }
+
+.fl-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: #4b524b; margin: 0 0 12px; font-weight: 600; }
+.fl-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
+
+/* ---------- Kalender ---------- */
+.fl-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+.fl-card { background: var(--fl-card); border: 1px solid var(--fl-line); border-radius: 24px; padding: 18px; box-shadow: 0 10px 30px rgba(20,30,20,.05); }
+.fl-monthbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+.fl-monthbar h2 { font-size: 22px; }
+.fl-monthbar h2 span { color: var(--fl-muted); font-weight: 600; }
+.fl-navs { display: flex; gap: 6px; }
+.fl-navs .fl-btn { padding: 8px 12px; }
+.fl-dow, .fl-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
+.fl-dow div { text-align: center; font-size: 11px; color: #8a918a; font-weight: 800; letter-spacing: 1.5px; padding: 4px 0 8px; }
+.fl-dow div:last-child { color: var(--fl-red); }
+
+.fl-day { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 92px; border-radius: 15px; background: var(--fl-day); border: 1px solid #eef0ea; padding: 9px; cursor: pointer; transition: .15s; overflow: hidden; text-align: left; font-family: inherit; color: inherit; }
+.fl-day:hover { border-color: #cfd4c9; box-shadow: 0 6px 16px rgba(0,0,0,.06); }
+.fl-day.other { opacity: .3; }
+.fl-day.past { opacity: .55; }
+.fl-day .n { font-size: 14px; font-weight: 800; width: 27px; height: 27px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+.fl-day.sun .n { color: var(--fl-red); }
+.fl-day.today .n { background: #141714; color: var(--fl-lime); }
+.fl-day.has { background: var(--fl-has); border-color: var(--fl-has-line); }
+.fl-day.sel { outline: 2.5px solid #141714; outline-offset: 1px; }
+.fl-badge { position: absolute; top: 9px; right: 9px; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; background: var(--fl-red); color: #fff; font-size: 11.5px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(229,72,77,.35); }
+.fl-pills { margin-top: auto; display: flex; flex-direction: column; gap: 3px; width: 100%; }
+.fl-pill { font-size: 10.5px; font-weight: 700; padding: 3px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid; }
+.fl-pill b { color: #222; }
+.fl-more { font-size: 10px; color: #7a817a; padding-left: 2px; font-weight: 600; }
+.fl-dots { display: none; position: absolute; left: 6px; bottom: 6px; gap: 3px; }
+.fl-dots i { width: 6px; height: 6px; border-radius: 50%; }
+
+/* ---------- Panel kanan (jadwal per tanggal) ---------- */
+.fl-side { padding: 0; overflow: hidden; }
+.fl-sidehead { height: 110px; background-size: cover; background-position: center; position: relative; display: flex; align-items: flex-end; padding: 14px 16px; color: #fff; }
+.fl-sidehead::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(10,14,10,.88), rgba(10,14,10,.15)); }
+.fl-sidehead > * { position: relative; }
+.fl-sidehead h3 { font-size: 18px; }
+.fl-sidehead small { font-size: 12px; opacity: .85; }
+.fl-sidebody { padding: 14px; }
+.fl-sess { width: 100%; display: block; text-align: left; font-family: inherit; color: inherit; border-radius: 16px; background: var(--fl-card); border: 1px solid var(--fl-line); padding: 11px 12px; margin-bottom: 10px; cursor: pointer; }
+.fl-sess:hover { box-shadow: 0 8px 20px rgba(0,0,0,.07); }
+.fl-sess-top { display: flex; justify-content: space-between; gap: 6px; font-weight: 800; font-size: 14px; }
+.fl-chip { font-size: 10px; font-weight: 900; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.fl-meta { font-size: 12px; color: #5b625b; margin-top: 4px; line-height: 1.5; }
+.fl-bar { height: 5px; border-radius: 3px; background: #eef0ea; margin-top: 7px; overflow: hidden; }
+.fl-bar span { display: block; height: 100%; border-radius: 3px; }
+.fl-empty { color: var(--fl-muted); font-size: 13px; text-align: center; padding: 18px 6px; }
+
+/* ---------- Jendela (modal) ---------- */
+.fl-overlay { position: fixed; inset: 0; background: rgba(12,16,12,.5); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 50; }
+.fl-overlay.open { display: flex; }
+.fl-modal { width: 100%; max-width: 580px; max-height: 92vh; overflow: auto; background: var(--fl-card); color: var(--fl-ink); border-radius: 26px; box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+.fl-mhead { position: relative; height: 190px; background-size: cover; background-position: center; display: flex; align-items: flex-end; padding: 20px 22px; color: #fff; }
+.fl-mhead::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,12,8,.92) 0%, rgba(8,12,8,.3) 65%, rgba(8,12,8,.05)); }
+.fl-mhead > * { position: relative; }
+.fl-mhead h2 { font-size: 25px; }
+.fl-mhead p { font-size: 13.5px; opacity: .9; margin-top: 3px; }
+.fl-tag { display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; color: #fff; margin-bottom: 8px; }
+.fl-x { position: absolute !important; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); color: #111; font-weight: 900; font-size: 15px; cursor: pointer; }
+.fl-mbody { padding: 18px 22px 22px; }
+.fl-mtitle { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.fl-mtitle h2 { font-size: 21px; }
+.fl-mtitle .fl-x { position: static !important; background: var(--fl-soft); }
+
+.fl-info { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.fl-info > div { background: var(--fl-soft); border-radius: 16px; padding: 12px; display: flex; gap: 10px; align-items: center; min-width: 0; }
+.fl-info small { display: block; color: var(--fl-muted); font-size: 11px; margin-bottom: 2px; }
+.fl-info b { font-size: 13.5px; display: block; }
+.fl-info a { color: #4a7a00; font-size: 12px; font-weight: 700; text-decoration: none; }
+.fl-pin { width: 44px; height: 44px; border-radius: 13px; background: #141714; color: var(--fl-lime); display: flex; align-items: center; justify-content: center; font-size: 19px; flex: 0 0 44px; }
+
+.fl-cap { display: flex; align-items: center; gap: 16px; border: 1px solid var(--fl-line); border-radius: 18px; padding: 14px; margin-bottom: 16px; }
+.fl-ring { width: 66px; height: 66px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: 0 0 66px; }
+.fl-ring span { width: 50px; height: 50px; border-radius: 50%; background: var(--fl-card); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; }
+.fl-cap b { font-size: 16px; }
+.fl-cap small { display: block; color: var(--fl-muted); font-size: 12px; margin-top: 3px; }
+.fl-seats { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.fl-seats i { width: 15px; height: 15px; border-radius: 5px; background: #eef0ea; }
+
+.fl-sec { font-size: 11.5px; font-weight: 900; letter-spacing: 1.5px; color: #7a817a; text-transform: uppercase; margin: 4px 0 10px; display: flex; justify-content: space-between; }
+.fl-ppl { border: 1px solid var(--fl-line); border-radius: 16px; overflow: hidden; margin-bottom: 16px; }
+.fl-p { display: flex; align-items: center; gap: 11px; padding: 11px 13px; border-bottom: 1px solid #f0f1ed; }
+.fl-p:last-child { border-bottom: 0; }
+.fl-av { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; color: #111; background: var(--fl-lime); flex: 0 0 36px; }
+.fl-who { flex: 1; font-size: 13px; }
+.fl-who small { display: block; color: var(--fl-muted); font-size: 11.5px; margin-top: 2px; }
+.fl-st { font-size: 10.5px; font-weight: 900; padding: 4px 9px; border-radius: 999px; }
+.fl-st.paid { background: #e9f9d0; color: #3f7a00; }
+.fl-st.pend { background: #fff3d6; color: #a86a00; }
+.fl-note { background: var(--fl-soft); border-radius: 14px; padding: 11px 13px; font-size: 13px; color: #4b524b; margin-bottom: 14px; }
+.fl-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fl-acts form { display: contents; }
+
+/* ---------- Form di jendela ---------- */
+.fl-f { margin-bottom: 14px; }
+.fl-f label { display: block; font-size: 12px; font-weight: 800; color: #3b423b; margin-bottom: 7px; }
+.fl-f label span { color: #9aa19a; font-weight: 600; }
+.fl-inp { width: 100%; border: 1.5px solid var(--fl-line); border-radius: 13px; padding: 11px 13px; font-size: 14px; background: var(--fl-day); font-family: inherit; color: var(--fl-ink); }
+.fl-inp:focus { outline: none; border-color: #141714; }
+textarea.fl-inp { min-height: 80px; resize: vertical; }
+.fl-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fl-colors { display: flex; gap: 8px; flex-wrap: wrap; }
+.fl-colors label { margin: 0; cursor: pointer; }
+.fl-colors input { display: none; }
+.fl-colors i { display: block; width: 32px; height: 32px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px #ddd; }
+.fl-colors input:checked + i { box-shadow: 0 0 0 3px #141714; }
+.fl-check { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.fl-formbtns { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-top: 6px; }
+.fl-formbtns .fl-btn { padding: 14px; }
+
+/* ---------- Tab Kelas ---------- */
+.fl-kgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.fl-kc { background: var(--fl-card); border: 1px solid var(--fl-line); border-radius: 20px; padding: 16px; border-top: 6px solid; }
+.fl-kc h3 { font-size: 17px; display: flex; align-items: center; gap: 8px; }
+.fl-kc h3 i { width: 12px; height: 12px; border-radius: 50%; }
+.fl-ty { font-size: 11px; font-weight: 800; color: var(--fl-muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 4px; }
+.fl-kc p { font-size: 13px; color: #4b524b; margin: 10px 0; line-height: 1.5; }
+.fl-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+.fl-nums div { background: var(--fl-soft); border-radius: 11px; padding: 8px; }
+.fl-nums small { display: block; font-size: 10.5px; color: var(--fl-muted); }
+.fl-nums b { font-size: 13px; }
+.fl-krow { display: flex; gap: 6px; }
+.fl-krow .fl-btn { flex: 1; padding: 8px; }
+.fl-krow form { display: contents; }
+.fl-kadd { border: 2px dashed #cfd4c9; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #5b625b; font-weight: 800; min-height: 210px; gap: 8px; background: var(--fl-day); cursor: pointer; font-family: inherit; font-size: 14px; }
+.fl-kadd b { width: 46px; height: 46px; border-radius: 50%; background: var(--fl-lime); color: #111; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.fl-off { font-size: 10px; font-weight: 900; background: #eee; color: #777; border-radius: 999px; padding: 2px 8px; margin-left: auto; }
+
+/* ---------- Tab Lokasi ---------- */
+.fl-lrow { display: flex; align-items: center; gap: 14px; background: var(--fl-card); border: 1px solid var(--fl-line); border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; flex-wrap: wrap; }
+.fl-lrow .t { flex: 1; min-width: 200px; }
+.fl-lrow .t b { font-size: 15px; }
+.fl-lrow .t small { display: block; color: var(--fl-muted); font-size: 12.5px; margin-top: 3px; }
+.fl-lrow form { display: inline; }
+.fl-on-badge { font-size: 11px; font-weight: 900; padding: 4px 9px; border-radius: 999px; background: #e9f9d0; color: #3f7a00; }
+.fl-off-badge { font-size: 11px; font-weight: 900; padding: 4px 9px; border-radius: 999px; background: #eee; color: #777; }
+
+/* ---------- Tab Daftar (tabel) ---------- */
+.fl-table-wrap { overflow-x: auto; margin-top: 10px; }
+.fl-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.fl-table th { background: #141714; color: var(--fl-lime); text-align: left; padding: 12px 14px; font-size: 13px; }
+.fl-table td { padding: 12px 14px; border-bottom: 1px solid var(--fl-line); vertical-align: middle; }
+.fl-table tr:hover td { background: var(--fl-soft); }
+.fl-table td .fl-btn { padding: 7px 12px; }
+
+/* ---------- HP / layar kecil ---------- */
+@media (max-width: 1100px) {
+    .fl-layout { grid-template-columns: 1fr; }
+    .fl-kgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+    .fl-stats { grid-template-columns: repeat(2, 1fr); }
+    .fl-kgrid { grid-template-columns: 1fr; }
+    .fl-hero { padding: 18px; border-radius: 20px; }
+    .fl-hero h1 { font-size: 23px; }
+    .fl-day { min-height: 54px; padding: 5px; border-radius: 11px; }
+    .fl-day .n { font-size: 12.5px; width: 23px; height: 23px; }
+    .fl-pills { display: none; }
+    .fl-badge { min-width: 9px; width: 9px; height: 9px; padding: 0; font-size: 0; top: 6px; right: 6px; }
+    .fl-dots { display: flex; }
+    .fl-dow div { font-size: 9.5px; letter-spacing: .5px; }
+    .fl-grid, .fl-dow { gap: 4px; }
+    .fl-card { padding: 12px; border-radius: 20px; }
+    .fl-overlay { align-items: flex-end; padding: 0; }
+    .fl-modal { border-radius: 26px 26px 0 0; max-height: 90vh; }
+    .fl-mhead { height: 150px; }
+    .fl-info, .fl-two { grid-template-columns: 1fr; }
+    .fl-acts { grid-template-columns: 1fr 1fr; }
+}
