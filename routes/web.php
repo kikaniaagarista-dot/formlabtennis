@@ -6,9 +6,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\AuthController;
 use App\Models\Booking;
 use App\Models\TennisClass;
-use App\Models\Coach;
 use App\Http\Controllers\Admin\TennisClassController;
-use App\Http\Controllers\Admin\CoachController;
 use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Member\BookingController as MemberBookingController;
 use App\Http\Controllers\Admin\PaymentSettingController;
@@ -175,9 +173,6 @@ Route::middleware(['admin'])->group(function () {
         ->except(['show'])
         ->names('admin.classes');
 
-    Route::resource('/admin/coaches', CoachController::class)
-        ->except(['show'])
-        ->names('admin.coaches');
 
     Route::get('/admin/payments', [AdminPaymentController::class, 'index'])
         ->name('admin.payments.index');

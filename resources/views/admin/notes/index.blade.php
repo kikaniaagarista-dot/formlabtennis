@@ -136,23 +136,7 @@
 
 <div class="dashboard-container">
 
-    <aside class="sidebar">
-        <h2>FORMLAB</h2>
-        <p>ADMIN PANEL</p>
-
-        <a href="/admin">Dashboard</a>
-        <a href="/admin/bookings">Bookings</a>
-        <a href="/admin/members">Members</a>
-        <a href="/admin/classes">Classes</a>
-        <a href="/admin/coaches">Coaches</a>
-        <a href="{{ route('admin.locations.index') }}">Locations</a>
-        <a href="{{ route('admin.schedules.index') }}">Schedules</a>
-        <a href="/admin/payments">Payments</a>
-        <a href="/admin/settings">Settings</a>
-        <a href="{{ route('admin.notes.index') }}" class="active">Notes</a>
-
-        <a href="/">Back to Website</a>
-    </aside>
+    @include('admin.partials.sidebar')
 
     <main class="main-content">
         <div class="notes-page">

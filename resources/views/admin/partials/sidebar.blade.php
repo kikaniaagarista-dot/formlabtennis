@@ -1,0 +1,29 @@
+{{-- Sidebar admin. Dipakai di semua halaman admin lewat @include('admin.partials.sidebar') --}}
+<aside class="sidebar">
+    <h2>FORMLAB</h2>
+    <p>ADMIN PANEL</p>
+
+    <a href="/admin" class="{{ request()->is('admin') ? 'active' : '' }}">Dashboard</a>
+
+    <a href="/admin/notifications" class="{{ request()->is('admin/notifications*') ? 'active' : '' }}">
+        Notifications
+        @if($unread = auth()->user()->unreadNotifications()->count())
+            <span class="notif-badge">{{ $unread }}</span>
+        @endif
+    </a>
+
+    <a href="/admin/bookings" class="{{ request()->is('admin/bookings*') ? 'active' : '' }}">Bookings</a>
+    <a href="/admin/members" class="{{ request()->is('admin/members*') ? 'active' : '' }}">Members</a>
+
+    {{-- Schedules sekarang juga berisi Kelas & Lokasi --}}
+    <a href="{{ route('admin.schedules.index') }}"
+       class="{{ request()->is('admin/schedules*', 'admin/classes*', 'admin/locations*') ? 'active' : '' }}">
+        Schedules
+    </a>
+
+    <a href="/admin/payments" class="{{ request()->is('admin/payments*') ? 'active' : '' }}">Payments</a>
+    <a href="/admin/settings" class="{{ request()->is('admin/settings*') ? 'active' : '' }}">Settings</a>
+    <a href="{{ route('admin.notes.index') }}" class="{{ request()->is('admin/notes*') ? 'active' : '' }}">Notes</a>
+
+    <a href="/">Back to Website</a>
+</aside>
