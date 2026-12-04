@@ -180,8 +180,6 @@ class ClassScheduleController extends Controller
                 ]);
         }
 
-        $schedule->update($validated);
-
         DB::transaction(function () use ($schedule, $validated) {
             $schedule->update($validated);
 

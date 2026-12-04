@@ -84,7 +84,6 @@ class MidtransService
                 'first_name' => $user?->name,
                 'email'      => $user?->email,
             ],
-            // Hanya tampilkan GoPay dan QRIS.
             // Metode yang ditampilkan: GoPay, QRIS, dan Virtual Account bank.
             'enabled_payments' => [
                 'gopay', 'other_qris',
