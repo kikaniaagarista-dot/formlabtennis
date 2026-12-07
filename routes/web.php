@@ -5,12 +5,12 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GoogleController;
+use App\Http\Controllers\ProfileController;
 use App\Models\Booking;
 use App\Models\TennisClass;
 use App\Http\Controllers\Admin\TennisClassController;
 use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Member\BookingController as MemberBookingController;
-use App\Http\Controllers\Admin\PaymentSettingController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\TrainingLocationController;
@@ -39,6 +39,11 @@ Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('google.
 Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('google.callback');
 
 Route::middleware(['auth'])->group(function () {
+    
+    // Profil Saya (member & admin)
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
     Route::get('/member', function () {
         $user = auth()->user();
@@ -190,12 +195,9 @@ Route::middleware(['admin'])->group(function () {
 
     Route::get('/admin/notifications/{id}/open', [NotificationController::class, 'open'])
         ->name('admin.notifications.open');
-
-    Route::get('/admin/settings', [PaymentSettingController::class, 'edit']);
-
-    Route::put('/admin/settings', [PaymentSettingController::class, 'update'])
-        ->name('admin.settings.update');
-
+    // Halaman Settings (QRIS manual) sudah dihapus; link lama diarahkan ke Payments.
+    Route::redirect('/admin/settings', '/admin/payments');
+    
     Route::resource('admin/locations', TrainingLocationController::class)
     ->names('admin.locations');
 

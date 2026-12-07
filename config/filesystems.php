@@ -14,6 +14,12 @@ return [
     */
 
     'default' => env('FILESYSTEM_DISK', 'local'),
+    
+    /*
+    | Tempat menyimpan foto profil member/admin.
+    | Laptop: "public". Laravel Cloud: nama disk bucket (contoh "r2").
+    */
+    'avatar_disk' => env('AVATAR_DISK', 'public'),
 
     /*
     |--------------------------------------------------------------------------

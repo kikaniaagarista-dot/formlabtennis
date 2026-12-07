@@ -97,9 +97,7 @@ class BookingController extends Controller
         $booking = Booking::where('user_id', Auth::id())
             ->findOrFail($id);
 
-        $setting = \App\Models\PaymentSetting::first();
-
-        return view('member.payment', compact('booking', 'setting'));
+        return view('member.payment', compact('booking'));
     }
 
 

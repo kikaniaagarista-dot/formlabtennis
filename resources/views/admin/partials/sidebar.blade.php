@@ -24,9 +24,9 @@
     </a>
 
     <a href="/admin/payments" class="{{ request()->is('admin/payments*') ? 'active' : '' }}">Payments</a>
-    <a href="/admin/settings" class="{{ request()->is('admin/settings*') ? 'active' : '' }}">Settings</a>
     <a href="{{ route('admin.notes.index') }}" class="{{ request()->is('admin/notes*') ? 'active' : '' }}">Notes</a>
 
+    <a href="{{ route('profile.edit') }}" class="{{ request()->is('profile*') ? 'active' : '' }}">Profil Saya</a>
     <a href="/">Back to Website</a>
     <script src="{{ asset('js/keep-scroll.js') }}" defer></script>
 </aside>

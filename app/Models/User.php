@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable(['name', 'email', 'password', 'role', 'google_id', 'avatar'])]
 #[Hidden(['password', 'remember_token'])]
@@ -26,7 +27,33 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+                        'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Link foto profil siap pakai di <img>.
+     * - Foto dari Google tersimpan sebagai link lengkap (https://...).
+     * - Foto upload sendiri tersimpan sebagai lokasi file di penyimpanan.
+     */
+    public function avatarUrl(): ?string
+    {
+        if (! $this->avatar) {
+            return null;
+        }
+
+        if (str_starts_with($this->avatar, 'http')) {
+            return $this->avatar;
+        }
+
+        return Storage::disk(config('filesystems.avatar_disk'))->url($this->avatar);
+    }
+
+    /**
+     * Huruf awal nama untuk pengganti foto.
+     */
+    public function initials(): string
+    {
+        return strtoupper(mb_substr($this->name ?? '?', 0, 1));
     }
 }

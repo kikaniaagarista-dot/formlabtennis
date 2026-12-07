@@ -95,6 +95,10 @@
             font-weight: 700;
         }
 
+        .menu a.admin-link {
+            border: 1px dashed #4a5240;
+        }
+
         .sidebar-promo {
             margin-top: auto;
             height: 190px;
@@ -610,23 +614,49 @@
                 </div>
             </div>
 
+        <nav class="menu">
             @if ($user->role === 'admin')
-                <a href="{{ url('/admin') }}"
-                   style="background:#b8ed43;color:#171916;font-weight:800;font-size:13px;padding:10px 16px;border-radius:10px;text-decoration:none;margin-right:10px;">
-                    ← Admin Panel
+                <a href="{{ url('/admin') }}" class="admin-link">
+                    <i class="fa-solid fa-gauge"></i>
+                    Admin Panel
                 </a>
             @endif
-            
-            <div class="profile">
-                <div class="profile-avatar">
-                    {{ strtoupper(substr($user->name, 0, 1)) }}
+
+            <a href="{{ route('member.dashboard') }}" class="active">
+                <i class="fa-solid fa-house"></i>
+                Dashboard
+            </a>
+
+            <a href="{{ route('member.classes') }}">
+                <i class="fa-solid fa-table-tennis-paddle-ball"></i>
+                Classes
+            </a>
+
+            <a href="{{ route('member.bookings.index') }}">
+                <i class="fa-solid fa-calendar-check"></i>
+                My Bookings
+            </a>
+
+            <a href="{{ route('profile.edit') }}">
+                <i class="fa-solid fa-user"></i>
+                Profil Saya
+            </a>
+        </nav>
+
+            <a href="{{ route('profile.edit') }}" class="profile" style="text-decoration:none;color:inherit" title="Profil Saya">
+                <div class="profile-avatar" style="overflow:hidden">
+                    @if ($user->avatarUrl())
+                        <img src="{{ $user->avatarUrl() }}" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover">
+                    @else
+                        {{ $user->initials() }}
+                    @endif
                 </div>
 
                 <div>
                     <div class="profile-name">{{ $user->name }}</div>
-                    <div class="profile-role">FORMLAB Member</div>
+                    <div class="profile-role">Profil Saya ›</div>
                 </div>
-            </div>
+            </a>
 
         </header>
 
