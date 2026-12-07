@@ -610,6 +610,13 @@
                 </div>
             </div>
 
+            @if ($user->role === 'admin')
+                <a href="{{ url('/admin') }}"
+                   style="background:#b8ed43;color:#171916;font-weight:800;font-size:13px;padding:10px 16px;border-radius:10px;text-decoration:none;margin-right:10px;">
+                    ← Admin Panel
+                </a>
+            @endif
+            
             <div class="profile">
                 <div class="profile-avatar">
                     {{ strtoupper(substr($user->name, 0, 1)) }}

@@ -1,3 +1,5 @@
+{{-- Muat ulang admin.css versi terbaru (anti cache) --}}
+<link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
 {{-- Sidebar admin. Dipakai di semua halaman admin lewat @include('admin.partials.sidebar') --}}
 <aside class="sidebar">
     <h2>FORMLAB</h2>
