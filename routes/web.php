@@ -22,6 +22,10 @@ use App\Http\Controllers\MidtransNotificationController;
 Route::get('/', function () {
     return view('home');
 });
+
+// Halaman Kebijakan Privasi (wajib untuk login Google)
+Route::view('/privacy', 'privacy')->name('privacy');
+
 // Webhook Midtrans (dipanggil server Midtrans, bukan oleh member)
 Route::post('/midtrans/notification', MidtransNotificationController::class)
     ->name('midtrans.notification');

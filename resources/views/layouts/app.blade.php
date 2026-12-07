@@ -67,6 +67,7 @@
             <a href="/#home">Home</a>
             <a href="/#about">Our Story</a>
             <a href="/#coaches">Our Coach</a>
+            <a href="{{ route('privacy') }}">Kebijakan Privasi</a>
         </div>
 
         <div class="footer-social">
