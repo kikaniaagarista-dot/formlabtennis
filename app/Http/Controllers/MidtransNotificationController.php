@@ -53,6 +53,10 @@ class MidtransNotificationController extends Controller
             $status = $payload;
         }
 
+        if (($status['order_id'] ?? null) !== $orderId) {
+            return response()->json(['message' => 'ignored']);
+        }
+
         // 4. Terapkan ke database.
         $result = $midtrans->applyStatus($status);
 
