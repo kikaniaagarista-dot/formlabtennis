@@ -661,3 +661,78 @@ a {
     color: #171717;
     font-weight: bold;
 }
+
+
+/* ---------- LOGIN GOOGLE & TOMBOL MATA SANDI ---------- */
+.auth-card .google-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 13px;
+    border: 1px solid #ddd;
+    background: #fff;
+    color: #222;
+    font-weight: 700;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.auth-card .google-btn:hover {
+    background: #f6f6f6;
+    border-color: #bbb;
+}
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0;
+    color: #999;
+    font-size: 13px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #e5e5e5;
+}
+
+.pw-field {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.auth-card .pw-field input {
+    width: 100%;
+    margin-bottom: 0;
+    padding-right: 48px;
+    box-sizing: border-box;
+}
+
+.auth-card .pw-toggle {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: #777;
+    border-radius: 50%;
+}
+
+.auth-card .pw-toggle:hover {
+    background: #f1f1f1;
+    color: #222;
+}
+
+.pw-toggle .eye-on { display: none; }
+.pw-toggle.is-visible .eye-on { display: block; }
+.pw-toggle.is-visible .eye-off { display: none; }
