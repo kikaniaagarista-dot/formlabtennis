@@ -27,27 +27,30 @@ class MidtransNotificationController extends Controller
             return response()->json(['message' => 'ignored']);
         }
 
-        // 2. Cek tanda tangan. Kalau tidak cocok, dicatat,
-        //    tapi status tetap dicek ulang langsung ke Midtrans di langkah 3.
-        if (! $midtrans->signatureMatches($payload)) {
+        // 2. Cek tanda tangan (bukti bahwa notifikasi benar-benar dari Midtrans).
+        $signatureOk = $midtrans->signatureMatches($payload);
+
+        if (! $signatureOk) {
             Log::warning('Midtrans: signature tidak cocok', ['order_id' => $orderId]);
         }
 
-        // 3. Tanya status asli ke server Midtrans (bukan percaya isi webhook).
+        // 3. Tanya status asli ke server Midtrans.
+        //    Kalau server Midtrans menolak / gagal dihubungi, pakai isi notifikasi,
+        //    TAPI hanya kalau tanda tangannya cocok.
         try {
             $status = $midtrans->fetchStatus($orderId);
         } catch (\Throwable $e) {
-            Log::error('Midtrans: gagal cek status', [
+            Log::warning('Midtrans: cek status gagal', [
                 'order_id' => $orderId,
                 'error'    => $e->getMessage(),
             ]);
 
-            // 500 → Midtrans akan mengirim ulang notifikasi nanti.
-            return response()->json(['message' => 'retry later'], 500);
-        }
+            if (! $signatureOk) {
+                // 500 → Midtrans akan mengirim ulang notifikasi nanti.
+                return response()->json(['message' => 'retry later'], 500);
+            }
 
-        if (($status['order_id'] ?? null) !== $orderId) {
-            return response()->json(['message' => 'ignored']);
+            $status = $payload;
         }
 
         // 4. Terapkan ke database.
