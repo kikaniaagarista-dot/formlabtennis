@@ -33,8 +33,15 @@
                 <a href="/#about">About</a>
             </nav>
 
-        <div class="nav-actions">
+                <div class="nav-actions">
             @auth
+                {{-- Tombol kembali ke panel sesuai peran akun yang sedang login --}}
+                @if (auth()->user()->role === 'admin')
+                    <a href="{{ url('/admin') }}" class="register-btn">← Admin Panel</a>
+                @else
+                    <a href="{{ url('/member') }}" class="register-btn">My Dashboard</a>
+                @endif
+
                 <form action="{{ url('/logout') }}" method="POST">
                     @csrf
                     <button type="submit" class="login-btn">Logout</button>
