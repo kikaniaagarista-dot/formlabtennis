@@ -108,27 +108,6 @@
         padding: 10px;
     }
 
-    .download-qris-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        margin-top: 5px;
-        padding: 13px 25px;
-        background: #b6ff00;
-        color: #111 !important;
-        font-weight: 700;
-        font-size: 15px;
-        text-decoration: none !important;
-        border-radius: 10px;
-        transition: 0.2s ease;
-    }
-
-    .download-qris-btn:hover {
-        background: #d0ff55;
-        transform: translateY(-2px);
-    }
-
     .qris-placeholder {
         background: #292e25;
         border: 1px dashed #777;
@@ -729,7 +708,7 @@
                 </div>
             </div>
 
-            {{-- PAYMENT --}}
+                    {{-- PAYMENT --}}
             <div class="payment-card qris-area">
 
                 @if($booking->payment_status === 'paid')
@@ -739,84 +718,58 @@
                         Payment received. Your booking is confirmed.
                     </div>
 
-                @elseif($midtransVisible && $booking->status === 'pending' && $booking->payment_status === 'unpaid')
+                @elseif($booking->status === 'pending' && $booking->payment_status === 'unpaid')
 
-                    {{-- MIDTRANS: GoPay / QRIS otomatis --}}
-                    <div class="gateway-area">
-                        <h3>Pay with GoPay or QRIS</h3>
+                    @if($midtransVisible)
+                        {{-- MIDTRANS: QRIS + Virtual Account --}}
+                        <div class="gateway-area">
+                            <h3>Pay with QRIS or Virtual Account</h3>
 
-                        <div class="gateway-methods">
-                            <span>GoPay</span>
-                            <span>QRIS</span>
+                            <div class="gateway-methods">
+                                <span><i class="fas fa-qrcode"></i> QRIS</span>
+                                <span><i class="fas fa-building-columns"></i> Virtual Account</span>
+                            </div>
+
+                            <p class="payment-note">
+                                <strong>QRIS:</strong> scan with GoPay, OVO, DANA, ShopeePay, or any m-banking app.<br>
+                                <strong>Virtual Account:</strong> BCA, BNI, BRI, Mandiri, Permata, CIMB.
+                            </p>
+
+                            <button
+                                type="button"
+                                id="payButton"
+                                class="midtrans-pay-btn"
+                                data-url="{{ route('member.booking.snap-token', $booking->id) }}"
+                                data-status-url="{{ route('member.booking.payment-status', $booking->id) }}"
+                                data-csrf="{{ csrf_token() }}"
+                            >
+                                <i class="fas fa-wallet"></i>
+                                Pay Now
+                            </button>
+
+                            <div id="payMessage" class="pay-message"></div>
+
+                            <p class="payment-note">
+                                Your payment is verified automatically.
+                                The booking status will update once the payment succeeds.
+                            </p>
                         </div>
-
-                        <button
-                            type="button"
-                            id="payButton"
-                            class="midtrans-pay-btn"
-                            data-url="{{ route('member.booking.snap-token', $booking->id) }}"
-                            data-status-url="{{ route('member.booking.payment-status', $booking->id) }}"
-                            data-csrf="{{ csrf_token() }}"
-                        >
-                            <i class="fas fa-wallet"></i>
-                            Pay Now
-                        </button>
-
-                        <div id="payMessage" class="pay-message"></div>
-
-                        <p class="payment-note">
-                            Your payment is verified automatically.
-                            The booking status will update once the payment succeeds.
-                        </p>
-                    </div>
-
-                    <div class="pay-divider">or pay manually</div>
-
-                @endif
-
-                @if($booking->payment_status !== 'paid')
-                <h3>Scan QRIS to Pay</h3>
-
-                @if($setting && $setting->is_active && $setting->qris_image)
-
-                    @php
-                        $qrisUrl = \Illuminate\Support\Facades\Storage::disk('public')->url($setting->qris_image);
-                    @endphp
-
-                    <img
-                        src="{{ $qrisUrl }}"
-                        alt="FORMLAB QRIS"
-                    >
-
-                    <a
-                        href="{{ route('member.booking.download-qris', $booking->id) }}"
-                        class="download-qris-btn"
-                    >
-                        <i class="fas fa-download"></i>
-                        Download QRIS
-                    </a>
+                    @else
+                        <div class="qris-placeholder">
+                            Online payment is being prepared.
+                            <br>
+                            Please contact the administrator.
+                        </div>
+                    @endif
 
                 @else
 
                     <div class="qris-placeholder">
-                        QRIS is currently unavailable.
-                        <br>
-                        Please contact the administrator.
+                        This booking is no longer waiting for payment.
                     </div>
 
                 @endif
-
-                <p class="payment-note">
-                    Scan the QRIS code using your preferred payment application.
-                    Make sure the payment amount matches the total shown.
-                </p>
-
-                <p class="payment-note">
-                    Payment Name:
-                    <strong>{{ $setting->payment_name ?? 'FORMLAB Tennis' }}</strong>
-                </p>
-                @endif
-            </div>
+            </div>    
         </div>
         @endif
     </div>

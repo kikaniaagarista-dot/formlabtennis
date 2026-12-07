@@ -45,7 +45,7 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
     Route::put('/profile/cover', [ProfileController::class, 'updateCover'])->name('profile.cover');
-    
+
     Route::get('/member', function () {
         $user = auth()->user();
 
@@ -103,25 +103,6 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('throttle:20,1')
         ->name('member.booking.payment-status');
 
-    Route::get('/bookings/{booking}/download-qris', function (Booking $booking) {
-
-        abort_unless($booking->user_id === auth()->id(), 403);
-
-        $setting = \App\Models\PaymentSetting::first();
-
-        abort_unless($setting && $setting->is_active && $setting->qris_image, 404);
-
-        abort_unless(
-            Storage::disk('public')->exists($setting->qris_image),
-            404
-        );
-
-        return Storage::disk('public')->download(
-            $setting->qris_image,
-            'FORMLAB-QRIS.png'
-        );
-
-    })->name('member.booking.download-qris');
     Route::get('/classes/{id}/private', [MemberBookingController::class, 'private'])
         ->name('member.private.create');
 
