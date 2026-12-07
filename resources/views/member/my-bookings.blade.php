@@ -584,6 +584,6 @@
     </a>
 
 </div>
-
+<script src="{{ asset('js/keep-scroll.js') }}" defer></script>
 </body>
 </html>

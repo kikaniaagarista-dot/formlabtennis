@@ -9,30 +9,17 @@ use Illuminate\Http\Request;
 class TrainingLocationController extends Controller
 {
     /**
-     * Halaman daftar lokasi sekarang ada di Schedules → tab Lokasi.
-     * Halaman lama (index/create/edit) tetap dipakai sampai langkah K7.
+     * Daftar, tambah & edit lokasi sekarang ada di Schedules → tab Lokasi.
+     * Alamat lama diarahkan ke sana supaya link lama tidak error.
      */
-    public function index(Request $request)
+    public function index()
     {
-        $search = $request->input('search');
-
-        $query = TrainingLocation::query();
-
-        if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('address', 'like', "%{$search}%");
-            });
-        }
-
-        $locations = $query->latest()->paginate(10)->withQueryString();
-
-        return view('admin.locations.index', compact('locations'));
+        return redirect()->route('admin.schedules.index', ['tab' => 'lokasi']);
     }
 
     public function create()
     {
-        return view('admin.locations.create');
+        return redirect()->route('admin.schedules.index', ['tab' => 'lokasi']);
     }
 
     public function store(Request $request)
@@ -49,7 +36,7 @@ class TrainingLocationController extends Controller
 
     public function edit(TrainingLocation $location)
     {
-        return view('admin.locations.edit', compact('location'));
+        return redirect()->route('admin.schedules.index', ['tab' => 'lokasi']);
     }
 
     public function update(Request $request, TrainingLocation $location)

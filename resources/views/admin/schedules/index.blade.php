@@ -829,6 +829,6 @@ function reopenForm(formId, methodId, modalId, editId) {
     openModal('scheduleModal');
 @endif
 </script>
-
+<script src="{{ asset('js/keep-scroll.js') }}" defer></script>
 </body>
 </html>

@@ -380,6 +380,6 @@
         © {{ date('Y') }} <strong>FORMLAB Tennis Club</strong>.
         All Rights Reserved.
     </footer>
-
+<script src="{{ asset('js/keep-scroll.js') }}" defer></script>
 </body>
 </html>

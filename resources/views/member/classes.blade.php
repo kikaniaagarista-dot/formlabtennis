@@ -307,6 +307,6 @@ document.getElementById('nextMonth')?.addEventListener('click', () => changeMont
 
 renderCalendar();
 </script>
-
+<script src="{{ asset('js/keep-scroll.js') }}" defer></script>
 </body>
 </html>

@@ -151,14 +151,8 @@ class ClassScheduleController extends Controller
 
     public function create()
     {
-        $classes = TennisClass::where('is_active', true)->get();
-
-        $locations = TrainingLocation::where('is_active', true)->get();
-
-        return view('admin.schedules.create', compact(
-            'classes',
-            'locations'
-        ));
+        // Form tambah jadwal sekarang ada di kalender halaman Schedules.
+        return redirect()->route('admin.schedules.index', ['tab' => 'kalender']);
     }
 
         public function store(Request $request)
@@ -252,7 +246,7 @@ class ClassScheduleController extends Controller
 
         return $redirect;
     }
-    
+
     public function show(ClassSchedule $schedule)
     {
         return redirect()->route('admin.schedules.edit', $schedule);

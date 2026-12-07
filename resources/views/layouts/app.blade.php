@@ -90,6 +90,6 @@
         <p>LEARN. EXPLORE. EVOLVE.</p>
     </div>
 </footer>
-
+<script src="{{ asset('js/keep-scroll.js') }}" defer></script>
 </body>
 </html>

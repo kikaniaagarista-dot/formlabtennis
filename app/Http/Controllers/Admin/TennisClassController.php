@@ -10,32 +10,17 @@ use Illuminate\Http\Request;
 class TennisClassController extends Controller
 {
     /**
-     * Halaman daftar kelas sekarang ada di Schedules → tab Kelas.
-     * Halaman lama (index/create/edit) tetap dipakai sampai langkah K7.
+     * Daftar, tambah & edit kelas sekarang ada di Schedules → tab Kelas.
+     * Alamat lama diarahkan ke sana supaya link lama tidak error.
      */
-    public function index(Request $request)
+    public function index()
     {
-        $search = $request->input('search');
-        $type = $request->input('type');
-
-        $query = TennisClass::query();
-
-        if ($search) {
-            $query->where('name', 'like', "%{$search}%");
-        }
-
-        if ($type) {
-            $query->where('type', $type);
-        }
-
-        $classes = $query->latest()->paginate(10)->withQueryString();
-
-        return view('admin.classes', compact('classes'));
+        return redirect()->route('admin.schedules.index', ['tab' => 'kelas']);
     }
 
     public function create()
     {
-        return view('admin.classes-create');
+        return redirect()->route('admin.schedules.index', ['tab' => 'kelas']);
     }
 
     public function store(Request $request)
@@ -59,9 +44,7 @@ class TennisClassController extends Controller
 
     public function edit(TennisClass $class)
     {
-        return view('admin.classes-edit', [
-            'tennisClass' => $class,
-        ]);
+        return redirect()->route('admin.schedules.index', ['tab' => 'kelas']);
     }
 
     public function update(Request $request, TennisClass $class)

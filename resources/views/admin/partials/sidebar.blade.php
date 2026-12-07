@@ -26,4 +26,5 @@
     <a href="{{ route('admin.notes.index') }}" class="{{ request()->is('admin/notes*') ? 'active' : '' }}">Notes</a>
 
     <a href="/">Back to Website</a>
+    <script src="{{ asset('js/keep-scroll.js') }}" defer></script>
 </aside>
