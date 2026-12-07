@@ -32,6 +32,18 @@ class User extends Authenticatable
     }
 
     /**
+     * Alamat gambar latar profil. Kalau belum diatur, pakai gambar bawaan.
+     */
+    public function coverUrl(): string
+    {
+        if (! $this->cover) {
+            return asset('images/hero-tenis.png');
+        }
+
+        return Storage::disk(config('filesystems.avatar_disk'))->url($this->cover);
+    }
+
+    /**
      * Link foto profil siap pakai di <img>.
      * - Foto dari Google tersimpan sebagai link lengkap (https://...).
      * - Foto upload sendiri tersimpan sebagai lokasi file di penyimpanan.

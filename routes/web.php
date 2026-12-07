@@ -44,7 +44,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
-
+    Route::put('/profile/cover', [ProfileController::class, 'updateCover'])->name('profile.cover');
+    
     Route::get('/member', function () {
         $user = auth()->user();
 
@@ -197,7 +198,7 @@ Route::middleware(['admin'])->group(function () {
         ->name('admin.notifications.open');
     // Halaman Settings (QRIS manual) sudah dihapus; link lama diarahkan ke Payments.
     Route::redirect('/admin/settings', '/admin/payments');
-    
+
     Route::resource('admin/locations', TrainingLocationController::class)
     ->names('admin.locations');
 

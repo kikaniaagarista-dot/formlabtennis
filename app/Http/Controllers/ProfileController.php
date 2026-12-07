@@ -78,6 +78,42 @@ class ProfileController extends Controller
     }
 
     /**
+     * Ganti atau hapus gambar latar profil.
+     */
+    public function updateCover(Request $request)
+    {
+        $user = $request->user();
+
+        $request->validate([
+            'cover'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'remove_cover' => 'nullable|boolean',
+        ], [
+            'cover.image' => 'File latar harus berupa gambar.',
+            'cover.max'   => 'Ukuran gambar latar maksimal 4 MB.',
+        ]);
+
+        $disk = Storage::disk(config('filesystems.avatar_disk'));
+
+        if ($request->hasFile('cover')) {
+            // Hapus latar lama supaya penyimpanan tidak penuh.
+            if ($user->cover) {
+                $disk->delete($user->cover);
+            }
+
+            $user->cover = $request->file('cover')->store('covers', [
+                'disk'       => config('filesystems.avatar_disk'),
+                'visibility' => 'public',
+            ]);
+        } elseif ($request->boolean('remove_cover') && $user->cover) {
+            $disk->delete($user->cover);
+            $user->cover = null;
+        }
+
+        $user->save();
+
+        return redirect()->route('profile.edit')->with('success', 'Gambar latar berhasil diperbarui!');
+    }   
+    /**
      * Ganti / buat sandi.
      */
     public function updatePassword(Request $request)

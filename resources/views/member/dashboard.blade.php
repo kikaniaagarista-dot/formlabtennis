@@ -569,6 +569,13 @@
         <div class="menu-title">MENU</div>
 
         <nav class="menu">
+            @if ($user->role === 'admin')
+                <a href="{{ url('/admin') }}" class="admin-link">
+                    <i class="fa-solid fa-gauge"></i>
+                    Admin Panel
+                </a>
+            @endif
+
             <a href="{{ route('member.dashboard') }}" class="active">
                 <i class="fa-solid fa-house"></i>
                 Dashboard
@@ -613,35 +620,6 @@
                     Welcome to your FORMLAB member area
                 </div>
             </div>
-
-        <nav class="menu">
-            @if ($user->role === 'admin')
-                <a href="{{ url('/admin') }}" class="admin-link">
-                    <i class="fa-solid fa-gauge"></i>
-                    Admin Panel
-                </a>
-            @endif
-
-            <a href="{{ route('member.dashboard') }}" class="active">
-                <i class="fa-solid fa-house"></i>
-                Dashboard
-            </a>
-
-            <a href="{{ route('member.classes') }}">
-                <i class="fa-solid fa-table-tennis-paddle-ball"></i>
-                Classes
-            </a>
-
-            <a href="{{ route('member.bookings.index') }}">
-                <i class="fa-solid fa-calendar-check"></i>
-                My Bookings
-            </a>
-
-            <a href="{{ route('profile.edit') }}">
-                <i class="fa-solid fa-user"></i>
-                Profil Saya
-            </a>
-        </nav>
 
             <a href="{{ route('profile.edit') }}" class="profile" style="text-decoration:none;color:inherit" title="Profil Saya">
                 <div class="profile-avatar" style="overflow:hidden">
