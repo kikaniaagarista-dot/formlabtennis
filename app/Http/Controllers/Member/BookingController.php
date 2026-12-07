@@ -210,7 +210,7 @@ class BookingController extends Controller
         $status = $request->input('status');
 
         $query = Booking::where('user_id', Auth::id())
-            ->with(['schedules.location']);
+            ->with(['schedules.location', 'schedules.tennisClass']);
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -227,7 +227,16 @@ class BookingController extends Controller
             ->paginate(5)
             ->withQueryString();
 
-        return view('member.my-bookings', compact('bookings'));
+        // Ringkasan untuk kotak angka di atas.
+        $all = Booking::where('user_id', Auth::id());
+        $stats = [
+            'total'  => (clone $all)->count(),
+            'active' => (clone $all)->where('status', 'confirmed')->count(),
+            'unpaid' => (clone $all)->where('payment_status', '!=', 'paid')->where('status', 'pending')->count(),
+            'paid'   => (clone $all)->where('payment_status', 'paid')->count(),
+        ];
+
+        return view('member.my-bookings', compact('bookings', 'stats'));
     }
 
     public function private($id)

@@ -1,589 +1,577 @@
-
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Bookings | FORMLAB</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            background: #101010;
-            color: white;
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px 5%;
-            background: #080808;
-            border-bottom: 1px solid #333;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .logo {
-            color: #b6ff00;
-            font-size: 25px;
-            font-weight: bold;
-        }
-
-        nav {
-            display: flex;
-            gap: 25px;
-            flex-wrap: wrap;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-            font-size: 14px;
-        }
-
-        nav a:hover,
-        nav a.active {
-            color: #b6ff00;
-        }
-
-        .container {
-            max-width: 1150px;
-            margin: 45px auto;
-            padding: 0 22px;
-        }
-
-        .page-heading {
-            margin-bottom: 28px;
-        }
-
-        .page-heading h1 {
-            color: #b6ff00;
-            font-size: 34px;
-            margin-bottom: 10px;
-        }
-
-        .page-heading p {
-            color: #aaa;
-            line-height: 1.6;
-        }
-
-        .summary {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #1d211d;
-            border: 1px solid #333;
-            border-radius: 13px;
-            padding: 20px 24px;
-            margin-bottom: 25px;
-            gap: 15px;
-        }
-
-        .summary small {
-            color: #aaa;
-            display: block;
-            margin-bottom: 7px;
-        }
-
-        .summary strong {
-            color: #b6ff00;
-            font-size: 24px;
-        }
-
-        .search-panel {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 25px;
-            flex-wrap: wrap;
-        }
-
-        .search-panel input,
-        .search-panel select {
-            padding: 13px 15px;
-            border-radius: 9px;
-            border: 1px solid #ddd;
-            background: #fff;
-            color: #222;
-            font-size: 14px;
-            outline: none;
-        }
-
-        .search-panel input {
-            flex: 1;
-            min-width: 200px;
-        }
-
-        .search-panel button {
-            background: #b6ff00;
-            border: none;
-            border-radius: 9px;
-            padding: 13px 23px;
-            font-weight: bold;
-            cursor: pointer ;
-        }
-
-        .reset-button {
-            background: #d91616;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 13px 18px;
-            border: 1px solid #d3d0d0;
-            border-radius: 9px;
-            color: white;
-            text-decoration: none;
-            font-size: 14px;
-            text-align: center;
-        }
-
-        .booking-card {
-            background: #f5f6f2;
-            color: #252525;
-            border-radius: 15px;
-            padding: 27px;
-            margin-bottom: 22px;
-            box-shadow: 0 8px 25px rgba(0,0,0,.18);
-        }
-
-        .booking-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 15px;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-        }
-
-        .booking-header h2 {
-            color: #548000;
-            font-size: 23px;
-            margin-bottom: 7px;
-        }
-
-        .booking-id {
-            color: #777;
-            font-size: 12px;
-        }
-
-        .badge {
-            display: inline-block;
-            padding: 8px 13px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-            text-transform: capitalize;
-        }
-
-        .pending {
-            background: #fff0c2;
-            color: #8a5a00;
-        }
-
-        .confirmed {
-            background: #d9f4d9;
-            color: #24752c;
-        }
-
-        .completed {
-            background: #dce9ff;
-            color: #28569b;
-        }
-
-        .cancelled {
-            background: #ffe0e0;
-            color: #a52d2d;
-        }
-
-        .unpaid {
-            background: #ffe8cc;
-            color: #9a5100;
-        }
-
-        .paid {
-            background: #d9f4d9;
-            color: #24752c;
-        }
-
-        .other-status {
-            background: #e8e8e8;
-            color: #444;
-        }
-
-        .booking-price {
-            background: #e9f2dd;
-            border-radius: 11px;
-            padding: 17px 20px;
-            margin-bottom: 20px;
-        }
-
-        .booking-price small {
-            display: block;
-            color: #68705e;
-            margin-bottom: 6px;
-        }
-
-        .booking-price strong {
-            color: #385d00;
-            font-size: 25px;
-        }
-
-        .booking-info {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 13px;
-            margin-bottom: 22px;
-        }
-
-        .info-item {
-            background: #fff;
-            border: 1px solid #e6e8e2;
-            border-radius: 10px;
-            padding: 15px;
-        }
-
-        .info-item small {
-            display: block;
-            color: #888;
-            margin-bottom: 7px;
-            font-size: 12px;
-        }
-
-        .info-item strong {
-            color: #333;
-            font-size: 14px;
-        }
-
-        .schedule {
-            border-top: 1px solid #deded9;
-            padding-top: 20px;
-        }
-
-        .schedule h3 {
-            color: #456b00;
-            font-size: 18px;
-            margin-bottom: 15px;
-        }
-
-        .schedule-item {
-            background: #fff;
-            border: 1px solid #e6e8e2;
-            border-radius: 11px;
-            padding: 17px;
-            margin-bottom: 11px;
-        }
-
-        .schedule-date {
-            color: #333;
-            font-weight: bold;
-            margin-bottom: 12px;
-        }
-
-        .schedule-detail {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 18px;
-            color: #666;
-            font-size: 13px;
-            line-height: 1.7;
-        }
-
-        .booking-actions {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 20px;
-        }
-
-        .payment-button {
-            display: inline-block;
-            background: #b6ff00;
-            color: #171717;
-            text-decoration: none;
-            padding: 13px 21px;
-            border-radius: 9px;
-            font-weight: bold;
-            font-size: 13px;
-        }
-
-        .payment-button:hover {
-            background: #a3e600;
-        }
-
-        .empty {
-            text-align: center;
-            padding: 55px 20px;
-            background: #f5f6f2;
-            color: #444;
-            border-radius: 14px;
-        }
-
-        .empty h2 {
-            color: #456b00;
-            margin-bottom: 10px;
-        }
-
-        .empty p {
-            color: #777;
-            margin-bottom: 20px;
-        }
-
-        .empty a {
-            display: inline-block;
-            background: #b6ff00;
-            color: #111;
-            padding: 12px 20px;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .pagination {
-            margin-top: 28px;
-            color: #ccc;
-        }
-
-        .pagination nav {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .pagination nav svg {
-            width: 18px;
-            height: 18px;
-        }
-
-        .pagination nav span,
-        .pagination nav a {
-            padding: 9px 13px;
-            border-radius: 7px;
-            font-size: 13px;
-        }
-
-        .pagination nav a {
-            background: #292d29;
-            color: white;
-            text-decoration: none;
-        }
-
-        .pagination nav a:hover {
-            background: #b6ff00;
-            color: #111;
-        }
-
-        .pagination nav span[aria-current="page"] span {
-            background: #b6ff00;
-            color: #111;
-        }
-
-        .back-button {
-            display: inline-block;
-            margin-top: 30px;
-            color: #b6ff00;
-            text-decoration: none;
-        }
-
-        @media (max-width: 650px) {
-            header {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            nav {
-                gap: 15px;
-            }
-
-            .container {
-                margin-top: 30px;
-            }
-
-            .page-heading h1 {
-                font-size: 28px;
-            }
-
-            .booking-card {
-                padding: 19px;
-            }
-
-            .booking-info {
-                grid-template-columns: 1fr;
-            }
-
-            .summary {
-                align-items: flex-start;
-            }
-
-            .search-panel {
-                flex-direction: column;
-            }
-
-            .search-panel input,
-            .search-panel select,
-            .search-panel button,
-            .reset-button {
-                width: 100%;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-<header>
-    <div class="logo">FORMLAB</div>
-
-    <nav>
-        <a href="/member">Dashboard</a>
-        <a href="{{ route('member.classes') }}">Classes</a>
-        <a href="{{ route('member.bookings.index') }}" class="active">My Bookings</a>
-    </nav>
-</header>
-
-<div class="container">
-
-    <div class="page-heading">
-        <h1>My Bookings</h1>
-        <p>Lihat, cari, dan pantau seluruh pemesanan kelas tennis kamu.</p>
+@extends('layouts.member')
+
+@section('title', 'My Bookings')
+@section('subtitle', 'Lihat, cari, dan pantau semua booking kelas tenis kamu')
+
+@section('content')
+@php
+    $statusInfo = [
+        'pending'   => ['Menunggu', 'fa-hourglass-half', 'amber'],
+        'confirmed' => ['Aktif', 'fa-circle-check', 'lime'],
+        'completed' => ['Selesai', 'fa-flag-checkered', 'blue'],
+        'cancelled' => ['Dibatalkan', 'fa-circle-xmark', 'red'],
+    ];
+    $payInfo = [
+        'paid'    => ['Lunas', 'lime'],
+        'unpaid'  => ['Belum bayar', 'amber'],
+        'pending' => ['Menunggu bayar', 'amber'],
+        'expired' => ['Kedaluwarsa', 'red'],
+        'failed'  => ['Gagal', 'red'],
+    ];
+    $today = now('Asia/Makassar')->format('Y-m-d');
+@endphp
+
+{{-- ================= RINGKASAN ================= --}}
+<div class="mb-stats">
+    <div class="m-card mb-stat"><span class="mb-ic"><i class="fa-solid fa-calendar"></i></span><div><small>Total booking</small><b>{{ $stats['total'] }}</b></div></div>
+    <div class="m-card mb-stat"><span class="mb-ic lime"><i class="fa-solid fa-circle-check"></i></span><div><small>Aktif</small><b>{{ $stats['active'] }}</b></div></div>
+    <div class="m-card mb-stat"><span class="mb-ic amber"><i class="fa-solid fa-hourglass-half"></i></span><div><small>Menunggu bayar</small><b>{{ $stats['unpaid'] }}</b></div></div>
+    <div class="m-card mb-stat"><span class="mb-ic blue"><i class="fa-solid fa-wallet"></i></span><div><small>Lunas</small><b>{{ $stats['paid'] }}</b></div></div>
+</div>
+
+{{-- ================= FILTER ================= --}}
+<form action="{{ route('member.bookings.index') }}" method="GET" class="mb-filter">
+    <div class="mb-chips">
+        @foreach (['' => 'Semua', 'pending' => 'Menunggu', 'confirmed' => 'Aktif', 'completed' => 'Selesai', 'cancelled' => 'Dibatalkan'] as $value => $label)
+            <button type="submit" name="status" value="{{ $value }}" class="{{ (string) request('status') === (string) $value ? 'on' : '' }}">{{ $label }}</button>
+        @endforeach
     </div>
-
-    <div class="summary">
-        <div>
-            <small>Total Booking Ditemukan</small>
-            <strong>{{ $bookings->total() }} Booking</strong>
-        </div>
+    <div class="mb-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" name="search" placeholder="Cari nama kelas…" value="{{ request('search') }}">
+        @if (request('search') || request('status'))
+            <a href="{{ route('member.bookings.index') }}" class="mb-reset" title="Reset"><i class="fa-solid fa-xmark"></i></a>
+        @endif
     </div>
+</form>
 
-    <form action="{{ route('member.bookings.index') }}" method="GET" class="search-panel">
-        <input
-            type="text"
-            name="search"
-            placeholder="Cari nama kelas atau paket..."
-            value="{{ request('search') }}"
-        >
+{{-- ================= DAFTAR BOOKING ================= --}}
+@forelse ($bookings as $booking)
+    @php
+        $firstSchedule = $booking->schedules->sortBy('schedule_date')->first();
+        $color   = $firstSchedule?->tennisClass?->color ?? '#b8ed43';
+        $status  = $statusInfo[$booking->status] ?? [ucfirst($booking->status), 'fa-circle', 'grey'];
+        $pay     = $payInfo[$booking->payment_status] ?? [ucfirst((string) $booking->payment_status), 'grey'];
+        $package = \App\Models\TennisClass::PACKAGES[$booking->payment_method]['label'] ?? 'Per Meeting';
+        $total   = $booking->schedules->count();
+        $done    = $booking->schedules->filter(fn ($s) => $s->schedule_date->format('Y-m-d') < $today)->count();
+    @endphp
 
-        <select name="status">
-            <option value="">Semua Status</option>
-            <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
-            <option value="confirmed" {{ request('status') == 'confirmed' ? 'selected' : '' }}>Confirmed</option>
-            <option value="completed" {{ request('status') == 'completed' ? 'selected' : '' }}>Completed</option>
-            <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
-        </select>
-
-        <button type="submit">Cari</button>
-
-        <a href="{{ route('member.bookings.index') }}" class="reset-button">Reset</a>
-    </form>
-
-    @forelse ($bookings as $booking)
-
-        <div class="booking-card">
-
-            <div class="booking-header">
+    <article class="m-card mb-card" style="--c: {{ $color }}">
+        <div class="mb-top">
+            <div class="mb-title">
+                <span class="mb-dot"></span>
                 <div>
                     <h2>{{ $booking->class_name }}</h2>
-                    <span class="booking-id">Booking #{{ $booking->id }}</span>
-                </div>
-
-                <span class="badge {{ in_array($booking->status, ['pending', 'confirmed', 'completed', 'cancelled']) ? $booking->status : 'other-status' }}">
-                    {{ ucfirst($booking->status) }}
-                </span>
-            </div>
-
-            <div class="booking-price">
-                <small>Total Pembayaran</small>
-                <strong>Rp{{ number_format($booking->total_price, 0, ',', '.') }}</strong>
-            </div>
-
-            <div class="booking-info">
-                <div class="info-item">
-                    <small>Paket Kelas</small>
-                    <strong>{{ $booking->membership_package ?? 'Per Meeting' }}</strong>
-                </div>
-
-                <div class="info-item">
-                    <small>Jumlah Pertemuan</small>
-                    <strong>{{ $booking->total_sessions ?? 1 }} Pertemuan</strong>
-                </div>
-
-                <div class="info-item">
-                    <small>Pembayaran</small>
-                    <strong class="badge {{ $booking->payment_status === 'paid' ? 'paid' : ($booking->payment_status === 'unpaid' ? 'unpaid' : 'other-status') }}">
-                        {{ ucfirst($booking->payment_status) }}
-                    </strong>
-                </div>
-
-                <div class="info-item">
-                    <small>Metode Paket</small>
-                    <strong>{{ str_replace('_', ' ', ucfirst($booking->payment_method)) }}</strong>
+                    <span class="mb-id">Booking #{{ $booking->id }} · dibuat {{ $booking->created_at->locale('id')->translatedFormat('d M Y') }}</span>
                 </div>
             </div>
+            <div class="mb-badges">
+                <span class="mb-badge {{ $status[2] }}"><i class="fa-solid {{ $status[1] }}"></i> {{ $status[0] }}</span>
+                <span class="mb-badge {{ $pay[1] }} soft"><i class="fa-solid fa-wallet"></i> {{ $pay[0] }}</span>
+            </div>
+        </div>
 
-            <div class="schedule">
-                <h3>Jadwal Pertemuan</h3>
+        <div class="mb-info">
+            <div><small>Paket</small><b>{{ $package }}</b></div>
+            <div><small>Peserta</small><b>{{ $booking->participants ?? 1 }} orang</b></div>
+            <div><small>Sesi</small><b>{{ $done }}/{{ $total ?: ($booking->total_sessions ?? 1) }} selesai</b></div>
+            <div><small>Total</small><b class="mb-price">Rp{{ number_format($booking->total_price, 0, ',', '.') }}</b></div>
+        </div>
 
-                @forelse ($booking->schedules as $schedule)
+        @if ($total)
+            <div class="mb-progress"><span style="width: {{ $total ? round($done / $total * 100) : 0 }}%"></span></div>
 
-                    <div class="schedule-item">
-                        <p class="schedule-date">
-                            {{ $schedule->schedule_date->translatedFormat('l, d F Y') }}
-                        </p>
-
-                        <div class="schedule-detail">
-                            <span>🕒
-                                {{ substr($schedule->start_time, 0, 5) }}
-                                -
-                                {{ substr($schedule->end_time, 0, 5) }}
-                            </span>
-
-                            <span>📍
-                                {{ $schedule->location->name ?? 'Belum tersedia' }}
+            <div class="mb-sessions">
+                @foreach ($booking->schedules->sortBy(fn ($s) => $s->schedule_date->format('Y-m-d') . $s->start_time) as $schedule)
+                    @php $isPast = $schedule->schedule_date->format('Y-m-d') < $today; @endphp
+                    <div class="mb-session {{ $isPast ? 'past' : '' }}">
+                        <div class="mb-date">
+                            <small>{{ $schedule->schedule_date->locale('id')->translatedFormat('D') }}</small>
+                            <b>{{ $schedule->schedule_date->format('d') }}</b>
+                            <small>{{ $schedule->schedule_date->locale('id')->translatedFormat('M') }}</small>
+                        </div>
+                        <div class="mb-sdetail">
+                            <b>{{ substr($schedule->start_time, 0, 5) }}–{{ substr($schedule->end_time, 0, 5) }} WITA</b>
+                            <span>
+                                <i class="fa-solid fa-location-dot"></i> {{ $schedule->location->name ?? 'Lokasi belum tersedia' }}
+                                @if ($schedule->location?->google_maps_link)
+                                    · <a href="{{ $schedule->location->google_maps_link }}" target="_blank" rel="noopener">Maps ↗</a>
+                                @endif
                             </span>
                         </div>
+                        @if ($isPast)
+                            <span class="mb-done"><i class="fa-solid fa-check"></i></span>
+                        @endif
                     </div>
-
-                @empty
-                    <p>Belum ada jadwal pertemuan.</p>
-                @endforelse
+                @endforeach
             </div>
+        @else
+            <p class="mb-empty-sessions">Belum ada jadwal pertemuan.</p>
+        @endif
 
-            @if ($booking->payment_status !== 'paid')
-                <div class="booking-actions">
-                    <a
-                        href="{{ route('member.booking.payment', $booking->id) }}"
-                        class="payment-button"
-                    >
-                        Lihat Pembayaran →
-                    </a>
-                </div>
-            @endif
-
-        </div>
-
-    @empty
-
-        <div class="empty">
-            <h2>Belum Ada Booking</h2>
-            <p>Tidak ada pemesanan yang sesuai dengan pencarian kamu.</p>
-            <a href="{{ route('member.classes') }}">Lihat Daftar Kelas</a>
-        </div>
-
-    @endforelse
-
-    <div class="pagination">
-        {{ $bookings->links('pagination::simple-tailwind') }}
+        @if ($booking->payment_status !== 'paid' && $booking->status === 'pending')
+            <div class="mb-actions">
+                <span><i class="fa-solid fa-circle-info"></i> Selesaikan pembayaran supaya slot kamu tidak dilepas.</span>
+                <a href="{{ route('member.booking.payment', $booking->id) }}" class="m-btn lime">Bayar sekarang <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+        @endif
+    </article>
+@empty
+    <div class="m-card mb-empty">
+        <span class="mb-empty-ic"><i class="fa-solid fa-calendar-plus"></i></span>
+        <h2>Belum ada booking</h2>
+        <p>{{ request('search') || request('status') ? 'Tidak ada booking yang cocok dengan pencarianmu.' : 'Yuk pilih jadwal latihan pertamamu!' }}</p>
+        <a href="{{ route('member.classes') }}" class="m-btn lime">Lihat jadwal kelas <i class="fa-solid fa-arrow-right"></i></a>
     </div>
+@endforelse
 
-    <a href="{{ route('member.classes') }}" class="back-button">
-        ← Kembali ke Daftar Kelas
-    </a>
+@if ($bookings->hasPages())
+    <div class="mb-pages">
+        @if ($bookings->onFirstPage())
+            <span class="m-btn disabled"><i class="fa-solid fa-arrow-left"></i> Sebelumnya</span>
+        @else
+            <a href="{{ $bookings->previousPageUrl() }}" class="m-btn"><i class="fa-solid fa-arrow-left"></i> Sebelumnya</a>
+        @endif
+        <span class="mb-pageinfo">Halaman {{ $bookings->currentPage() }} dari {{ $bookings->lastPage() }}</span>
+        @if ($bookings->hasMorePages())
+            <a href="{{ $bookings->nextPageUrl() }}" class="m-btn">Berikutnya <i class="fa-solid fa-arrow-right"></i></a>
+        @else
+            <span class="m-btn disabled">Berikutnya <i class="fa-solid fa-arrow-right"></i></span>
+        @endif
+    </div>
+@endif
+@endsection
 
-</div>
-<script src="{{ asset('js/keep-scroll.js') }}" defer></script>
-</body>
-</html>
+@push('styles')
+<style>
+    .mb-stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .mb-stat {
+        display: flex;
+        gap: 13px;
+        align-items: center;
+        padding: 16px;
+    }
+
+    .mb-stat small {
+        display: block;
+        font-size: 11.5px;
+        color: var(--muted);
+        margin-bottom: 3px;
+    }
+
+    .mb-stat b {
+        font-size: 22px;
+    }
+
+    .mb-ic {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--soft);
+        color: #cfd5c8;
+        flex: 0 0 42px;
+    }
+
+    .mb-ic.lime {
+        background: #24300d;
+        color: var(--lime);
+    }
+
+    .mb-ic.amber {
+        background: #33280e;
+        color: #fbbf24;
+    }
+
+    .mb-ic.blue {
+        background: #10263a;
+        color: #7dd3fc;
+    }
+
+    .mb-filter {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .mb-chips {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .mb-chips button {
+        padding: 9px 15px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: #cfd5c8;
+        font-family: inherit;
+        font-weight: 700;
+        font-size: 12.5px;
+        cursor: pointer;
+    }
+
+    .mb-chips button.on {
+        background: var(--lime);
+        border-color: var(--lime);
+        color: #171916;
+    }
+
+    .mb-search {
+        display: flex;
+        align-items: center;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        min-width: 260px;
+    }
+
+    .mb-search:focus-within {
+        border-color: var(--lime);
+    }
+
+    .mb-search > i {
+        width: 40px;
+        text-align: center;
+        color: #6f776a;
+    }
+
+    .mb-search input {
+        flex: 1;
+        background: transparent;
+        border: 0;
+        outline: 0;
+        color: #fff;
+        font-family: inherit;
+        font-size: 13.5px;
+        padding: 11px 10px 11px 0;
+    }
+
+    .mb-reset {
+        width: 36px;
+        text-align: center;
+        color: #8b9283;
+    }
+
+    .mb-card {
+        padding: 20px 22px;
+        margin-bottom: 16px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .mb-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 5px;
+        background: var(--c);
+    }
+
+    .mb-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+
+    .mb-title {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .mb-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--c);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 25%, transparent);
+        flex: 0 0 12px;
+    }
+
+    .mb-title h2 {
+        font-size: 18px;
+    }
+
+    .mb-id {
+        font-size: 11.5px;
+        color: var(--muted);
+    }
+
+    .mb-badges {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .mb-badge {
+        font-size: 11.5px;
+        font-weight: 800;
+        padding: 6px 11px;
+        border-radius: 999px;
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+    }
+
+    .mb-badge.lime {
+        background: var(--lime);
+        color: #171916;
+    }
+
+    .mb-badge.amber {
+        background: #fbbf24;
+        color: #1c1500;
+    }
+
+    .mb-badge.blue {
+        background: #7dd3fc;
+        color: #082233;
+    }
+
+    .mb-badge.red {
+        background: #ff8f8f;
+        color: #2b0707;
+    }
+
+    .mb-badge.grey {
+        background: #3a3f37;
+        color: #ddd;
+    }
+
+    .mb-badge.soft.lime {
+        background: #24300d;
+        color: var(--lime);
+    }
+
+    .mb-badge.soft.amber {
+        background: #33280e;
+        color: #fbbf24;
+    }
+
+    .mb-badge.soft.red {
+        background: #2a1416;
+        color: #ff9d9d;
+    }
+
+    .mb-info {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .mb-info div {
+        background: var(--soft);
+        border-radius: 12px;
+        padding: 11px 13px;
+    }
+
+    .mb-info small {
+        display: block;
+        font-size: 10.5px;
+        color: var(--muted);
+        margin-bottom: 3px;
+    }
+
+    .mb-info b {
+        font-size: 13.5px;
+    }
+
+    .mb-price {
+        color: var(--lime);
+    }
+
+    .mb-progress {
+        height: 6px;
+        border-radius: 3px;
+        background: #262a22;
+        margin-bottom: 14px;
+        overflow: hidden;
+    }
+
+    .mb-progress span {
+        display: block;
+        height: 100%;
+        background: var(--c);
+        border-radius: 3px;
+    }
+
+    .mb-sessions {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 10px;
+    }
+
+    .mb-session {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px;
+        position: relative;
+    }
+
+    .mb-session.past {
+        opacity: .5;
+    }
+
+    .mb-date {
+        width: 52px;
+        border-radius: 10px;
+        background: color-mix(in srgb, var(--c) 20%, #121411);
+        text-align: center;
+        padding: 6px 0;
+        flex: 0 0 52px;
+    }
+
+    .mb-date small {
+        display: block;
+        font-size: 9.5px;
+        color: #cfd5c8;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .mb-date b {
+        font-size: 19px;
+        line-height: 1.15;
+        display: block;
+    }
+
+    .mb-sdetail b {
+        font-size: 13px;
+        display: block;
+    }
+
+    .mb-sdetail span {
+        font-size: 11.5px;
+        color: var(--muted);
+    }
+
+    .mb-sdetail a {
+        color: var(--lime);
+        font-weight: 700;
+    }
+
+    .mb-done {
+        position: absolute;
+        top: 8px;
+        right: 10px;
+        color: var(--lime);
+        font-size: 12px;
+    }
+
+    .mb-empty-sessions {
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .mb-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+    }
+
+    .mb-actions span {
+        font-size: 12.5px;
+        color: #fbbf24;
+    }
+
+    .mb-empty {
+        text-align: center;
+        padding: 50px 20px;
+    }
+
+    .mb-empty-ic {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: #24300d;
+        color: var(--lime);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        margin-bottom: 14px;
+    }
+
+    .mb-empty h2 {
+        font-size: 19px;
+        margin-bottom: 6px;
+    }
+
+    .mb-empty p {
+        color: var(--muted);
+        margin-bottom: 18px;
+        font-size: 13.5px;
+    }
+
+    .mb-pages {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-top: 8px;
+    }
+
+    .mb-pageinfo {
+        font-size: 12.5px;
+        color: var(--muted);
+    }
+
+    .m-btn.disabled {
+        opacity: .35;
+        pointer-events: none;
+    }
+
+    @media (max-width: 1000px) {
+        .mb-stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .mb-info {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 600px) {
+        .mb-search {
+            min-width: 0;
+            width: 100%;
+        }
+
+        .mb-stat b {
+            font-size: 19px;
+        }
+
+        .mb-pageinfo {
+            display: none;
+        }
+    }
+</style>
+@endpush

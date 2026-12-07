@@ -93,7 +93,6 @@
             <a href="{{ url('/member') }}" class="{{ request()->is('member') ? 'active' : '' }}"><i class="fa-solid fa-house"></i> Dashboard</a>
             <a href="{{ route('member.classes') }}" class="{{ request()->is('classes*') ? 'active' : '' }}"><i class="fa-solid fa-table-tennis-paddle-ball"></i> Classes</a>
             <a href="{{ route('member.bookings.index') }}" class="{{ request()->is('my-bookings*') ? 'active' : '' }}"><i class="fa-solid fa-calendar-check"></i> My Bookings</a>
-            <a href="{{ route('profile.edit') }}" class="{{ request()->is('profile*') ? 'active' : '' }}"><i class="fa-solid fa-user"></i> Profil Saya</a>
         </nav>
 
         <div class="m-promo"><h4>PLAY BETTER.<br><span>TRAIN SMARTER.</span></h4></div>
