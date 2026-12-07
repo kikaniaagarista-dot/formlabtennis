@@ -4,6 +4,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\GoogleController;
 use App\Models\Booking;
 use App\Models\TennisClass;
 use App\Http\Controllers\Admin\TennisClassController;
@@ -29,6 +30,9 @@ Route::get('/register', [AuthController::class, 'showRegister']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout']);
+// Login / daftar dengan akun Google
+Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('google.redirect');
+Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('google.callback');
 
 Route::middleware(['auth'])->group(function () {
 
@@ -68,7 +72,7 @@ Route::middleware(['auth'])->group(function () {
             'recentBookings'
         ));
     })->name('member.dashboard');
-    
+
     Route::get('/classes', [MemberBookingController::class, 'classes'])
         ->name('member.classes');
 
