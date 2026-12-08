@@ -17,5 +17,5 @@ Schedule::command('schedules:delete-past')->dailyAt('00:05');
 // Hapus notifikasi lonceng admin yang umurnya lebih dari 3 hari (dicek tiap jam).
 Schedule::command('notifications:prune')->hourly();
 
-// Hapus transaksi yang tidak pernah dibayar, 48 jam setelah kedaluwarsa / gagal (dicek tiap jam).
+// Hapus transaksi yang tidak pernah dibayar, 72 jam setelah kedaluwarsa / gagal (dicek tiap jam).
 Schedule::command('payments:prune-failed')->hourly();

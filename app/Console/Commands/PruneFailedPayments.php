@@ -9,12 +9,12 @@ class PruneFailedPayments extends Command
 {
     protected $signature = 'payments:prune-failed';
 
-    protected $description = 'Hapus transaksi yang tidak pernah dibayar, 48 jam setelah kedaluwarsa / gagal';
+    protected $description = 'Hapus transaksi yang tidak pernah dibayar, 72 jam setelah kedaluwarsa / gagal';
 
     public function handle(): int
     {
-        // Batas waktu: 48 jam setelah status terakhirnya berubah (updated_at).
-        $limit = now()->subHours(48);
+        // Batas waktu: 72 jam setelah status terakhirnya berubah (updated_at).
+        $limit = now()->subHours(72);
 
         $deleted = PaymentTransaction::query()
             // Transaksi yang SUDAH DIBAYAR tidak pernah dihapus (laporan keuangan).
