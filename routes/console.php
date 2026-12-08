@@ -4,13 +4,18 @@ use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
-
-
-
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
+// Batalkan booking yang tidak dibayar dalam 15 menit (dicek tiap menit).
 Schedule::command('bookings:expire-unpaid')->everyMinute();
 
+// Hapus jadwal latihan yang sudah lewat dan tidak punya booking (tiap hari 00:05).
 Schedule::command('schedules:delete-past')->dailyAt('00:05');
+
+// Hapus notifikasi lonceng admin yang umurnya lebih dari 3 hari (dicek tiap jam).
+Schedule::command('notifications:prune')->hourly();
+
+// Hapus transaksi yang tidak pernah dibayar, 48 jam setelah kedaluwarsa / gagal (dicek tiap jam).
+Schedule::command('payments:prune-failed')->hourly();
