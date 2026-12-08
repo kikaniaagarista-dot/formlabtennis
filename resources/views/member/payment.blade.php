@@ -862,9 +862,10 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // Cek berulang setiap 3 detik, maksimal `tries` kali.
+    // Cek berulang setiap 5 detik, maksimal `tries` kali.
+    // quiet = true → tidak menampilkan pesan apa pun kalau belum lunas.
     let waiting = false;
-    async function waitUntilPaid(tries) {
+    async function waitUntilPaid(tries, quiet = false) {
         if (waiting) return;
         waiting = true;
 
@@ -873,16 +874,21 @@ document.addEventListener('DOMContentLoaded', function () {
                 window.location.reload();
                 return;
             }
-            await new Promise(resolve => setTimeout(resolve, 3000));
+            await new Promise(resolve => setTimeout(resolve, 5000));
         }
 
         waiting = false;
-        showMessage('info', 'Payment is still being confirmed. Please refresh this page in a moment.');
+
+        if (! quiet) {
+            showMessage('info', 'Payment is still being confirmed. Please refresh this page in a moment.');
+            resetButton();
+        }
     }
 
-    // Member kembali ke halaman ini setelah membayar (misalnya dari aplikasi GoPay):
-    // langsung cek sekali.
-    checkPaid().then(paid => { if (paid) window.location.reload(); });
+    // Saat halaman dibuka: cek terus diam-diam selama 15 menit (180 × 5 detik).
+    // Jadi kalau member bayar lewat m-banking lalu kembali ke tab ini,
+    // halaman berubah sendiri tanpa perlu refresh.
+    waitUntilPaid(180, true);
 
     payButton.addEventListener('click', async function () {
         payButton.disabled = true;
@@ -913,14 +919,15 @@ document.addEventListener('DOMContentLoaded', function () {
             window.snap.pay(data.snap_token, {
                 onSuccess: function () {
                     // Status "paid" TIDAK diatur di browser.
-                    // Server menanyakan status asli ke Midtrans, lalu halaman di-refresh.
+                    // Website menunggu kabar resmi dari Midtrans, lalu halaman di-refresh.
+                    payButton.innerHTML = 'Confirming payment...';
                     showMessage('success', 'Payment received. Confirming your booking...');
-                    waitUntilPaid(10);
+                    waitUntilPaid(60);
                 },
                 onPending: function () {
-                    showMessage('info', 'Waiting for your payment. Complete it in GoPay or your payment app.');
+                    showMessage('info', 'Waiting for your payment. Complete it in your m-banking or e-wallet app — this page will update automatically.');
                     resetButton();
-                    waitUntilPaid(20);
+                    waitUntilPaid(180);
                 },
                 onError: function () {
                     showMessage('error', 'Payment failed. Please try again.');

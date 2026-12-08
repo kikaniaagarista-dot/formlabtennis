@@ -142,6 +142,9 @@ class BookingController extends Controller
     /**
      * Hapus banyak booking sekaligus (dari kotak centang).
      */
+       /**
+     * Hapus banyak booking sekaligus (dari kotak centang).
+     */
     public function bulkDestroy(Request $request)
     {
         $data = $request->validate([
@@ -156,7 +159,6 @@ class BookingController extends Controller
         return redirect()->back()
             ->with('success', $deleted . ' booking berhasil dihapus.');
     }
-
     /**
      * Apakah semua jadwal booking ini masih muat untuk pesertanya
      * (dihitung bersama booking aktif lain)?

@@ -131,6 +131,9 @@ Route::middleware(['admin'])->group(function () {
         ));
     });
 
+    Route::delete('/admin/bookings-bulk', [BookingController::class, 'bulkDestroy'])
+        ->name('admin.bookings.bulk-destroy');
+
     Route::resource('/admin/bookings', BookingController::class)
         ->only(['index', 'update', 'destroy'])
         ->names('admin.bookings');
@@ -169,7 +172,7 @@ Route::middleware(['admin'])->group(function () {
         return redirect()->back()
             ->with('success', $deleted . ' member berhasil dihapus.');
     })->name('admin.members.bulk-destroy');
-    
+
 
     Route::delete('/admin/members/{member}', function (User $member) {
     $member->delete();
