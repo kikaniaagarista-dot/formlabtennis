@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -12,7 +11,6 @@
 
     @include('admin.partials.sidebar')
 
-
     <main class="main-content">
         <div class="topbar">
             <h1>Members Management</h1>
@@ -21,23 +19,20 @@
 
         <h2>All Members</h2>
         <p>View and monitor registered FORMLAB members.</p>
-        
-            <form action="/admin/members" method="GET" class="booking-search">
 
-                <div class="search-box">
-                    <input
-                        type="text"
-                        name="search"
-                        placeholder="Cari nama atau email member..."
-                        value="{{ request('search') }}"
-                    >
-                </div>
+        <form action="/admin/members" method="GET" class="booking-search">
+            <div class="search-box">
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Cari nama atau email member..."
+                    value="{{ request('search') }}"
+                >
+            </div>
 
-                <button type="submit">Cari</button>
-
-                <a href="/admin/members">Reset</a>
-
-            </form>
+            <button type="submit">Cari</button>
+            <a href="/admin/members">Reset</a>
+        </form>
 
         @if (session('success'))
             <div class="notif-flash">{{ session('success') }}</div>
@@ -65,7 +60,6 @@
             <table>
                 <thead>
                     <tr>
-                    <tr>
                         <th class="col-check">
                             <input type="checkbox" id="checkAll" title="Pilih semua di halaman ini">
                         </th>
@@ -79,11 +73,11 @@
 
                 <tbody>
                     @forelse ($members as $member)
-                         <tr>
+                        <tr>
                             <td class="col-check">
                                 <input type="checkbox" name="ids[]" value="{{ $member->id }}" form="bulkForm" class="row-check">
                             </td>
-                            <td>{{ $loop->iteration }}</td>
+                            <td>{{ $members->firstItem() + $loop->index }}</td>
                             <td>{{ $member->name }}</td>
                             <td>{{ $member->email }}</td>
                             <td>{{ $member->created_at->format('d M Y') }}</td>
@@ -110,7 +104,6 @@
         </div>
 
         <div class="booking-pagination">
-
             <div>
                 Halaman {{ $members->currentPage() }}
                 dari {{ $members->lastPage() }}
@@ -119,11 +112,9 @@
             <div>
                 {{ $members->links('pagination::simple-tailwind') }}
             </div>
-
         </div>
 
     </main>
-
 </div>
 
 <script>
