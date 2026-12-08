@@ -39,14 +39,36 @@
 
             </form>
 
+        @if (session('success'))
+            <div class="notif-flash">{{ session('success') }}</div>
+        @endif
+
+        @if ($errors->any())
+            <div class="notif-flash error">{{ $errors->first() }}</div>
+        @endif
+
+        <div class="table-toolbar">
             <p class="booking-total">
                 Menampilkan {{ $members->count() }} dari {{ $members->total() }} member
             </p>
+
+            {{-- Form hapus massal. Kotak centang di tabel terhubung lewat atribut form="bulkForm". --}}
+            <form id="bulkForm" action="{{ route('admin.members.bulk-destroy') }}" method="POST" class="bulk-bar">
+                @csrf
+                @method('DELETE')
+                <span id="bulkCount">0 dipilih</span>
+                <button type="submit" id="bulkDelete" disabled>Hapus terpilih</button>
+            </form>
+        </div>
 
         <div class="booking-table">
             <table>
                 <thead>
                     <tr>
+                    <tr>
+                        <th class="col-check">
+                            <input type="checkbox" id="checkAll" title="Pilih semua di halaman ini">
+                        </th>
                         <th>No.</th>
                         <th>Member Name</th>
                         <th>Email</th>
@@ -57,7 +79,10 @@
 
                 <tbody>
                     @forelse ($members as $member)
-                        <tr>
+                         <tr>
+                            <td class="col-check">
+                                <input type="checkbox" name="ids[]" value="{{ $member->id }}" form="bulkForm" class="row-check">
+                            </td>
                             <td>{{ $loop->iteration }}</td>
                             <td>{{ $member->name }}</td>
                             <td>{{ $member->email }}</td>
@@ -75,7 +100,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" style="text-align:center;">
+                            <td colspan="6" style="text-align:center;">
                                 No members registered yet.
                             </td>
                         </tr>
@@ -100,5 +125,51 @@
     </main>
 
 </div>
+
+<script>
+// Pilih banyak member lalu hapus sekaligus.
+document.addEventListener('DOMContentLoaded', function () {
+    const checkAll   = document.getElementById('checkAll');
+    const rowChecks  = document.querySelectorAll('.row-check');
+    const bulkForm   = document.getElementById('bulkForm');
+    const bulkCount  = document.getElementById('bulkCount');
+    const bulkDelete = document.getElementById('bulkDelete');
+
+    function refresh() {
+        const total = document.querySelectorAll('.row-check:checked').length;
+
+        bulkCount.textContent = total + ' dipilih';
+        bulkDelete.disabled = total === 0;
+        bulkForm.classList.toggle('active', total > 0);
+        checkAll.checked = total > 0 && total === rowChecks.length;
+        checkAll.indeterminate = total > 0 && total < rowChecks.length;
+
+        rowChecks.forEach(function (box) {
+            box.closest('tr').classList.toggle('is-selected', box.checked);
+        });
+    }
+
+    checkAll.addEventListener('change', function () {
+        rowChecks.forEach(function (box) {
+            box.checked = checkAll.checked;
+        });
+        refresh();
+    });
+
+    rowChecks.forEach(function (box) {
+        box.addEventListener('change', refresh);
+    });
+
+    bulkForm.addEventListener('submit', function (event) {
+        const total = document.querySelectorAll('.row-check:checked').length;
+
+        if (! confirm('Hapus ' + total + ' member terpilih? Semua booking mereka juga ikut terhapus.')) {
+            event.preventDefault();
+        }
+    });
+
+    refresh();
+});
+</script>
 </body>
 </html>

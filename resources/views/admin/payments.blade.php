@@ -180,14 +180,24 @@
                 </thead>
 
                 <tbody>
+                    @php $pastHeaderShown = false; @endphp
+
                     @forelse ($payments as $payment)
                         @php
+                            $isPast  = in_array($payment->transaction_status, ['expire', 'cancel', 'deny', 'failure'], true);
                             $booking = $payment->booking;
                             [$statusLabel, $statusClass] = \App\Http\Controllers\Admin\PaymentController::statusBadge($payment->transaction_status);
                             $time = $payment->paid_at ?? $payment->created_at;
-                        @endphp
+                                               @endphp
 
-                        <tr>
+                        @if ($isPast && ! $pastHeaderShown)
+                            <tr class="past-divider">
+                                <td colspan="9">Kedaluwarsa / gagal</td>
+                            </tr>
+                            @php $pastHeaderShown = true; @endphp
+                        @endif
+
+                        <tr class="{{ $isPast ? 'is-past' : '' }}">
                             <td>{{ $payments->firstItem() + $loop->index }}</td>
 
                             <td>

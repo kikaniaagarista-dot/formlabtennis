@@ -153,6 +153,23 @@ Route::middleware(['admin'])->group(function () {
         return view('admin.members', compact('members'));
     });
 
+    // Hapus banyak member sekaligus (hanya akun member, admin tidak ikut).
+    Route::delete('/admin/members-bulk', function () {
+        $data = request()->validate([
+            'ids'   => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ], [
+            'ids.required' => 'Pilih minimal satu member untuk dihapus.',
+        ]);
+
+        $deleted = User::where('role', 'member')
+            ->whereIn('id', $data['ids'])
+            ->delete();
+
+        return redirect()->back()
+            ->with('success', $deleted . ' member berhasil dihapus.');
+    })->name('admin.members.bulk-destroy');
+    
 
     Route::delete('/admin/members/{member}', function (User $member) {
     $member->delete();

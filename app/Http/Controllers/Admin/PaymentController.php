@@ -37,6 +37,7 @@ class PaymentController extends Controller
 
         $payments = $query
             ->with(['booking.user'])
+            ->orderByRaw("CASE WHEN transaction_status IN ('expire', 'cancel', 'deny', 'failure') THEN 1 ELSE 0 END")
             ->latest()
             ->paginate(15)
             ->withQueryString();

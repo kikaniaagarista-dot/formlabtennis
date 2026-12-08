@@ -39,7 +39,28 @@ class BookingController extends Controller
             $query->where('payment_status', $paymentStatus);
         }
 
-        $bookings = $query->latest()->paginate(10)->withQueryString();
+        // Booking yang sudah lewat (dibatalkan, atau semua jadwalnya sudah lewat)
+        // ditandai is_past = 1 dan ditaruh di bawah. Sisanya: yang terbaru di atas.
+        $today = now('Asia/Makassar')->toDateString();
+
+        $query->select('bookings.*')
+            ->selectRaw("
+                CASE
+                    WHEN bookings.status = 'cancelled' THEN 1
+                    WHEN COALESCE(
+                        (SELECT MAX(cs.schedule_date)
+                           FROM booking_schedules bs
+                           JOIN class_schedules cs ON cs.id = bs.schedule_id
+                          WHERE bs.booking_id = bookings.id),
+                        bookings.booking_date
+                    ) < ? THEN 1
+                    ELSE 0
+                END AS is_past
+            ", [$today])
+            ->orderBy('is_past')
+            ->latest();
+
+        $bookings = $query->paginate(10)->withQueryString();
 
         return view('admin.bookings', compact('bookings'));
     }
@@ -110,6 +131,24 @@ class BookingController extends Controller
             ->with('success', 'Booking deleted successfully!');
     }
 
+    /**
+     * Hapus banyak booking sekaligus (dari kotak centang).
+     */
+    public function bulkDestroy(Request $request)
+    {
+        $data = $request->validate([
+            'ids'   => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ], [
+            'ids.required' => 'Pilih minimal satu booking untuk dihapus.',
+        ]);
+
+        $deleted = Booking::whereIn('id', $data['ids'])->delete();
+
+        return redirect()->back()
+            ->with('success', $deleted . ' booking berhasil dihapus.');
+    }
+    
     /**
      * Apakah semua jadwal booking ini masih muat untuk pesertanya
      * (dihitung bersama booking aktif lain)?
