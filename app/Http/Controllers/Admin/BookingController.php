@@ -39,6 +39,14 @@ class BookingController extends Controller
             $query->where('payment_status', $paymentStatus);
         }
 
+        // Kartu ringkasan, dihitung dari hasil filter yang sama.
+        $summary = [
+            'total'     => (clone $query)->count(),
+            'active'    => (clone $query)->where('status', 'confirmed')->count(),
+            'waiting'   => (clone $query)->where('status', 'pending')->count(),
+            'cancelled' => (clone $query)->where('status', 'cancelled')->count(),
+        ];
+
         // Booking yang sudah lewat (dibatalkan, atau semua jadwalnya sudah lewat)
         // ditandai is_past = 1 dan ditaruh di bawah. Sisanya: yang terbaru di atas.
         $today = now('Asia/Makassar')->toDateString();
@@ -62,7 +70,7 @@ class BookingController extends Controller
 
         $bookings = $query->paginate(10)->withQueryString();
 
-        return view('admin.bookings', compact('bookings'));
+         return view('admin.bookings', compact('bookings', 'summary'));
     }
 
 
@@ -148,7 +156,7 @@ class BookingController extends Controller
         return redirect()->back()
             ->with('success', $deleted . ' booking berhasil dihapus.');
     }
-    
+
     /**
      * Apakah semua jadwal booking ini masih muat untuk pesertanya
      * (dihitung bersama booking aktif lain)?

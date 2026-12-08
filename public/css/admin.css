@@ -539,3 +539,112 @@ body {
     background: #e5f9d0;
     color: #2f6b00;
 }
+
+/* ===== TABEL: BARIS LEWAT TENGGAT & HAPUS MASSAL ===== */
+
+.table-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.bulk-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px 8px 14px;
+    border-radius: 10px;
+    background: #1c1c1c;
+    color: #9aa39a;
+    font-size: 13px;
+    opacity: .55;
+    transition: .2s ease;
+}
+
+.bulk-bar.active {
+    opacity: 1;
+    color: #ffffff;
+}
+
+.bulk-bar button {
+    padding: 9px 14px;
+    border: 1px solid #713333;
+    border-radius: 8px;
+    background: #3b2020;
+    color: #ff7777;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.bulk-bar button:hover:not(:disabled) {
+    background: #642c2c;
+    color: #ffffff;
+}
+
+.bulk-bar button:disabled {
+    cursor: not-allowed;
+}
+
+.booking-table .col-check {
+    width: 42px;
+    text-align: center;
+}
+
+.booking-table .col-check input {
+    width: 17px;
+    height: 17px;
+    accent-color: #a3e635;
+    cursor: pointer;
+}
+
+/* Pita pemisah "Sudah lewat" / "Kedaluwarsa" */
+.booking-table tr.past-divider td {
+    min-width: 0;
+    padding: 12px 15px;
+    border-bottom: none;
+    background: #2a1d1d;
+    color: #ffb4b4;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.booking-table tr.past-divider:hover td {
+    background: #2a1d1d;
+}
+
+/* Baris yang sudah lewat / kedaluwarsa */
+.booking-table tr.is-past td {
+    background: #eceeec;
+    color: #7d877d;
+    opacity: .6;
+    filter: grayscale(1);
+}
+
+.booking-table tr.is-past td:first-child {
+    box-shadow: inset 4px 0 0 #e57373;
+    opacity: 1;
+    filter: none;
+}
+
+.booking-table tr.is-past:hover td {
+    opacity: 1;
+    filter: none;
+}
+
+/* Baris yang sedang dicentang */
+.booking-table tr.is-selected td {
+    background: #ecf8d9;
+    opacity: 1;
+    filter: none;
+}
+
+.notif-flash.error {
+    background: #fde2e2;
+    color: #9b1c1c;
+}
