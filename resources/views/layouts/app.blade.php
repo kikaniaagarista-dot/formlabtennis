@@ -16,7 +16,7 @@
     <meta property="og:site_name" content="FORMLAB Tennis">
     <meta property="og:title" content="@yield('title') | FORMLAB Tennis">
     <meta property="og:description" content="{{ $metaDescription }}">
-    <meta property="og:image" content="{{ asset('images/og-formlab.jpg') }}">
+    <meta property="og:image" content="{{ asset('images/og-formlab-v2.jpg') }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:url" content="{{ url()->current() }}">
