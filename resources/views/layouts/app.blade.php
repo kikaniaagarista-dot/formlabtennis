@@ -4,6 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title') | FORMLAB</title>
+    
+    {{-- Ikon tab browser --}}
+    <link rel="icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+
+    {{-- Deskripsi untuk Google & tampilan saat link dibagikan (WhatsApp, Instagram, Facebook) --}}
+    @php $metaDescription = trim($__env->yieldContent('description')) ?: 'FORMLAB Tennis Club — booking kelas tenis online dengan jadwal fleksibel. Bayar mudah lewat QRIS dan Virtual Account.'; @endphp
+    <meta name="description" content="{{ $metaDescription }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="FORMLAB Tennis">
+    <meta property="og:title" content="@yield('title') | FORMLAB Tennis">
+    <meta property="og:description" content="{{ $metaDescription }}">
+    <meta property="og:image" content="{{ asset('images/og-formlab.jpg') }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta name="twitter:card" content="summary_large_image">
 
     <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ md5_file(public_path('css/style.css')) }}">
     <style>
