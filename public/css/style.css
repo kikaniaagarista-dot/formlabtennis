@@ -736,3 +736,17 @@ a {
 .pw-toggle .eye-on { display: none; }
 .pw-toggle.is-visible .eye-on { display: block; }
 .pw-toggle.is-visible .eye-off { display: none; }
+
+/* ---------- LINK LUPA PASSWORD ---------- */
+.auth-card .forgot-link {
+    align-self: flex-end;
+    margin: -10px 0 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #555555;
+    text-decoration: underline;
+}
+
+.auth-card .forgot-link:hover {
+    color: #171717;
+}

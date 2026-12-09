@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+
+class PasswordResetController extends Controller
+{
+    /**
+     * Halaman "Lupa password" (isi email).
+     */
+    public function showRequestForm()
+    {
+        return view('auth.forgot-password');
+    }
+
+    /**
+     * Kirim email berisi link reset password.
+     */
+    public function sendResetLink(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email'    => 'Format email tidak valid.',
+        ]);
+
+        $status = Password::sendResetLink($request->only('email'));
+
+        // Supaya orang lain tidak bisa menebak email mana yang terdaftar,
+        // pesan suksesnya dibuat sama untuk email terdaftar maupun tidak.
+        if ($status === Password::RESET_THROTTLED) {
+            return back()->withErrors(['email' => 'Tunggu sebentar sebelum meminta link lagi.']);
+        }
+
+        return back()->with('success', 'Kalau email itu terdaftar, link untuk membuat password baru sudah kami kirim. Cek kotak masuk (dan folder Spam).');
+    }
+
+    /**
+     * Halaman membuat password baru (dibuka dari link di email).
+     */
+    public function showResetForm(Request $request, string $token)
+    {
+        return view('auth.reset-password', [
+            'token' => $token,
+            'email' => $request->query('email'),
+        ]);
+    }
+
+    /**
+     * Simpan password baru.
+     */
+    public function reset(Request $request)
+    {
+        $request->validate([
+            'token'    => 'required',
+            'email'    => 'required|email',
+            'password' => 'required|min:8|confirmed',
+        ], [
+            'password.min'       => 'Password minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak sama.',
+        ]);
+
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function (User $user, string $password) {
+                $user->forceFill([
+                    'password'       => Hash::make($password),
+                    'remember_token' => Str::random(60),
+                ])->save();
+
+                event(new PasswordReset($user));
+            }
+        );
+
+        if ($status === Password::PASSWORD_RESET) {
+            return redirect()->route('login')
+                ->with('success', 'Password berhasil diganti. Silakan login dengan password baru.');
+        }
+
+        return back()->withErrors([
+            'email' => 'Link reset sudah kedaluwarsa atau tidak valid. Silakan minta link baru.',
+        ]);
+    }
+}

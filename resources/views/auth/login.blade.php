@@ -27,6 +27,7 @@
             <label>Password</label>
             @include('auth.partials.password-input', ['name' => 'password', 'placeholder' => 'Enter your password'])
 
+            <a href="{{ route('password.request') }}" class="forgot-link">Lupa password?</a>
             <button type="submit">Login</button>
         </form>
 
