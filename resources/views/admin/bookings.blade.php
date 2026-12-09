@@ -70,7 +70,7 @@
 
         <div class="topbar">
             <h1>Bookings Management</h1>
-            <div class="admin-profile">Administrator</div>
+            @include('admin.partials.profile-chip')
         </div>
 
         <h2>All Bookings</h2>

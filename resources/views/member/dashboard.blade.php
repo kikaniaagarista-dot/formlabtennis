@@ -1,6 +1,103 @@
 
 <!DOCTYPE html>
 <html lang="id">
+    <style>
+        /* Perpindahan halaman yang halus (memudar, tanpa kedip) */
+        @view-transition {
+            navigation: auto;
+        }
+
+        html {
+            background: #10110f;
+        }
+
+        /* ===== DI HP: sidebar jadi bar menu di atas yang bisa digeser (sama seperti admin) ===== */
+        @media (max-width: 768px) {
+            .layout {
+                display: block;
+            }
+
+            .layout .sidebar {
+                position: sticky;
+                top: 0;
+                z-index: 50;
+                width: 100%;
+                min-width: 0;
+                min-height: 0;
+                padding: 12px;
+                display: flex;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                align-items: center;
+                justify-content: flex-start;
+                gap: 6px;
+                overflow-x: auto;
+                scrollbar-width: none;
+                border-right: none;
+                border-bottom: 1px solid #292d25;
+                box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+            }
+
+            .layout .sidebar::-webkit-scrollbar {
+                display: none;
+            }
+
+            .layout .sidebar > div:first-child {
+                flex: 0 0 auto;
+            }
+
+            .layout .sidebar .brand {
+                margin-right: 8px;
+                font-size: 19px;
+                white-space: nowrap;
+            }
+
+            .layout .sidebar .brand-subtitle,
+            .layout .sidebar .menu-title,
+            .layout .sidebar .sidebar-promo {
+                display: none;
+            }
+
+            .layout .sidebar .menu {
+                display: flex;
+                flex: 0 0 auto;
+                flex-wrap: nowrap;
+                gap: 6px;
+                margin: 0;
+            }
+
+            .layout .sidebar .menu a {
+                flex: 0 0 auto;
+                margin: 0;
+                padding: 9px 13px;
+                font-size: 12.5px;
+                white-space: nowrap;
+            }
+
+            .layout .sidebar .sidebar-bottom {
+                flex: 0 0 auto;
+                margin: 0;
+                padding: 0;
+                border-top: none;
+            }
+
+            .layout .sidebar .logout-button {
+                width: auto;
+                padding: 9px 13px;
+                font-size: 12.5px;
+                text-align: left;
+                white-space: nowrap;
+            }
+
+            .layout .sidebar .logout-button i {
+                margin-right: 6px;
+            }
+
+            .layout .main {
+                padding: 20px 15px 40px;
+            }
+        }
+    </style>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -607,6 +704,17 @@
         </div>
 
     </aside>
+        <script>
+        // Di HP: geser bar menu supaya menu aktif terlihat (dijalankan seketika, tanpa "lompat").
+        (function () {
+            const bar = document.querySelector('.sidebar');
+            const active = bar ? bar.querySelector('a.active') : null;
+
+            if (bar && active && active.offsetLeft + active.offsetWidth > bar.clientWidth) {
+                bar.scrollLeft = active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
+            }
+        })();
+    </script>
 
     <!-- MAIN CONTENT -->
     <main class="main">

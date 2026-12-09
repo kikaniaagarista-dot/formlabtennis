@@ -1,12 +1,34 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Book {{ $class->name }} - FORMLAB Tennis</title>
-    <link rel="stylesheet" href="{{ asset('css/calendar.css') }}">
-</head>
+@extends('layouts.member')
 
+@section('title', 'Book ' . $class->name)
+@section('subtitle', 'Pilih paket, jumlah peserta, dan jadwal latihanmu')
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/calendar.css') }}?v={{ md5_file(public_path('css/calendar.css')) }}">
+<style>
+    /* Kalender di dalam kerangka member: pakai lebar & jarak dari kerangka */
+    .fl-in-member .fl-wrap {
+        max-width: none;
+        margin: 0;
+        padding: 0 0 140px;
+    }
+
+    /* Bar total di bawah tidak menutupi menu samping (laptop) */
+    @media (min-width: 769px) {
+        .fl-in-member .fl-sumbar {
+            left: 210px;
+        }
+    }
+
+    @media (min-width: 1051px) {
+        .fl-in-member .fl-sumbar {
+            left: 245px;
+        }
+    }
+</style>
+@endpush
+
+@section('content')
 @php
     $packagePrices = $class->packagePrices();
     $packages = [
@@ -16,8 +38,7 @@
     ];
 @endphp
 
-<body class="fl fl-dark fl-member">
-
+<div class="fl fl-dark fl-in-member">
 <div class="fl-wrap">
 
     {{-- ================= BANNER ================= --}}
@@ -182,7 +203,9 @@
         </div>
     </div>
 </div>
+@endsection
 
+@push('scripts')
 <script>
 const SCHEDULES = @json($calendarData);
 const PRICES = @json($packagePrices);
@@ -457,6 +480,4 @@ document.getElementById('nextMonth')?.addEventListener('click', () => changeMont
 
 update();
 </script>
-<script src="{{ asset('js/keep-scroll.js') }}" defer></script>
-</body>
-</html>
+@endpush

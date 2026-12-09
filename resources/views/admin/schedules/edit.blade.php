@@ -98,7 +98,7 @@
 
         <div class="topbar">
             <h1>Edit Training Schedule</h1>
-            <div class="admin-profile">Administrator</div>
+            @include('admin.partials.profile-chip')
         </div>
 
         <div class="form-card">

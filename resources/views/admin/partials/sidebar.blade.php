@@ -1,6 +1,3 @@
-{{-- Muat ulang admin.css versi terbaru (anti cache) --}}
-<link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ md5_file(public_path('css/admin.css')) }}">
-{{-- Sidebar admin. Dipakai di semua halaman admin lewat @include('admin.partials.sidebar') --}}
 <aside class="sidebar">
     <h2>FORMLAB</h2>
     <p>ADMIN PANEL</p>
@@ -30,4 +27,15 @@
     <a href="/">Back to Website</a>
     <script src="{{ asset('js/keep-scroll.js') }}" defer></script>
         <script src="{{ asset('js/confirm-dialog.js') }}?v={{ md5_file(public_path('js/confirm-dialog.js')) }}" defer></script>
-</aside>
+        <script>
+        // Di HP: geser bar menu supaya menu aktif terlihat (dijalankan seketika, tanpa "lompat").
+        (function () {
+            const bar = document.querySelector('.sidebar');
+            const active = bar ? bar.querySelector('a.active') : null;
+
+            if (bar && active && active.offsetLeft + active.offsetWidth > bar.clientWidth) {
+                bar.scrollLeft = active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
+            }
+        })();
+    </script>
+    </aside>

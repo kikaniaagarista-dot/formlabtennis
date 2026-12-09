@@ -13,6 +13,15 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
     <style>
+                /* Perpindahan halaman yang halus (memudar, tanpa kedip) */
+        @view-transition {
+            navigation: auto;
+        }
+
+        html {
+            background: #10110f;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -298,45 +307,90 @@
             }
         }
 
-        /* LAYAR KECIL (HP) */
-        @media (max-width: 760px) {
+        /* LAYAR KECIL (HP): sidebar jadi bar menu di atas yang bisa digeser (sama seperti admin) */
+        @media (max-width: 768px) {
             .m-layout {
                 display: block;
             }
 
-            .m-sidebar {
+            .m-layout .m-sidebar {
+                position: sticky;
+                top: 0;
+                z-index: 50;
                 width: 100%;
                 min-width: 0;
                 min-height: 0;
-                padding: 18px 16px;
+                padding: 12px;
+                display: flex;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                align-items: center;
+                justify-content: flex-start;
+                gap: 6px;
+                overflow-x: auto;
+                scrollbar-width: none;
+                border-right: none;
+                border-bottom: 1px solid var(--line);
+                box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
             }
 
-            .m-menu-title,
-            .m-promo,
-            .m-brand-sub {
+            .m-layout .m-sidebar::-webkit-scrollbar {
                 display: none;
             }
 
-            .m-menu {
+            .m-layout .m-sidebar > div:first-child {
+                flex: 0 0 auto;
+            }
+
+            .m-layout .m-sidebar .m-brand {
+                margin-right: 8px;
+                font-size: 19px;
+                white-space: nowrap;
+            }
+
+            .m-layout .m-sidebar .m-brand-sub,
+            .m-layout .m-sidebar .m-menu-title,
+            .m-layout .m-sidebar .m-promo {
+                display: none;
+            }
+
+            .m-layout .m-sidebar .m-menu {
                 display: flex;
-                flex-wrap: wrap;
+                flex: 0 0 auto;
+                flex-wrap: nowrap;
                 gap: 6px;
-                margin-top: 14px;
-            }
-
-            .m-menu a {
-                padding: 9px 11px;
                 margin: 0;
-                font-size: 11.5px;
             }
 
-            .m-bottom {
-                margin-top: 10px;
-                padding-top: 6px;
+            .m-layout .m-sidebar .m-menu a {
+                flex: 0 0 auto;
+                margin: 0;
+                padding: 9px 13px;
+                font-size: 12.5px;
+                white-space: nowrap;
             }
 
-            .m-main {
-                padding: 20px 16px 50px;
+            .m-layout .m-sidebar .m-bottom {
+                flex: 0 0 auto;
+                margin: 0;
+                padding: 0;
+                border-top: none;
+            }
+
+            .m-layout .m-sidebar .m-logout {
+                width: auto;
+                padding: 9px 13px;
+                font-size: 12.5px;
+                text-align: left;
+                white-space: nowrap;
+            }
+
+            .m-layout .m-sidebar .m-logout i {
+                margin-right: 6px;
+            }
+
+            .m-layout .m-main {
+                padding: 20px 15px 40px;
             }
 
             .m-chip small {
@@ -375,6 +429,18 @@
             </form>
         </div>
     </aside>
+
+        <script>
+        // Di HP: geser bar menu supaya menu aktif terlihat (dijalankan seketika, tanpa "lompat").
+        (function () {
+            const bar = document.querySelector('.m-sidebar');
+            const active = bar ? bar.querySelector('a.active') : null;
+
+            if (bar && active && active.offsetLeft + active.offsetWidth > bar.clientWidth) {
+                bar.scrollLeft = active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
+            }
+        })();
+    </script>
 
     <main class="m-main">
         <header class="m-topbar">

@@ -23,7 +23,7 @@
             </div>
         </div>
 
-        <h2>Welcome Back, Admin!</h2>
+        <h2>Welcome Back, {{ \Illuminate\Support\Str::of(auth()->user()->name)->before(' ') }}!</h2>
         <p style="color: #777; margin-top: 8px; margin-bottom: 30px;">
             Here's what's happening with FORMLAB today.
         </p>

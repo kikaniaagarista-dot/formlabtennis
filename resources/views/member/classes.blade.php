@@ -1,25 +1,23 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Our Classes | FORMLAB Tennis</title>
-    <link rel="stylesheet" href="{{ asset('css/calendar.css') }}">
-</head>
+@extends('layouts.member')
 
-<body class="fl fl-dark fl-member">
+@section('title', 'Classes')
+@section('subtitle', 'Pilih jadwal latihan dari kalender')
 
-{{-- ================= MENU ATAS (sama seperti sebelumnya) ================= --}}
-<header class="fl-topnav">
-    <div class="fl-logo">FORMLAB</div>
-    <nav>
-        <a href="/member">Dashboard</a>
-        <a href="{{ route('member.classes') }}" class="active">Classes</a>
-        <a href="{{ route('member.bookings.index') }}">My Bookings</a>
-    </nav>
-</header>
+@push('styles')
+<link rel="stylesheet" href="{{ asset('css/calendar.css') }}?v={{ md5_file(public_path('css/calendar.css')) }}">
+<style>
+    /* Kalender di dalam kerangka member: pakai lebar & jarak dari kerangka */
+    .fl-in-member .fl-wrap {
+        max-width: none;
+        margin: 0;
+        padding: 0 0 40px;
+    }
+</style>
+@endpush
 
-<div class="fl-wrap" style="padding-bottom:60px">
+@section('content')
+<div class="fl fl-dark fl-in-member">
+<div class="fl-wrap">
 
     {{-- ================= BANNER ================= --}}
     <div class="fl-hero" style="background-image:url('{{ asset('images/program-banner.jpg') }}');min-height:200px">
@@ -136,7 +134,9 @@
         </div>
     </div>
 </div>
+@endsection
 
+@push('scripts')
 <script>
 const SCHEDULES = @json($calendarData);
 const TODAY = @json($today->format('Y-m-d'));
@@ -307,6 +307,4 @@ document.getElementById('nextMonth')?.addEventListener('click', () => changeMont
 
 renderCalendar();
 </script>
-<script src="{{ asset('js/keep-scroll.js') }}" defer></script>
-</body>
-</html>
+@endpush

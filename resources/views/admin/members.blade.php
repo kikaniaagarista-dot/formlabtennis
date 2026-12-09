@@ -14,7 +14,7 @@
     <main class="main-content">
         <div class="topbar">
             <h1>Members Management</h1>
-            <div class="admin-profile">Administrator</div>
+            @include('admin.partials.profile-chip')
         </div>
 
         <h2>All Members</h2>
