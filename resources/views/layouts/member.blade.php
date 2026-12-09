@@ -400,6 +400,7 @@
 </div>
 
 <script src="{{ asset('js/keep-scroll.js') }}" defer></script>
+    <script src="{{ asset('js/confirm-dialog.js') }}?v={{ md5_file(public_path('js/confirm-dialog.js')) }}" defer></script>
 @stack('scripts')
 </body>
 </html>

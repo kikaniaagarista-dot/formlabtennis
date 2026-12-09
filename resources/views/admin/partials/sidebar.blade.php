@@ -29,4 +29,5 @@
     <a href="{{ route('profile.edit') }}" class="{{ request()->is('profile*') ? 'active' : '' }}">Profil Saya</a>
     <a href="/">Back to Website</a>
     <script src="{{ asset('js/keep-scroll.js') }}" defer></script>
+        <script src="{{ asset('js/confirm-dialog.js') }}?v={{ md5_file(public_path('js/confirm-dialog.js')) }}" defer></script>
 </aside>

@@ -298,6 +298,7 @@ document.addEventListener('DOMContentLoaded', function () {
         bulkCount.textContent = total + ' dipilih';
         bulkDelete.disabled = total === 0;
         bulkForm.classList.toggle('active', total > 0);
+        bulkForm.dataset.confirm = 'Hapus ' + total + ' booking terpilih? Tindakan ini tidak bisa dibatalkan.';
         checkAll.checked = total > 0 && total === rowChecks.length;
         checkAll.indeterminate = total > 0 && total < rowChecks.length;
 
@@ -315,14 +316,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     rowChecks.forEach(function (box) {
         box.addEventListener('change', refresh);
-    });
-
-    bulkForm.addEventListener('submit', function (event) {
-        const total = document.querySelectorAll('.row-check:checked').length;
-
-        if (! confirm('Hapus ' + total + ' booking terpilih? Tindakan ini tidak bisa dibatalkan.')) {
-            event.preventDefault();
-        }
     });
 
     refresh();

@@ -52,4 +52,5 @@
     window.addEventListener('load', function () {
         if (target !== null && Math.abs(window.scrollY - target) > 2) jump();
     });
+
 })();
