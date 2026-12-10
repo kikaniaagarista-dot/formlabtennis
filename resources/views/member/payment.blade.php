@@ -576,6 +576,54 @@
         border-color: #ff8a8a;
     }
 
+        .after-cancel-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .back-classes-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 14px 20px;
+        background: #b6ff00;
+        color: #111;
+        font-weight: 800;
+        font-size: 15px;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: 0.2s ease;
+    }
+
+    .back-classes-btn:hover {
+        background: #d0ff55;
+        transform: translateY(-2px);
+    }
+
+    .back-bookings-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 13px 20px;
+        background: transparent;
+        color: #b6ff00;
+        font-weight: 700;
+        font-size: 15px;
+        border: 1px solid #b6ff00;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: 0.2s ease;
+    }
+
+    .back-bookings-link:hover {
+        background: rgba(182, 255, 0, 0.1);
+        transform: translateY(-2px);
+    }
+
     .pay-flash {
         margin-bottom: 20px;
         padding: 14px 16px;
@@ -593,7 +641,7 @@
         background: #3a1f1f;
         color: #ff8a8a;
     }
-    
+
 </style>
 
 <section class="payment-page">
@@ -826,7 +874,22 @@
                 @else
 
                     <div class="qris-placeholder">
-                        This booking is no longer waiting for payment.
+                        @if ($booking->status === 'cancelled')
+                            This booking has been cancelled.
+                        @else
+                            This booking is no longer waiting for payment.
+                        @endif
+                    </div>
+
+                    <div class="after-cancel-actions">
+                        <a href="{{ route('member.classes') }}" class="back-classes-btn">
+                            <i class="fas fa-arrow-left"></i>
+                            Back to Classes
+                        </a>
+
+                        <a href="{{ route('member.bookings.index') }}" class="back-bookings-link">
+                            View My Bookings
+                        </a>
                     </div>
 
                 @endif
