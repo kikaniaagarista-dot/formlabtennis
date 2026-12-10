@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Notes | FORMLAB</title>
 
+    <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ md5_file(public_path('css/admin.css')) }}">
 
     <style>

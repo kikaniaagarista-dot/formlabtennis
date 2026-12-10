@@ -6,8 +6,8 @@
     <title>@yield('title') | FORMLAB</title>
     
     {{-- Ikon tab browser --}}
-    <link rel="icon" href="{{ asset('favicon.ico') }}">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+<link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
+<link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}?v=2">
 
     {{-- Deskripsi untuk Google & tampilan saat link dibagikan (WhatsApp, Instagram, Facebook) --}}
     @php $metaDescription = trim($__env->yieldContent('description')) ?: 'FORMLAB Tennis Club — booking kelas tenis online dengan jadwal fleksibel. Bayar mudah lewat QRIS dan Virtual Account.'; @endphp
