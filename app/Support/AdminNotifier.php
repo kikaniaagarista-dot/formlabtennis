@@ -128,6 +128,17 @@ class AdminNotifier
         );
     }
 
+        public static function bookingCancelledByMember(Booking $booking): void
+    {
+        self::send(
+            'booking_cancelled',
+            'Booking #' . $booking->id . ' cancelled by member',
+            'The member cancelled before paying. '
+                . $booking->participants . ' slot(s) are available again.',
+            '/admin/bookings',
+        );
+    }
+    
     private static function send(string $type, string $title, string $message, ?string $url): void
     {
         // Dikirim setelah transaksi database selesai, supaya tidak mengganggu proses utama.

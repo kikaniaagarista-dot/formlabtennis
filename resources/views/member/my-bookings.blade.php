@@ -16,6 +16,7 @@
         'unpaid'  => ['Belum bayar', 'amber'],
         'pending' => ['Menunggu bayar', 'amber'],
         'expired' => ['Kedaluwarsa', 'red'],
+        'cancelled' => ['Dibatalkan', 'red'],
         'failed'  => ['Gagal', 'red'],
     ];
     $today = now('Asia/Makassar')->format('Y-m-d');

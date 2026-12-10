@@ -135,6 +135,14 @@ class MidtransService
 
         return json_decode(json_encode($response), true) ?? [];
     }
+    
+    /**
+     * Tutup tagihan yang belum dibayar di Midtrans (nomor VA / QRIS jadi tidak berlaku).
+     */
+    public function expireTransaction(string $orderId): void
+    {
+        Transaction::expire($orderId);
+    }
 
     /**
      * Cek tanda tangan (signature) webhook.

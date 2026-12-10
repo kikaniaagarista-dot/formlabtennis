@@ -552,6 +552,48 @@
             padding: 22px;
         }
     }
+
+        .cancel-booking-btn {
+        width: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 12px;
+        padding: 12px 20px;
+        background: transparent;
+        color: #ff8a8a;
+        font-weight: 700;
+        font-size: 14px;
+        border: 1px solid #5a2a2a;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .cancel-booking-btn:hover {
+        background: #3a1f1f;
+        border-color: #ff8a8a;
+    }
+
+    .pay-flash {
+        margin-bottom: 20px;
+        padding: 14px 16px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .pay-flash.success {
+        background: #24331a;
+        color: #b6ff00;
+    }
+
+    .pay-flash.error {
+        background: #3a1f1f;
+        color: #ff8a8a;
+    }
+    
 </style>
 
 <section class="payment-page">
@@ -567,6 +609,13 @@
             @endif
         </div>
 
+        @if (session('success'))
+            <div class="pay-flash success">{{ session('success') }}</div>
+        @endif
+
+        @if (session('error'))
+            <div class="pay-flash error">{{ session('error') }}</div>
+        @endif
                 
         @if($booking->payment_status === 'paid')
             @php
@@ -748,6 +797,18 @@
                             </button>
 
                             <div id="payMessage" class="pay-message"></div>
+
+                            <form
+                                method="POST"
+                                action="{{ route('member.booking.cancel', $booking->id) }}"
+                                data-confirm="Batalkan booking ini? Slot akan dilepas dan tagihan pembayaran ditutup."
+                            >
+                                @csrf
+                                <button type="submit" class="cancel-booking-btn">
+                                    <i class="fas fa-xmark"></i>
+                                    Cancel Booking
+                                </button>
+                            </form>
 
                             <p class="payment-note">
                                 Your payment is verified automatically.

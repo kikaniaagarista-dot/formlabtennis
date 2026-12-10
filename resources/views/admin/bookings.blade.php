@@ -184,6 +184,7 @@
                                 'paid'    => ['Paid', 'badge-paid'],
                                 'unpaid'  => ['Unpaid', 'badge-pending'],
                                 'expired' => ['Expired', 'badge-failed'],
+                                'cancelled' => ['Cancelled', 'badge-failed'],
                                 default   => [ucfirst((string) $booking->payment_status), 'badge-gray'],
                             };
                         @endphp
