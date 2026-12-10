@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\TrainingLocationController;
 use App\Http\Controllers\Admin\ClassScheduleController;
 use App\Http\Controllers\Admin\AdminNoteController;
+use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Member\PaymentController as MemberPaymentController;
 use App\Http\Controllers\MidtransNotificationController;
 
@@ -159,48 +160,16 @@ Route::middleware(['admin'])->group(function () {
         ->names('admin.bookings');
 
 
-    Route::get('/admin/members', function () {
-        $search = request('search');
-
-        $query = User::where('role', 'member');
-
-        if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%");
-            });
-        }
-
-        $members = $query->latest()->paginate(10)->withQueryString();
-
-        return view('admin.members', compact('members'));
-    });
+    Route::get('/admin/members', [MemberController::class, 'index'])
+        ->name('admin.members.index');
 
     // Hapus banyak member sekaligus (hanya akun member, admin tidak ikut).
-    Route::delete('/admin/members-bulk', function () {
-        $data = request()->validate([
-            'ids'   => 'required|array|min:1',
-            'ids.*' => 'integer',
-        ], [
-            'ids.required' => 'Pilih minimal satu member untuk dihapus.',
-        ]);
+    Route::delete('/admin/members-bulk', [MemberController::class, 'bulkDestroy'])
+        ->name('admin.members.bulk-destroy');
 
-        $deleted = User::where('role', 'member')
-            ->whereIn('id', $data['ids'])
-            ->delete();
-
-        return redirect()->back()
-            ->with('success', $deleted . ' member berhasil dihapus.');
-    })->name('admin.members.bulk-destroy');
-
-
-    Route::delete('/admin/members/{member}', function (User $member) {
-    $member->delete();
-
-    return redirect('/admin/members')
-        ->with('success', 'Member deleted successfully!');
-    });
-
+    Route::delete('/admin/members/{member}', [MemberController::class, 'destroy'])
+        ->name('admin.members.destroy');
+        
     Route::resource('/admin/classes', TennisClassController::class)
         ->except(['show'])
         ->names('admin.classes');
