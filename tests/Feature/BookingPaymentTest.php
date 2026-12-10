@@ -1,0 +1,343 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Booking;
+use App\Models\ClassSchedule;
+use App\Models\PaymentTransaction;
+use App\Models\TennisClass;
+use App\Models\TrainingLocation;
+use App\Models\User;
+use App\Services\MidtransService;
+use App\Notifications\TrainingReminder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+use Tests\TestCase;
+
+/**
+ * Tes otomatis alur booking & pembayaran FORMLAB.
+ * Jalankan dengan: php artisan test
+ *
+ * Tes ini memakai database sementara (SQLite di memori),
+ * jadi database laptop maupun database online TIDAK tersentuh.
+ * Midtrans juga tidak benar-benar dihubungi (diganti jawaban palsu).
+ */
+class BookingPaymentTest extends TestCase
+{
+    use RefreshDatabase;
+
+    // ------------------------------------------------------------------
+    // Bahan-bahan tes
+    // ------------------------------------------------------------------
+
+    private function member(): User
+    {
+        return User::factory()->create(['role' => 'member']);
+    }
+
+    private function admin(): User
+    {
+        return User::factory()->create(['role' => 'admin']);
+    }
+
+    private function regularClass(int $price = 100000): TennisClass
+    {
+        return TennisClass::create([
+            'name'      => 'Kelas Tes',
+            'price'     => $price,
+            'capacity'  => 6,
+            'is_active' => true,
+            'type'      => 'regular',
+            'color'     => '#22c55e',
+        ]);
+    }
+
+    private function schedule(TennisClass $class, int $capacity = 2, int $daysAhead = 3): ClassSchedule
+    {
+        $location = TrainingLocation::firstOrCreate(
+            ['name' => 'Lapangan Tes'],
+            ['address' => 'Samarinda', 'google_maps_link' => 'https://maps.google.com', 'is_active' => true]
+        );
+
+        return ClassSchedule::create([
+            'class_id'      => $class->id,
+            'location_id'   => $location->id,
+            'schedule_date' => now()->addDays($daysAhead)->toDateString(),
+            'start_time'    => '08:00',
+            'end_time'      => '10:00',
+            'capacity'      => $capacity,
+            'is_available'  => true,
+        ]);
+    }
+
+    private function book(User $user, TennisClass $class, array $scheduleIds, int $participants = 1, string $package = 'per_meeting')
+    {
+        return $this->actingAs($user)->post("/classes/{$class->id}/book", [
+            'payment_method' => $package,
+            'schedule_ids'   => $scheduleIds,
+            'participants'   => $participants,
+        ]);
+    }
+
+    private function pendingTransaction(Booking $booking): PaymentTransaction
+    {
+        return PaymentTransaction::create([
+            'booking_id'         => $booking->id,
+            'order_id'           => 'FLB-' . $booking->id . '-TES',
+            'snap_token'         => 'token-tes',
+            'gross_amount'       => $booking->total_price,
+            'transaction_status' => 'pending',
+            'expiry_time'        => now()->addMinutes(15),
+        ]);
+    }
+
+    /** Ganti "cek status ke Midtrans" dengan jawaban palsu. */
+    private function fakeMidtransStatus(?array $status): void
+    {
+        $this->partialMock(MidtransService::class, function ($mock) use ($status) {
+            if ($status === null) {
+                $mock->shouldReceive('fetchStatus')->andThrow(new \Exception('404 Transaction not found'));
+            } else {
+                $mock->shouldReceive('fetchStatus')->andReturn($status);
+            }
+
+            $mock->shouldReceive('expireTransaction')->andReturnNull();
+        });
+    }
+
+    private function settlement(PaymentTransaction $trx, ?int $amount = null): array
+    {
+        return [
+            'order_id'           => $trx->order_id,
+            'transaction_status' => 'settlement',
+            'transaction_id'     => 'trx-tes',
+            'payment_type'       => 'bank_transfer',
+            'gross_amount'       => (string) ($amount ?? (int) $trx->gross_amount) . '.00',
+            'status_code'        => '200',
+            'signature_key'      => 'salah',
+        ];
+    }
+
+    // ------------------------------------------------------------------
+    // 1. BOOKING & OVERBOOKING
+    // ------------------------------------------------------------------
+
+    public function test_member_bisa_booking_dan_harga_paket_benar(): void
+    {
+        $class = $this->regularClass(100000);
+        $ids = collect(range(1, 4))->map(fn ($i) => $this->schedule($class, 6, $i)->id)->all();
+
+        $this->book($this->member(), $class, $ids, 2, 'monthly_4')->assertRedirect();
+
+        $booking = Booking::first();
+        $this->assertSame('pending', $booking->status);
+        $this->assertSame('unpaid', $booking->payment_status);
+        // 100.000 x 4 sesi x (1 - 6,25%) = 375.000 per orang, x 2 orang
+        $this->assertEquals(750000, $booking->total_price);
+        $this->assertCount(4, $booking->schedules);
+    }
+
+    public function test_slot_penuh_tidak_bisa_dibooking_lagi(): void
+    {
+        $class = $this->regularClass();
+        $schedule = $this->schedule($class, capacity: 2);
+
+        $this->book($this->member(), $class, [$schedule->id], 2)->assertRedirect();
+        $this->book($this->member(), $class, [$schedule->id], 1)->assertSessionHasErrors('participants');
+
+        $this->assertSame(1, Booking::count());
+    }
+
+    public function test_booking_yang_dibatalkan_melepas_slot(): void
+    {
+        $class = $this->regularClass();
+        $schedule = $this->schedule($class, capacity: 2);
+
+        $this->book($this->member(), $class, [$schedule->id], 2);
+        Booking::first()->update(['status' => 'cancelled']);
+
+        $this->book($this->member(), $class, [$schedule->id], 2)->assertSessionHasNoErrors();
+        $this->assertSame(2, Booking::count());
+    }
+
+    public function test_jadwal_yang_sudah_lewat_tidak_bisa_dibooking(): void
+    {
+        $class = $this->regularClass();
+        $past = $this->schedule($class, 6, daysAhead: -1);
+
+        $this->book($this->member(), $class, [$past->id])->assertSessionHasErrors('schedule_ids');
+        $this->assertSame(0, Booking::count());
+    }
+
+    // ------------------------------------------------------------------
+    // 2. WEBHOOK MIDTRANS
+    // ------------------------------------------------------------------
+
+    private function pendingBooking(int $participants = 1): Booking
+    {
+        $class = $this->regularClass();
+        $schedule = $this->schedule($class, 6);
+        $this->book($this->member(), $class, [$schedule->id], $participants);
+
+        return Booking::latest('id')->first();
+    }
+
+    public function test_webhook_settlement_membuat_booking_lunas(): void
+    {
+        $booking = $this->pendingBooking();
+        $trx = $this->pendingTransaction($booking);
+        $this->fakeMidtransStatus($this->settlement($trx));
+
+        $this->postJson('/midtrans/notification', ['order_id' => $trx->order_id])->assertOk();
+
+        $booking->refresh();
+        $this->assertSame('confirmed', $booking->status);
+        $this->assertSame('paid', $booking->payment_status);
+        $this->assertNotNull($trx->fresh()->paid_at);
+    }
+
+    public function test_webhook_dengan_nominal_berbeda_ditolak(): void
+    {
+        $booking = $this->pendingBooking();
+        $trx = $this->pendingTransaction($booking);
+        $this->fakeMidtransStatus($this->settlement($trx, amount: 1000));
+
+        $this->postJson('/midtrans/notification', ['order_id' => $trx->order_id]);
+
+        $this->assertSame('unpaid', $booking->fresh()->payment_status);
+    }
+
+    public function test_webhook_order_tidak_dikenal_diabaikan(): void
+    {
+        $this->postJson('/midtrans/notification', ['order_id' => 'ORDER-ASING'])
+            ->assertOk()
+            ->assertJson(['message' => 'ignored']);
+    }
+
+    public function test_status_lunas_tidak_bisa_turun_lagi(): void
+    {
+        $booking = $this->pendingBooking();
+        $trx = $this->pendingTransaction($booking);
+        $service = app(MidtransService::class);
+
+        $service->applyStatus($this->settlement($trx));
+        $result = $service->applyStatus(['transaction_status' => 'expire'] + $this->settlement($trx));
+
+        $this->assertSame('already_paid', $result);
+        $this->assertSame('paid', $booking->fresh()->payment_status);
+    }
+
+    // ------------------------------------------------------------------
+    // 3. BATAS WAKTU 15 MENIT
+    // ------------------------------------------------------------------
+
+    public function test_booking_lewat_15_menit_otomatis_batal(): void
+    {
+        $old = $this->pendingBooking();
+        $old->forceFill(['created_at' => now()->subMinutes(16)])->save();
+        $fresh = $this->pendingBooking();
+
+        $this->artisan('bookings:expire-unpaid')->assertSuccessful();
+
+        $this->assertSame('cancelled', $old->fresh()->status);
+        $this->assertSame('expired', $old->fresh()->payment_status);
+        $this->assertSame('pending', $fresh->fresh()->status);
+    }
+
+    // ------------------------------------------------------------------
+    // 4. MEMBER MEMBATALKAN SENDIRI
+    // ------------------------------------------------------------------
+
+    public function test_member_bisa_membatalkan_booking_belum_bayar(): void
+    {
+        $booking = $this->pendingBooking();
+        $trx = $this->pendingTransaction($booking);
+        $this->fakeMidtransStatus(null); // belum pilih metode bayar
+
+        $this->actingAs($booking->user)
+            ->post("/bookings/{$booking->id}/cancel")
+            ->assertRedirect("/bookings/{$booking->id}/payment");
+
+        $this->assertSame('cancelled', $booking->fresh()->status);
+        $this->assertSame('cancelled', $booking->fresh()->payment_status);
+        $this->assertSame('cancel', $trx->fresh()->transaction_status);
+    }
+
+    public function test_batal_tidak_jadi_kalau_ternyata_sudah_bayar(): void
+    {
+        $booking = $this->pendingBooking();
+        $trx = $this->pendingTransaction($booking);
+        $this->fakeMidtransStatus($this->settlement($trx));
+
+        $this->actingAs($booking->user)->post("/bookings/{$booking->id}/cancel");
+
+        $this->assertSame('confirmed', $booking->fresh()->status);
+        $this->assertSame('paid', $booking->fresh()->payment_status);
+    }
+
+    public function test_member_tidak_bisa_membatalkan_booking_orang_lain(): void
+    {
+        $booking = $this->pendingBooking();
+
+        $this->actingAs($this->member())
+            ->post("/bookings/{$booking->id}/cancel")
+            ->assertNotFound();
+
+        $this->assertSame('pending', $booking->fresh()->status);
+    }
+
+    // ------------------------------------------------------------------
+    // 5. ADMIN
+    // ------------------------------------------------------------------
+
+    public function test_member_tidak_bisa_membuka_halaman_admin(): void
+    {
+        $this->actingAs($this->member())->get('/admin/bookings')->assertForbidden();
+    }
+
+    public function test_akun_admin_tidak_bisa_dihapus_dari_halaman_members(): void
+    {
+        $admin = $this->admin();
+        $otherAdmin = $this->admin();
+
+        $this->actingAs($admin)
+            ->delete("/admin/members/{$otherAdmin->id}")
+            ->assertNotFound();
+
+        $this->assertNotNull($otherAdmin->fresh());
+    }
+
+    
+    // ------------------------------------------------------------------
+    // 6. EMAIL PENGINGAT H-1
+    // ------------------------------------------------------------------
+
+    public function test_pengingat_h1_hanya_untuk_booking_lunas_dan_tidak_dobel(): void
+    {
+        Notification::fake();
+        $this->travelTo(now('Asia/Makassar')->setTime(18, 0)); // jam kirim pengingat
+
+        $class = $this->regularClass();
+        $besok = $this->schedule($class, 6, daysAhead: 1);
+        $lusa = $this->schedule($class, 6, daysAhead: 2);
+
+        $lunas = $this->member();
+        $belumBayar = $this->member();
+        $lunasLusa = $this->member();
+
+        $this->book($lunas, $class, [$besok->id]);
+        Booking::latest('id')->first()->update(['status' => 'confirmed', 'payment_status' => 'paid']);
+
+        $this->book($belumBayar, $class, [$besok->id]);
+
+        $this->book($lunasLusa, $class, [$lusa->id]);
+        Booking::latest('id')->first()->update(['status' => 'confirmed', 'payment_status' => 'paid']);
+
+        $this->artisan('bookings:remind-tomorrow')->assertSuccessful();
+        $this->artisan('bookings:remind-tomorrow')->assertSuccessful(); // dijalankan 2x
+
+        Notification::assertSentToTimes($lunas, TrainingReminder::class, 1);
+        Notification::assertNotSentTo($belumBayar, TrainingReminder::class);
+        Notification::assertNotSentTo($lunasLusa, TrainingReminder::class);
+    }
+}

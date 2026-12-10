@@ -19,3 +19,8 @@ Schedule::command('notifications:prune')->hourly();
 
 // Hapus transaksi yang tidak pernah dibayar, 72 jam setelah kedaluwarsa / gagal (dicek tiap jam).
 Schedule::command('payments:prune-failed')->hourly();
+
+// Email pengingat H-1 ke member yang besok latihan (tiap hari jam 18:00 WITA).
+Schedule::command('bookings:remind-tomorrow')
+    ->dailyAt('18:00')
+    ->timezone('Asia/Makassar');
