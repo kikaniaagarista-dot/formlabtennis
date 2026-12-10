@@ -12,6 +12,14 @@
         margin: 0;
         padding: 0 0 40px;
     }
+
+    .fl-btn-off {
+        background: #1d211d;
+        color: #7d857d;
+        border: 1px dashed #3a403a;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
 </style>
 @endpush
 
@@ -30,10 +38,15 @@
         </div>
     </div>
 
+    @php
+        // Kelas regular yang masih punya jadwal ke depan.
+        $classesWithSchedule = $calendarData->pluck('class_id')->unique();
+    @endphp
+
     {{-- ================= FILTER KELAS ================= --}}
     <div class="fl-filter" id="filter">
         <button type="button" class="on" data-class="">Semua kelas</button>
-        @foreach($classes->where('type', 'regular') as $class)
+        @foreach($classes->where('type', 'regular')->whereIn('id', $classesWithSchedule) as $class)
             <button type="button" data-class="{{ $class->id }}"><i style="background:{{ $class->color }}"></i>{{ $class->name }}</button>
         @endforeach
     </div>
@@ -83,11 +96,15 @@
                     <div><small>Harga/sesi</small><b>Rp{{ number_format($class->price, 0, ',', '.') }}</b></div>
                     <div><small>Kapasitas</small><b>{{ $class->capacity }} org</b></div>
                 </div>
+
                 @if($class->type === 'private')
                     <a href="{{ route('member.private.create', $class->id) }}" class="fl-btn fl-btn-lime" style="width:100%">Lihat jadwal privat</a>
-                @else
+                @elseif($classesWithSchedule->contains($class->id))
                     <a href="{{ route('member.booking.create', $class->id) }}" class="fl-btn fl-btn-lime" style="width:100%">Book kelas ini</a>
+                @else
+                    <span class="fl-btn fl-btn-off" style="width:100%">Jadwal segera hadir</span>
                 @endif
+
             </div>
         @empty
             <div class="fl-card fl-empty">Belum ada kelas.</div>
