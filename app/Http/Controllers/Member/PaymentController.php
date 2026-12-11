@@ -24,6 +24,11 @@ class PaymentController extends Controller
             abort(403);
         }
 
+        // Pembayaran sedang dinonaktifkan admin (maintenance).
+        if (\App\Models\SiteSetting::paymentsPaused()) {
+            return response()->json(['message' => \App\Models\SiteSetting::paymentsPausedMessage()], 503);
+        }
+
         try {
             $transaction = DB::transaction(function () use ($id, $midtrans) {
                 // Kunci baris booking supaya klik dua kali tidak membuat dua transaksi.

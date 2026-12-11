@@ -59,6 +59,12 @@
         </div>
     </div>
 
+    @if (\App\Models\SiteSetting::paymentsPaused())
+        <div class="fl-alert fl-alert-err">
+            {{ \App\Models\SiteSetting::paymentsPausedMessage() }}
+        </div>
+    @endif
+    
     @if ($errors->any())
         <div class="fl-alert fl-alert-err">
             @foreach ($errors->all() as $error)

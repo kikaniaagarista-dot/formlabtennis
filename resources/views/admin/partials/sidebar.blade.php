@@ -22,6 +22,7 @@
 
     <a href="/admin/payments" class="{{ request()->is('admin/payments*') ? 'active' : '' }}">Payments</a>
     <a href="{{ route('admin.notes.index') }}" class="{{ request()->is('admin/notes*') ? 'active' : '' }}">Notes</a>
+    <a href="{{ route('admin.maintenance.index') }}" class="{{ request()->is('admin/maintenance*') ? 'active' : '' }}">Maintenance</a>
 
     <a href="{{ route('profile.edit') }}" class="{{ request()->is('profile*') ? 'active' : '' }}">Profil Saya</a>
     <a href="/">Back to Website</a>

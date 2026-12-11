@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\TrainingLocationController;
 use App\Http\Controllers\Admin\ClassScheduleController;
 use App\Http\Controllers\Admin\AdminNoteController;
 use App\Http\Controllers\Admin\MemberController;
+use App\Http\Controllers\Admin\MaintenanceController;
 use App\Http\Controllers\Member\PaymentController as MemberPaymentController;
 use App\Http\Controllers\MidtransNotificationController;
 
@@ -177,6 +178,13 @@ Route::middleware(['admin'])->group(function () {
 
     Route::get('/admin/payments', [AdminPaymentController::class, 'index'])
         ->name('admin.payments.index');
+
+    Route::get('/admin/maintenance', [MaintenanceController::class, 'index'])
+        ->name('admin.maintenance.index');
+
+    Route::post('/admin/maintenance/{feature}', [MaintenanceController::class, 'toggle'])
+        ->whereIn('feature', ['site', 'payments'])
+        ->name('admin.maintenance.toggle');
 
     Route::get('/admin/notifications', [NotificationController::class, 'index'])
         ->name('admin.notifications.index');

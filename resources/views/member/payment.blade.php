@@ -494,6 +494,21 @@
         color: #b6ff00;
     }
 
+    .pay-paused {
+        padding: 18px;
+        border: 1px solid #5a4a1f;
+        border-radius: 12px;
+        background: #2b2616;
+        color: #ffd77a;
+        text-align: center;
+        line-height: 1.6;
+    }
+
+    .pay-paused i {
+        margin-bottom: 8px;
+        font-size: 26px;
+    }
+
     .pay-message.error {
         display: block;
         background: #3a1f1f;
@@ -817,7 +832,25 @@
 
                 @elseif($booking->status === 'pending' && $booking->payment_status === 'unpaid')
 
-                    @if($midtransVisible)
+                    @if(\App\Models\SiteSetting::paymentsPaused())
+                        {{-- Pembayaran sedang dinonaktifkan admin --}}
+                        <div class="pay-paused">
+                            <i class="fas fa-screwdriver-wrench"></i>
+                            <p>{{ \App\Models\SiteSetting::paymentsPausedMessage() }}</p>
+                        </div>
+
+                        <form
+                            method="POST"
+                            action="{{ route('member.booking.cancel', $booking->id) }}"
+                            data-confirm="Batalkan booking ini? Slot akan dilepas."
+                        >
+                            @csrf
+                            <button type="submit" class="cancel-booking-btn">
+                                <i class="fas fa-xmark"></i>
+                                Cancel Booking
+                            </button>
+                        </form>
+                    @elseif($midtransVisible)
                         {{-- MIDTRANS: QRIS + Virtual Account --}}
                         <div class="gateway-area">
                             <h3>Pay with QRIS or Virtual Account</h3>

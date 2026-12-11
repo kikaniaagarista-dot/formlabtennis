@@ -109,6 +109,14 @@ class BookingController extends Controller
             abort(404);
         }
 
+        // Pembayaran sedang dinonaktifkan admin: booking baru ditahan dulu,
+        // supaya tidak ada booking yang tidak bisa dibayar lalu hangus.
+        if (\App\Models\SiteSetting::paymentsPaused()) {
+            return back()
+                ->withErrors(['payment' => \App\Models\SiteSetting::paymentsPausedMessage()])
+                ->withInput();
+        }
+        
         $validated = $request->validate([
             'payment_method' => 'required|in:per_meeting,monthly_4,monthly_6',
             'schedule_ids' => 'required|array',

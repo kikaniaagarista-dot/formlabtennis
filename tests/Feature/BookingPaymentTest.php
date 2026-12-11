@@ -340,4 +340,64 @@ class BookingPaymentTest extends TestCase
         Notification::assertNotSentTo($belumBayar, TrainingReminder::class);
         Notification::assertNotSentTo($lunasLusa, TrainingReminder::class);
     }
+
+    
+    // ------------------------------------------------------------------
+    // 7. MAINTENANCE
+    // ------------------------------------------------------------------
+
+    public function test_admin_bisa_menonaktifkan_pembayaran_dan_booking_baru_ditahan(): void
+    {
+        $this->actingAs($this->admin())
+            ->post('/admin/maintenance/payments', ['paused' => '1', 'message' => 'Maintenance sampai jam 10'])
+            ->assertRedirect('/admin/maintenance');
+
+        $class = $this->regularClass();
+        $schedule = $this->schedule($class, 6);
+
+        $this->book($this->member(), $class, [$schedule->id])->assertSessionHasErrors('payment');
+        $this->assertSame(0, Booking::count());
+
+        $this->actingAs($this->admin())->post('/admin/maintenance/payments', ['paused' => '0']);
+
+        $this->book($this->member(), $class, [$schedule->id])->assertSessionHasNoErrors();
+        $this->assertSame(1, Booking::count());
+    }
+
+    public function test_tombol_bayar_ditolak_saat_maintenance(): void
+    {
+        $booking = $this->pendingBooking();
+        \App\Models\SiteSetting::set('payments_paused', '1');
+
+        $this->actingAs($booking->user)
+            ->postJson("/bookings/{$booking->id}/snap-token")
+            ->assertStatus(503);
+
+        $this->actingAs($booking->user)
+            ->get("/bookings/{$booking->id}/payment")
+            ->assertOk()
+            ->assertSee('maintenance')
+            ->assertDontSee('id="payButton"', false);
+    }
+
+    public function test_saklar_seluruh_website_menutup_member_tapi_admin_tetap_bisa_masuk(): void
+    {
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->post('/admin/maintenance/site', ['paused' => '1', 'message' => 'Tutup sebentar'])
+            ->assertRedirect('/admin/maintenance');
+
+        $this->actingAs($this->member())->get('/my-bookings')
+            ->assertStatus(503)
+            ->assertSee('Tutup sebentar');
+
+        auth()->logout();
+        $this->get('/login')->assertOk();
+        $this->actingAs($admin)->get('/admin/maintenance')->assertOk();
+        $this->postJson('/midtrans/notification', ['order_id' => 'X'])->assertOk();
+
+        $this->actingAs($admin)->post('/admin/maintenance/site', ['paused' => '0']);
+        $this->actingAs($this->member())->get('/my-bookings')->assertOk();
+    }
 }

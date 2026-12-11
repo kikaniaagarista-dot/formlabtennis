@@ -17,6 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
         ]);
         
+        // Saklar "Seluruh website" di Admin → Maintenance.
+        $middleware->web(append: [
+            \App\Http\Middleware\SiteMaintenance::class,
+        ]);
+
         // Midtrans tidak punya token CSRF Laravel, jadi alamat webhook dikecualikan.
         $middleware->validateCsrfTokens(except: [
             'midtrans/notification',
