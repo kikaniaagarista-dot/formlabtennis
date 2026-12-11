@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\AdminNoteController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\MaintenanceController;
 use App\Http\Controllers\Admin\RescheduleController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Member\PaymentController as MemberPaymentController;
 use App\Http\Controllers\MidtransNotificationController;
 
@@ -157,12 +158,18 @@ Route::middleware(['admin'])->group(function () {
         ));
     });
 
+    Route::get('/admin/reports', [ReportController::class, 'index'])
+        ->name('admin.reports.index');
+
+    Route::get('/admin/reports/export', [ReportController::class, 'export'])
+        ->name('admin.reports.export');
+        
     Route::get('/admin/bookings/{booking}/reschedule', [RescheduleController::class, 'edit'])
         ->name('admin.bookings.reschedule');
 
     Route::put('/admin/bookings/{booking}/reschedule', [RescheduleController::class, 'update'])
         ->name('admin.bookings.reschedule.update');
-        
+
     Route::delete('/admin/bookings-bulk', [BookingController::class, 'bulkDestroy'])
         ->name('admin.bookings.bulk-destroy');
 

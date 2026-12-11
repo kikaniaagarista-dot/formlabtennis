@@ -489,4 +489,36 @@ class BookingPaymentTest extends TestCase
             ->get("/admin/bookings/{$booking->id}/reschedule")
             ->assertForbidden();
     }
+    
+    // ------------------------------------------------------------------
+    // 10. LAPORAN ADMIN
+    // ------------------------------------------------------------------
+
+    public function test_laporan_menghitung_pendapatan_dan_bisa_export_csv(): void
+    {
+        $booking = $this->pendingBooking(2);
+        $trx = $this->pendingTransaction($booking);
+        app(MidtransService::class)->applyStatus($this->settlement($trx));
+
+        $year = now('Asia/Makassar')->year;
+        $admin = $this->admin();
+
+        $this->actingAs($admin)
+            ->get('/admin/reports?year=' . $year)
+            ->assertOk()
+            ->assertSee('Rp200.000')
+            ->assertSee('Kelas Tes');
+
+        $csv = $this->actingAs($admin)->get('/admin/reports/export?year=' . $year);
+        $csv->assertOk();
+
+        $content = $csv->streamedContent();
+        $this->assertStringContainsString($trx->order_id, $content);
+        $this->assertStringContainsString('TOTAL;200000', $content);
+    }
+
+    public function test_member_tidak_bisa_membuka_laporan(): void
+    {
+        $this->actingAs($this->member())->get('/admin/reports')->assertForbidden();
+    }
 }
