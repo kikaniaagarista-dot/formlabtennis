@@ -7,6 +7,22 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ md5_file(public_path('css/admin.css')) }}">
 
+        .reschedule-link {
+            display: inline-block;
+            margin: 6px 0;
+            padding: 6px 12px;
+            border: 1px solid #2e7d32;
+            border-radius: 6px;
+            color: #2e7d32;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .reschedule-link:hover {
+            background: #e8f5e9;
+        }
+        
     <style>
         .booking-filters {
             display: flex;
@@ -251,6 +267,12 @@
 
                                     <button type="submit">Update</button>
                                 </form>
+
+                                @if (! $booking->is_past)
+                                    <a href="{{ route('admin.bookings.reschedule', $booking->id) }}" class="reschedule-link">
+                                        Reschedule
+                                    </a>
+                                @endif
 
                                 <form action="{{ route('admin.bookings.destroy', $booking->id) }}" method="POST"
                                     onsubmit="return confirm('Are you sure you want to delete this booking?');">

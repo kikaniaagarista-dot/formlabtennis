@@ -429,4 +429,64 @@ class BookingPaymentTest extends TestCase
             ->get("/bookings/{$booking->id}/receipt")
             ->assertNotFound();
     }
+    
+    // ------------------------------------------------------------------
+    // 9. RESCHEDULE OLEH ADMIN
+    // ------------------------------------------------------------------
+
+    public function test_admin_bisa_memindah_jadwal_dan_member_dapat_email(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+
+        $class = $this->regularClass();
+        $lama = $this->schedule($class, 6, daysAhead: 3);
+        $baru = $this->schedule($class, 6, daysAhead: 5);
+
+        $member = $this->member();
+        $this->book($member, $class, [$lama->id], 2);
+        $booking = Booking::first();
+        $booking->update(['status' => 'confirmed', 'payment_status' => 'paid']);
+
+        $this->actingAs($this->admin())
+            ->get("/admin/bookings/{$booking->id}/reschedule")
+            ->assertOk()
+            ->assertSee('sisa 6 slot');
+
+        $this->actingAs($this->admin())
+            ->put("/admin/bookings/{$booking->id}/reschedule", ['moves' => [$lama->id => $baru->id]])
+            ->assertRedirect('/admin/bookings');
+
+        $booking->refresh();
+        $this->assertSame([$baru->id], $booking->schedules()->pluck('class_schedules.id')->all());
+        $this->assertSame($baru->schedule_date->format('Y-m-d'), \Carbon\Carbon::parse($booking->booking_date)->format('Y-m-d'));
+        $this->assertSame('paid', $booking->payment_status);
+
+        \Illuminate\Support\Facades\Notification::assertSentTo($member, \App\Notifications\BookingRescheduled::class);
+    }
+
+    public function test_reschedule_ditolak_kalau_slot_jadwal_baru_tidak_cukup(): void
+    {
+        $class = $this->regularClass();
+        $lama = $this->schedule($class, 6, daysAhead: 3);
+        $penuh = $this->schedule($class, 2, daysAhead: 5);
+
+        $this->book($this->member(), $class, [$penuh->id], 2);         // jadwal baru sudah penuh
+        $this->book($this->member(), $class, [$lama->id], 1);
+        $booking = Booking::latest('id')->first();
+
+        $this->actingAs($this->admin())
+            ->put("/admin/bookings/{$booking->id}/reschedule", ['moves' => [$lama->id => $penuh->id]])
+            ->assertSessionHasErrors();
+
+        $this->assertSame([$lama->id], $booking->schedules()->pluck('class_schedules.id')->all());
+    }
+
+    public function test_member_tidak_bisa_membuka_halaman_reschedule(): void
+    {
+        $booking = $this->pendingBooking();
+
+        $this->actingAs($booking->user)
+            ->get("/admin/bookings/{$booking->id}/reschedule")
+            ->assertForbidden();
+    }
 }
