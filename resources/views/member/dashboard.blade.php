@@ -13,7 +13,7 @@
 
         /* ===== DI HP: sidebar jadi bar menu di atas yang bisa digeser (sama seperti admin) ===== */
         @media (max-width: 768px) {
-            .layout {
+            body .layout {
                 display: block;
             }
 

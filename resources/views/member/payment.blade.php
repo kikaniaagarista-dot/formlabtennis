@@ -752,6 +752,10 @@
 
                 <div class="success-actions">
                     <a href="/" class="success-primary">Back to Home</a>
+                    <a href="{{ route('member.booking.receipt', $booking->id) }}" class="success-secondary">
+                        <i class="fas fa-file-arrow-down"></i>
+                        Download Receipt (PDF)
+                    </a>
                     <a href="/classes" class="success-secondary">Book Another Class</a>
                 </div>
             </div>

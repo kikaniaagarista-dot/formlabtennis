@@ -187,4 +187,49 @@ class PaymentController extends Controller
             ->route('member.booking.payment', $booking->id)
             ->with('success', 'Your booking has been cancelled. The slot is now available again.');
     }
+
+    
+    /**
+     * Unduh bukti pembayaran (PDF) untuk booking yang sudah lunas.
+     */
+    public function receipt($id)
+    {
+        $booking = Booking::with(['user', 'schedules.location'])
+            ->where('user_id', Auth::id())
+            ->findOrFail($id);
+
+        if ($booking->payment_status !== 'paid') {
+            return redirect()
+                ->route('member.booking.payment', $booking->id)
+                ->with('error', 'Bukti bayar hanya tersedia untuk booking yang sudah lunas.');
+        }
+
+        $transaction = $booking->paymentTransactions()
+            ->whereNotNull('paid_at')
+            ->latest('paid_at')
+            ->first();
+
+        // Logo dimasukkan langsung ke dalam PDF (base64), supaya tidak perlu internet.
+        $logoPath = public_path('apple-touch-icon.png');
+        $logo = is_file($logoPath)
+            ? 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath))
+            : null;
+
+        $html = view('member.receipt-pdf', compact('booking', 'transaction', 'logo'))->render();
+
+        $pdf = new \Dompdf\Dompdf([
+            'defaultFont'     => 'DejaVu Sans',
+            'isRemoteEnabled' => false,
+        ]);
+        $pdf->loadHtml($html);
+        $pdf->setPaper('A4');
+        $pdf->render();
+
+        $fileName = 'Bukti-Bayar-FORMLAB-' . ($transaction->order_id ?? $booking->id) . '.pdf';
+
+        return response($pdf->output(), 200, [
+            'Content-Type'        => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
+        ]);
+    }
 }

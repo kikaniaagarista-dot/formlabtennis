@@ -121,6 +121,9 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('throttle:20,1')
         ->name('member.booking.payment-status');
 
+    Route::get('/bookings/{booking}/receipt', [MemberPaymentController::class, 'receipt'])
+        ->name('member.booking.receipt');
+        
     Route::post('/bookings/{booking}/cancel', [MemberPaymentController::class, 'cancel'])
         ->middleware('throttle:10,1')
         ->name('member.booking.cancel');

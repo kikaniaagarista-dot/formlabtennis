@@ -400,4 +400,33 @@ class BookingPaymentTest extends TestCase
         $this->actingAs($admin)->post('/admin/maintenance/site', ['paused' => '0']);
         $this->actingAs($this->member())->get('/my-bookings')->assertOk();
     }
+
+    
+    // ------------------------------------------------------------------
+    // 8. BUKTI BAYAR PDF
+    // ------------------------------------------------------------------
+
+    public function test_bukti_bayar_pdf_hanya_untuk_pemilik_booking_yang_lunas(): void
+    {
+        $booking = $this->pendingBooking();
+
+        // Belum lunas → dikembalikan ke halaman pembayaran.
+        $this->actingAs($booking->user)
+            ->get("/bookings/{$booking->id}/receipt")
+            ->assertRedirect("/bookings/{$booking->id}/payment");
+
+        $trx = $this->pendingTransaction($booking);
+        app(MidtransService::class)->applyStatus($this->settlement($trx));
+
+        // Sudah lunas → PDF terunduh.
+        $this->actingAs($booking->user)
+            ->get("/bookings/{$booking->id}/receipt")
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+
+        // Member lain → tidak ditemukan.
+        $this->actingAs($this->member())
+            ->get("/bookings/{$booking->id}/receipt")
+            ->assertNotFound();
+    }
 }

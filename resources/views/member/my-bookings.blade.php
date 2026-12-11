@@ -117,6 +117,17 @@
                 <a href="{{ route('member.booking.payment', $booking->id) }}" class="m-btn lime">Bayar sekarang <i class="fa-solid fa-arrow-right"></i></a>
             </div>
         @endif
+
+        @if ($booking->payment_status === 'paid')
+            <div class="mb-actions">
+                <span><i class="fa-solid fa-circle-check"></i> Pembayaran lunas.</span>
+                <a href="{{ route('member.booking.receipt', $booking->id) }}" class="m-btn">
+                    <i class="fa-solid fa-file-arrow-down"></i>
+                    Unduh Bukti Bayar
+                </a>
+            </div>
+        @endif
+
     </article>
 @empty
     <div class="m-card mb-empty">
