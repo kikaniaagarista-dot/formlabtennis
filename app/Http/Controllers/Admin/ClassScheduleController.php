@@ -38,9 +38,26 @@ class ClassScheduleController extends Controller
             });
         }
 
-        $schedules = $query->latest('schedule_date')
-            ->paginate(10)
-            ->withQueryString();
+        // Default: hanya jadwal yang belum selesai (atau selesai < 3 jam lalu).
+        // ?riwayat=1 → tampilkan jadwal yang sudah lewat (riwayat yang punya booking).
+        $showHistory = $request->boolean('riwayat');
+        $cutoff = now('Asia/Makassar')->subHours(\App\Console\Commands\DeletePastSchedules::HOURS_AFTER_END);
+
+        $upcoming = function ($q) use ($cutoff) {
+            $q->whereDate('schedule_date', '>', $cutoff->toDateString())
+                ->orWhere(function ($q) use ($cutoff) {
+                    $q->whereDate('schedule_date', $cutoff->toDateString())
+                        ->where('end_time', '>', $cutoff->format('H:i:s'));
+                });
+        };
+
+        if ($showHistory) {
+            $query->whereNot($upcoming)->latest('schedule_date')->orderByDesc('start_time');
+        } else {
+            $query->where($upcoming)->orderBy('schedule_date')->orderBy('start_time');
+        }
+
+        $schedules = $query->paginate(10)->withQueryString();
 
         /* ---------- TAB KALENDER ---------- */
         // Bulan yang ditampilkan, dari ?month=2026-12. Kalau kosong → bulan ini (WITA).
@@ -95,6 +112,7 @@ class ClassScheduleController extends Controller
         return view('admin.schedules.index', compact(
             'tab',
             'schedules',
+            'showHistory',
             'month',
             'today',
             'gridStart',

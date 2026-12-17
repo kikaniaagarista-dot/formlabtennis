@@ -38,6 +38,12 @@
         #panel-daftar .table-toolbar .booking-total {
             margin: 0;
         }
+        
+        .history-link {
+            color: #4d7c0f;
+            font-weight: 700;
+            text-decoration: underline;
+        }
     </style>
 </head>
 
@@ -256,6 +262,9 @@
             <div class="fl-card">
                 <form action="{{ route('admin.schedules.index') }}" method="GET" class="booking-search">
                     <input type="hidden" name="tab" value="daftar">
+                    @if ($showHistory)
+                        <input type="hidden" name="riwayat" value="1">
+                    @endif
                     <div class="search-box">
                         <input type="text" name="search" placeholder="Cari nama kelas, lokasi, atau tanggal..." value="{{ request('search') }}">
                     </div>
@@ -264,7 +273,16 @@
                 </form>
 
                 <div class="table-toolbar">
-                    <p class="booking-total">Menampilkan {{ $schedules->count() }} dari {{ $schedules->total() }} jadwal</p>
+                    <p class="booking-total">
+                        Menampilkan {{ $schedules->count() }} dari {{ $schedules->total() }}
+                        {{ $showHistory ? 'jadwal yang sudah lewat' : 'jadwal aktif' }}
+                        ·
+                        @if ($showHistory)
+                            <a href="?tab=daftar" class="history-link">← Kembali ke jadwal aktif</a>
+                        @else
+                            <a href="?tab=daftar&riwayat=1" class="history-link">Lihat riwayat (sudah lewat)</a>
+                        @endif
+                    </p>
 
                     {{-- Hapus massal. Kotak centang di tabel terhubung lewat atribut form="scheduleBulkForm". --}}
                     <form id="scheduleBulkForm" action="{{ route('admin.schedules.bulk-destroy') }}" method="POST" class="bulk-bar">

@@ -760,4 +760,44 @@ class BookingPaymentTest extends TestCase
 
         $this->assertDatabaseCount('class_schedules', 0);
     }
+
+    public function test_jadwal_hilang_otomatis_3_jam_setelah_selesai_kecuali_ada_booking(): void
+    {
+        $this->travelTo(now('Asia/Makassar')->setTime(14, 0));
+
+        $class = $this->regularClass();
+        $location = TrainingLocation::firstOrCreate(
+            ['name' => 'Lapangan Tes'],
+            ['address' => 'Samarinda', 'google_maps_link' => 'https://maps.google.com', 'is_active' => true]
+        );
+        $make = fn ($start, $end) => ClassSchedule::create([
+            'class_id' => $class->id, 'location_id' => $location->id,
+            'schedule_date' => now('Asia/Makassar')->toDateString(),
+            'start_time' => $start, 'end_time' => $end, 'capacity' => 6, 'is_available' => true,
+        ]);
+
+        $lama = $make('08:00', '10:00');          // selesai 4 jam lalu → dihapus
+        $baru = $make('11:00', '12:00');          // selesai 2 jam lalu → tetap
+        $adaBooking = $make('07:00', '09:00');    // selesai 5 jam lalu, tapi ada booking → disimpan
+
+        $booking = new Booking();
+        $booking->forceFill([
+            'user_id' => $this->member()->id, 'class_name' => 'Kelas Tes', 'booking_date' => now()->toDateString(),
+            'booking_time' => '07:00', 'status' => 'confirmed', 'payment_status' => 'paid',
+            'total_price' => 100000, 'participants' => 1, 'total_sessions' => 1,
+        ])->save();
+        $booking->schedules()->attach($adaBooking->id);
+
+        // Tab Daftar default hanya menampilkan jadwal yang belum selesai > 3 jam.
+        $this->actingAs($this->admin())->get('/admin/schedules?tab=daftar')
+            ->assertOk()
+            ->assertSee('11:00 - 12:00')
+            ->assertDontSee('08:00 - 10:00');
+
+        $this->artisan('schedules:delete-past')->assertSuccessful();
+
+        $this->assertDatabaseMissing('class_schedules', ['id' => $lama->id]);
+        $this->assertDatabaseHas('class_schedules', ['id' => $baru->id]);
+        $this->assertDatabaseHas('class_schedules', ['id' => $adaBooking->id]);
+    }
 }

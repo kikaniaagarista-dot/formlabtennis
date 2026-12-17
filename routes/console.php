@@ -11,8 +11,8 @@ Artisan::command('inspire', function () {
 // Batalkan booking yang tidak dibayar dalam 15 menit (dicek tiap menit).
 Schedule::command('bookings:expire-unpaid')->everyMinute();
 
-// Hapus jadwal latihan yang sudah lewat dan tidak punya booking (tiap hari 00:05).
-Schedule::command('schedules:delete-past')->dailyAt('00:05');
+// Jadwal yang sudah selesai > 3 jam dihapus otomatis (dicek tiap 15 menit).
+Schedule::command('schedules:delete-past')->everyFifteenMinutes()->withoutOverlapping();
 
 // Hapus notifikasi lonceng admin yang umurnya lebih dari 3 hari (dicek tiap jam).
 Schedule::command('notifications:prune')->hourly();
