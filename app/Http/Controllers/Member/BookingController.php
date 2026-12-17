@@ -9,6 +9,8 @@ use App\Models\TennisClass;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\ClassSchedule;
+use App\Models\PromoCode;
+use App\Models\Waitlist;
 use Illuminate\Support\Facades\DB;
 
 class BookingController extends Controller
@@ -75,6 +77,13 @@ class BookingController extends Controller
             ->orderBy('start_time')
             ->get();
 
+        // Jadwal yang sedang kamu tunggu (daftar tunggu).
+        $myWaitlist = Waitlist::where('user_id', Auth::id())
+            ->whereIn('schedule_id', $schedules->pluck('id'))
+            ->pluck('schedule_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
         // Data jadwal untuk kalender member (dipakai JavaScript di halaman).
         $calendarData = $schedules->map(fn (ClassSchedule $schedule) => [
             'id'        => $schedule->id,
@@ -86,6 +95,7 @@ class BookingController extends Controller
             'capacity'  => (int) $schedule->capacity,
             'remaining' => max(0, (int) $schedule->capacity - (int) $schedule->booked_participants),
             'note'      => $schedule->note,
+            'waiting'   => in_array($schedule->id, $myWaitlist, true),
         ])->values();
 
         return view('member.booking', compact('class', 'schedules', 'calendarData', 'today'));
@@ -116,7 +126,7 @@ class BookingController extends Controller
                 ->withErrors(['payment' => \App\Models\SiteSetting::paymentsPausedMessage()])
                 ->withInput();
         }
-        
+
         $validated = $request->validate([
             'payment_method' => 'required|in:per_meeting,monthly_4,monthly_6',
             'schedule_ids' => 'required|array',
@@ -142,6 +152,18 @@ class BookingController extends Controller
         $participants = (int) $validated['participants'];
         $totalPrice = $price * $participants;
 
+        // Kode promo (opsional).
+        $promo = null;
+
+        if ($request->filled('promo_code')) {
+            $promo = PromoCode::findByCode($request->input('promo_code'));
+            $problem = $promo ? $promo->problemFor($request->user()) : 'Kode promo tidak ditemukan.';
+
+            if ($problem) {
+                return back()->withErrors(['promo_code' => $problem])->withInput();
+            }
+        }
+
         $booking = DB::transaction(function () use (
             $validated,
             $class,
@@ -149,8 +171,25 @@ class BookingController extends Controller
             $package,
             $sessions,
             $participants,
-            $totalPrice
+            $totalPrice,
+            $promo
         ) {
+            // Kunci kode promo supaya kuota terakhir tidak dipakai dua orang sekaligus.
+            $discount = 0;
+
+            if ($promo) {
+                $promo = PromoCode::lockForUpdate()->find($promo->id);
+                $problem = $promo?->problemFor(Auth::user());
+
+                if (! $promo || $problem) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'promo_code' => $problem ?? 'Kode promo tidak ditemukan.',
+                    ]);
+                }
+
+                $discount = $promo->discountFor($totalPrice);
+            }
+
             $schedules = ClassSchedule::whereIn('id', $validated['schedule_ids'])
                 ->where('class_id', $class->id)
                 ->where('is_available', true)
@@ -191,7 +230,9 @@ class BookingController extends Controller
                 'booking_time' => $firstSchedule->start_time,
                 'schedule_id' => $firstSchedule->id,
                 'status' => 'pending',
-                'total_price' => $totalPrice,
+                'total_price' => $totalPrice - $discount,
+                'promo_code' => $promo?->code,
+                'discount_amount' => $discount,
                 'payment_status' => 'unpaid',
                 'payment_method' => $validated['payment_method'],
                 'membership_package' => $package,
@@ -201,6 +242,11 @@ class BookingController extends Controller
             ]);
 
             $booking->schedules()->attach($schedules->pluck('id'));
+
+            // Sudah dapat slot → keluar otomatis dari daftar tunggu jadwal itu.
+            Waitlist::where('user_id', Auth::id())
+                ->whereIn('schedule_id', $schedules->pluck('id'))
+                ->delete();
 
             return $booking;
         });
@@ -290,4 +336,25 @@ class BookingController extends Controller
         return view('member.private-booking', compact('class', 'schedules'));
     }
 
+    /**
+     * Cek kode promo dari halaman booking (dipanggil JavaScript).
+     */
+    public function checkPromo(Request $request)
+    {
+        $promo = PromoCode::findByCode($request->input('code'));
+        $problem = $promo ? $promo->problemFor($request->user()) : 'Kode promo tidak ditemukan.';
+
+        if ($problem) {
+            return response()->json(['ok' => false, 'message' => $problem], 422);
+        }
+
+        return response()->json([
+            'ok'        => true,
+            'code'      => $promo->code,
+            'type'      => $promo->type,
+            'value'     => (int) $promo->value,
+            'min_total' => PromoCode::MIN_TOTAL,
+            'message'   => 'Kode ' . $promo->code . ' dipakai: potongan ' . $promo->label() . '.',
+        ]);
+    }
 }

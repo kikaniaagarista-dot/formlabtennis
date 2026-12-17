@@ -14,6 +14,8 @@ class Booking extends Model
         'booking_time',
         'status',
         'total_price',
+        'promo_code',
+        'discount_amount',
         'payment_status',
         'payment_method',
         'membership_package',

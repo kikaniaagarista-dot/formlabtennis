@@ -816,6 +816,13 @@
                     <strong>{{ ucfirst($booking->payment_status) }}</strong>
                 </div>
 
+                @if ($booking->discount_amount > 0)
+                    <div class="payment-detail">
+                        <span>Promo ({{ $booking->promo_code }})</span>
+                        <strong style="color: #b6ff00;">− Rp {{ number_format($booking->discount_amount, 0, ',', '.') }}</strong>
+                    </div>
+                @endif
+                
                 <div class="payment-total">
                     <span>Total Payment</span>
                     <strong>

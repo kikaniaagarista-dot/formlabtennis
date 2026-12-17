@@ -23,6 +23,8 @@ use App\Http\Controllers\Admin\RescheduleController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Member\PaymentController as MemberPaymentController;
 use App\Http\Controllers\MidtransNotificationController;
+use App\Http\Controllers\Admin\PromoCodeController;
+use App\Http\Controllers\Member\WaitlistController;
 
 Route::get('/', function () {
     return view('home');
@@ -111,6 +113,16 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post('/classes/{id}/book', [MemberBookingController::class, 'store'])
         ->name('member.booking.store');
+    Route::post('/schedules/{schedule}/waitlist', [WaitlistController::class, 'join'])
+        ->middleware('throttle:20,1')
+        ->name('member.waitlist.join');
+
+    Route::delete('/schedules/{schedule}/waitlist', [WaitlistController::class, 'leave'])
+        ->name('member.waitlist.leave');
+        
+    Route::get('/promo/check', [MemberBookingController::class, 'checkPromo'])
+        ->middleware('throttle:20,1')
+        ->name('member.promo.check');
 
     Route::get('/bookings/{booking}/payment', [MemberBookingController::class, 'payment'])
         ->name('member.booking.payment');
@@ -158,12 +170,24 @@ Route::middleware(['admin'])->group(function () {
         ));
     });
 
+    Route::get('/admin/promos', [PromoCodeController::class, 'index'])
+        ->name('admin.promos.index');
+
+    Route::post('/admin/promos', [PromoCodeController::class, 'store'])
+        ->name('admin.promos.store');
+
+    Route::patch('/admin/promos/{promo}/toggle', [PromoCodeController::class, 'toggle'])
+        ->name('admin.promos.toggle');
+
+    Route::delete('/admin/promos/{promo}', [PromoCodeController::class, 'destroy'])
+        ->name('admin.promos.destroy');
+
     Route::get('/admin/reports', [ReportController::class, 'index'])
         ->name('admin.reports.index');
 
     Route::get('/admin/reports/export', [ReportController::class, 'export'])
         ->name('admin.reports.export');
-        
+
     Route::get('/admin/bookings/{booking}/reschedule', [RescheduleController::class, 'edit'])
         ->name('admin.bookings.reschedule');
 

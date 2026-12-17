@@ -19,7 +19,8 @@
     $method       = $methods[$transaction?->payment_type] ?? strtoupper((string) ($transaction?->payment_type ?: '-'));
     $package      = $packages[$booking->payment_method] ?? ucfirst(str_replace('_', ' ', (string) $booking->payment_method));
     $participants = max(1, (int) $booking->participants);
-    $perPerson    = $booking->total_price / $participants;
+    $discount     = (int) ($booking->discount_amount ?? 0);
+    $perPerson    = ($booking->total_price + $discount) / $participants;
     $rupiah       = fn ($n) => 'Rp' . number_format($n, 0, ',', '.');
 
     $sessions = $booking->schedules->sortBy(fn ($s) => $s->schedule_date->format('Y-m-d') . ' ' . $s->start_time);
@@ -334,6 +335,14 @@
                 <td>Jumlah peserta</td>
                 <td class="v">× {{ $participants }}</td>
             </tr>
+            
+            @if ($discount > 0)
+                <tr>
+                    <td>Promo ({{ $booking->promo_code }})</td>
+                    <td class="v" style="color: #2f7d32;">− {{ $rupiah($discount) }}</td>
+                </tr>
+            @endif
+
             <tr class="grand">
                 <td>Total dibayar</td>
                 <td class="v">{{ $rupiah($booking->total_price) }}</td>

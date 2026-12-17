@@ -13,6 +13,24 @@
         padding: 0 0 140px;
     }
 
+        .fl-promo {
+        margin-bottom: 16px;
+    }
+
+    .fl-promo-row {
+        display: flex;
+        gap: 8px;
+        max-width: 420px;
+    }
+
+    .fl-promo-row .fl-inp {
+        text-transform: uppercase;
+    }
+
+    .fl-promo-row .fl-btn {
+        flex: 0 0 auto;
+    }
+
     /* Bar total di bawah tidak menutupi menu samping (laptop) */
     @media (min-width: 769px) {
         .fl-in-member .fl-sumbar {
@@ -64,7 +82,7 @@
             {{ \App\Models\SiteSetting::paymentsPausedMessage() }}
         </div>
     @endif
-    
+
     @if ($errors->any())
         <div class="fl-alert fl-alert-err">
             @foreach ($errors->all() as $error)
@@ -106,6 +124,17 @@
                 </div>
                 <div class="fl-hint">Maksimal {{ $class->capacity }} orang. Jadwal yang slotnya kurang otomatis tidak bisa dipilih.</div>
             </div>
+        </div>
+
+        {{-- ================= KODE PROMO (opsional) ================= --}}
+        <div class="fl-card fl-promo">
+            <div class="fl-sec"><span>Kode promo (opsional)</span></div>
+            <div class="fl-promo-row">
+                <input class="fl-inp" type="text" name="promo_code" id="promoInput"
+                       value="{{ old('promo_code') }}" placeholder="Contoh: TENIS10" maxlength="30" autocomplete="off">
+                <button type="button" class="fl-btn" id="promoBtn">Pakai</button>
+            </div>
+            <div class="fl-hint" id="promoMsg"></div>
         </div>
 
         {{-- ================= 3. KALENDER ================= --}}
@@ -330,6 +359,7 @@ function renderSide(date) {
         ? items.map(s => {
             const mine = picked.includes(s.id);
             const chip = mine ? ['DIPILIH ✓', '#d9ff43', '#111']
+                : s.waiting && s.remaining < participants() ? ['🔔 MENUNGGU', '#2b2616', '#ffd77a']
                 : s.remaining <= 0 ? ['PENUH', '#3a1d1f', '#ff8f8f']
                 : s.remaining < participants() ? ['KURANG SLOT', '#3a2f15', '#fbbf24']
                 : [s.remaining + ' SLOT', COLOR + '33', COLOR];
@@ -384,14 +414,22 @@ function showDetail(id) {
         btn.textContent = '✕ Batalkan pilihan ini';
         btn.className = 'fl-btn fl-cta';
         hint.textContent = 'Jadwal ini sudah kamu pilih.';
-    } else if (s.remaining <= 0) {
-        btn.textContent = 'Penuh';
-        btn.disabled = true;
-        hint.textContent = 'Slot jadwal ini sudah habis. Pilih tanggal lain.';
     } else if (s.remaining < participants()) {
-        btn.textContent = 'Slot tidak cukup';
-        btn.disabled = true;
-        hint.textContent = 'Sisa ' + s.remaining + ' slot, kamu booking untuk ' + participants() + ' orang.';
+        // Penuh / slot kurang → tawarkan daftar tunggu.
+        if (s.waiting) {
+            btn.textContent = '✕ Keluar dari daftar tunggu';
+            btn.className = 'fl-btn fl-cta';
+            hint.textContent = 'Kamu ada di daftar tunggu. Kami kirim email begitu ada slot kosong.';
+        } else {
+            btn.textContent = '🔔 Gabung daftar tunggu';
+            hint.textContent = s.remaining <= 0
+                ? 'Jadwal ini penuh. Masuk daftar tunggu, nanti kami kabari lewat email kalau ada yang batal.'
+                : 'Sisa ' + s.remaining + ' slot, kamu butuh ' + participants() + '. Masuk daftar tunggu untuk dikabari.';
+        }
+
+        btn.onclick = () => toggleWaitlist(s, btn, hint);
+        openModal('detailModal');
+        return;
     } else if (count >= needed()) {
         btn.textContent = 'Paket sudah penuh (' + count + '/' + needed() + ')';
         btn.disabled = true;
@@ -409,6 +447,36 @@ function showDetail(id) {
     };
 
     openModal('detailModal');
+}
+
+/* ---------- Daftar tunggu ---------- */
+async function toggleWaitlist(s, btn, hint) {
+    btn.disabled = true;
+
+    try {
+        const res = await fetch('{{ url('/schedules') }}/' + s.id + '/waitlist', {
+            method: s.waiting ? 'DELETE' : 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('input[name=_token]').value,
+            },
+            body: JSON.stringify({ participants: participants() }),
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+            s.waiting = !s.waiting;
+            if (selectedDate) renderSide(selectedDate);
+            showDetail(s.id);
+        }
+
+        hint.textContent = data.message || 'Gagal. Coba lagi.';
+    } catch (e) {
+        hint.textContent = 'Gagal terhubung. Coba lagi.';
+    }
+
+    btn.disabled = false;
 }
 
 function openModal(id) { document.getElementById(id).classList.add('open'); }
@@ -435,7 +503,9 @@ function update() {
         .map(id => `<input type="hidden" name="schedule_ids[]" value="${id}">`).join('');
 
     const count = picked.length;
-    const total = (PRICES[packageKey()] || 0) * participants();
+    const subtotal = (PRICES[packageKey()] || 0) * participants();
+    const discount = promoDiscount(subtotal);
+    const total = subtotal - discount;
 
     document.getElementById('stepCount').textContent = count + '/' + needed();
     document.getElementById('stepPackage').classList.add('done');
@@ -444,8 +514,9 @@ function update() {
 
     document.getElementById('sumCount').textContent = count + ' dari ' + needed() + ' jadwal';
     document.getElementById('sumPackage').textContent = PACKAGE_NAMES[packageKey()] + ' · ' + participants() + ' peserta';
-    document.getElementById('sumTotal').textContent = 'Rp' + total.toLocaleString('id-ID');
-
+    document.getElementById('sumTotal').innerHTML = discount > 0
+        ? '<s style="opacity:.5;font-size:.7em">Rp' + subtotal.toLocaleString('id-ID') + '</s> Rp' + total.toLocaleString('id-ID')
+        : 'Rp' + total.toLocaleString('id-ID');
     const chips = picked.map(id => {
         const s = findSchedule(id);
         return `<button type="button" class="fl-dchip" data-remove="${id}" title="Klik untuk batal">${shortDate(s.date)} · ${s.start} ✕</button>`;
@@ -475,6 +546,70 @@ document.querySelectorAll('.fl-stepper button').forEach(btn => btn.addEventListe
     update();
 }));
 participantsInput.addEventListener('change', update);
+
+/* ---------- Kode promo ---------- */
+// Hitungan sama persis dengan PromoCode::discountFor() di server.
+let promo = null;
+
+function promoDiscount(subtotal) {
+    if (!promo) return 0;
+
+    const raw = promo.type === 'fixed'
+        ? promo.value
+        : Math.floor(subtotal * promo.value / 100);
+
+    return Math.max(0, Math.min(raw, subtotal - promo.min_total));
+}
+
+const promoInput = document.getElementById('promoInput');
+const promoMsg = document.getElementById('promoMsg');
+
+async function applyPromo() {
+    const code = promoInput.value.trim();
+
+    promo = null;
+    promoMsg.textContent = '';
+    promoMsg.style.color = '';
+
+    if (!code) {
+        update();
+        return;
+    }
+
+    try {
+        const res = await fetch('{{ route('member.promo.check') }}?code=' + encodeURIComponent(code), {
+            headers: { 'Accept': 'application/json' },
+        });
+        const data = await res.json();
+
+        promoMsg.textContent = data.message;
+        promoMsg.style.color = data.ok ? '#7bc11a' : '#e5484d';
+        promo = data.ok ? data : null;
+    } catch (e) {
+        promoMsg.textContent = 'Gagal mengecek kode. Coba lagi.';
+        promoMsg.style.color = '#e5484d';
+    }
+
+    update();
+}
+
+document.getElementById('promoBtn').addEventListener('click', applyPromo);
+promoInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        applyPromo();
+    }
+});
+promoInput.addEventListener('input', () => {
+    if (promo) {
+        promo = null;
+        promoMsg.textContent = 'Klik "Pakai" untuk mengecek kode baru.';
+        promoMsg.style.color = '';
+        update();
+    }
+});
+
+if (promoInput.value.trim()) applyPromo();
 
 /* ---------- Saat halaman dibuka ---------- */
 const startFrom = (picked.length ? findSchedule(picked[0])?.date : null) || SCHEDULES[0]?.date || TODAY;

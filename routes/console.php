@@ -24,3 +24,6 @@ Schedule::command('payments:prune-failed')->hourly();
 Schedule::command('bookings:remind-tomorrow')
     ->dailyAt('18:00')
     ->timezone('Asia/Makassar');
+
+// Kabari member daftar tunggu kalau ada slot kosong (dicek tiap menit).
+Schedule::command('waitlist:notify')->everyMinute()->withoutOverlapping();

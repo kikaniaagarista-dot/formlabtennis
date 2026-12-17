@@ -521,4 +521,158 @@ class BookingPaymentTest extends TestCase
     {
         $this->actingAs($this->member())->get('/admin/reports')->assertForbidden();
     }
+
+    
+    // ------------------------------------------------------------------
+    // 11. KODE PROMO
+    // ------------------------------------------------------------------
+
+    private function promo(array $attrs = []): \App\Models\PromoCode
+    {
+        return \App\Models\PromoCode::create($attrs + [
+            'code'           => 'TENIS10',
+            'type'           => 'percent',
+            'value'          => 10,
+            'one_per_member' => true,
+            'is_active'      => true,
+        ]);
+    }
+
+    private function bookWithPromo(User $user, string $code, int $participants = 1)
+    {
+        $class = TennisClass::first() ?? $this->regularClass();
+        $schedule = ClassSchedule::first() ?? $this->schedule($class, 6);
+
+        return $this->actingAs($user)->post("/classes/{$class->id}/book", [
+            'payment_method' => 'per_meeting',
+            'schedule_ids'   => [$schedule->id],
+            'participants'   => $participants,
+            'promo_code'     => $code,
+        ]);
+    }
+
+    public function test_admin_membuat_kode_promo_dan_member_dapat_diskon(): void
+    {
+        $this->actingAs($this->admin())
+            ->post('/admin/promos', ['code' => 'tenis10', 'type' => 'percent', 'value' => 10, 'one_per_member' => 1])
+            ->assertRedirect('/admin/promos');
+
+        $this->assertDatabaseHas('promo_codes', ['code' => 'TENIS10']);
+
+        $member = $this->member();
+
+        $this->actingAs($member)
+            ->getJson('/promo/check?code=tenis10')
+            ->assertOk()
+            ->assertJson(['ok' => true, 'type' => 'percent', 'value' => 10]);
+
+        $this->bookWithPromo($member, 'tenis10', 2)->assertSessionHasNoErrors();
+
+        $booking = Booking::first();
+        $this->assertSame('TENIS10', $booking->promo_code);
+        $this->assertEquals(20000, $booking->discount_amount);   // 10% dari 200.000
+        $this->assertEquals(180000, $booking->total_price);
+    }
+
+    public function test_kode_promo_satu_kali_per_member_dan_kuota(): void
+    {
+        $this->promo(['max_uses' => 2]);
+        $member = $this->member();
+
+        $this->bookWithPromo($member, 'TENIS10')->assertSessionHasNoErrors();
+        $this->bookWithPromo($member, 'TENIS10')->assertSessionHasErrors('promo_code');   // sudah pernah
+
+        $this->bookWithPromo($this->member(), 'TENIS10')->assertSessionHasNoErrors();
+        $this->bookWithPromo($this->member(), 'TENIS10')->assertSessionHasErrors('promo_code'); // kuota habis
+
+        // Booking yang dibatalkan mengembalikan kuota.
+        Booking::first()->update(['status' => 'cancelled']);
+        $this->bookWithPromo($this->member(), 'TENIS10')->assertSessionHasNoErrors();
+    }
+
+    public function test_kode_promo_salah_kedaluwarsa_atau_nonaktif_ditolak(): void
+    {
+        $this->promo(['code' => 'LAMA', 'ends_at' => now()->subDays(2)->toDateString()]);
+        $this->promo(['code' => 'MATI', 'is_active' => false]);
+        $member = $this->member();
+
+        $this->bookWithPromo($member, 'NGAWUR')->assertSessionHasErrors('promo_code');
+        $this->bookWithPromo($member, 'LAMA')->assertSessionHasErrors('promo_code');
+        $this->bookWithPromo($member, 'MATI')->assertSessionHasErrors('promo_code');
+        $this->assertSame(0, Booking::count());
+    }
+
+    public function test_potongan_rupiah_tidak_membuat_total_di_bawah_minimum(): void
+    {
+        $this->promo(['code' => 'GRATIS', 'type' => 'fixed', 'value' => 999999]);
+
+        $this->bookWithPromo($this->member(), 'GRATIS')->assertSessionHasNoErrors();
+
+        $this->assertEquals(\App\Models\PromoCode::MIN_TOTAL, Booking::first()->total_price);
+    }
+
+    
+    // ------------------------------------------------------------------
+    // 12. DAFTAR TUNGGU
+    // ------------------------------------------------------------------
+
+    public function test_daftar_tunggu_dapat_email_saat_ada_yang_batal(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+
+        $class = $this->regularClass();
+        $schedule = $this->schedule($class, capacity: 2);
+
+        $this->book($this->member(), $class, [$schedule->id], 2);   // jadwal penuh
+        $penuh = Booking::first();
+
+        $menunggu = $this->member();
+
+        // Masih ada slot? Tidak → boleh masuk daftar tunggu.
+        $this->actingAs($menunggu)
+            ->postJson("/schedules/{$schedule->id}/waitlist", ['participants' => 1])
+            ->assertOk();
+
+        $this->assertDatabaseHas('waitlists', ['schedule_id' => $schedule->id, 'user_id' => $menunggu->id]);
+
+        // Belum ada yang batal → belum ada email.
+        $this->artisan('waitlist:notify')->assertSuccessful();
+        \Illuminate\Support\Facades\Notification::assertNothingSent();
+
+        // Ada yang batal → email terkirim, dan hanya sekali.
+        $penuh->update(['status' => 'cancelled']);
+        $this->artisan('waitlist:notify')->assertSuccessful();
+        $this->artisan('waitlist:notify')->assertSuccessful();
+
+        \Illuminate\Support\Facades\Notification::assertSentToTimes($menunggu, \App\Notifications\WaitlistSlotOpen::class, 1);
+
+        // Member yang menunggu lalu booking → keluar otomatis dari daftar tunggu.
+        $this->book($menunggu, $class, [$schedule->id], 1)->assertSessionHasNoErrors();
+        $this->assertDatabaseMissing('waitlists', ['user_id' => $menunggu->id]);
+    }
+
+    public function test_tidak_bisa_masuk_daftar_tunggu_kalau_slot_masih_ada(): void
+    {
+        $class = $this->regularClass();
+        $schedule = $this->schedule($class, capacity: 6);
+
+        $this->actingAs($this->member())
+            ->postJson("/schedules/{$schedule->id}/waitlist", ['participants' => 1])
+            ->assertStatus(422);
+
+        $this->assertDatabaseCount('waitlists', 0);
+    }
+
+    public function test_member_bisa_keluar_dari_daftar_tunggu(): void
+    {
+        $class = $this->regularClass();
+        $schedule = $this->schedule($class, capacity: 1);
+        $this->book($this->member(), $class, [$schedule->id], 1);
+
+        $member = $this->member();
+        $this->actingAs($member)->postJson("/schedules/{$schedule->id}/waitlist", ['participants' => 1])->assertOk();
+        $this->actingAs($member)->deleteJson("/schedules/{$schedule->id}/waitlist")->assertOk();
+
+        $this->assertDatabaseCount('waitlists', 0);
+    }
 }
