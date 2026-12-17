@@ -335,40 +335,66 @@ class ClassScheduleController extends Controller
 
     public function destroy(ClassSchedule $schedule)
     {
-        // 1. Booking aktif (belum dibatalkan) yang memakai jadwal ini,
-        //    baik booking per-pertemuan (jalur 1) maupun paket 4/6 sesi (jalur 2).
-        $activeBookingIds = $schedule->bookingsMany()
-            ->where('bookings.status', '!=', 'cancelled')
-            ->pluck('bookings.id')
-            ->merge(
-                $schedule->bookings()->where('status', '!=', 'cancelled')->pluck('id')
-            )
-            ->unique()
-            ->sort()
-            ->values();
+        $warnings = $this->deleteSchedules(collect([$schedule]));
 
-        $isUpcoming = $schedule->schedule_date->isToday() || $schedule->schedule_date->isFuture();
+        // Kembali ke halaman & tab yang sedang dibuka (Daftar / Kalender, termasuk pencarian & halaman).
+        return back()->with('success', 'Jadwal berhasil dihapus!' . $warnings);
+    }
 
-        DB::transaction(function () use ($schedule) {
-            // 2. Lepas ikatan jalur 2 (data booking & pembayaran TETAP disimpan).
-            DB::table('booking_schedules')->where('schedule_id', $schedule->id)->delete();
+    /**
+     * Hapus banyak jadwal sekaligus dari tab Daftar.
+     */
+    public function bulkDestroy(Request $request)
+    {
+        $data = $request->validate([
+            'ids'   => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ], [
+            'ids.required' => 'Pilih minimal satu jadwal untuk dihapus.',
+        ]);
 
-            // 3. Hapus jadwal. Jalur 1 (bookings.schedule_id) otomatis dikosongkan database.
-            $schedule->delete();
-        });
+        $schedules = ClassSchedule::whereIn('id', $data['ids'])->get();
+        $warnings = $this->deleteSchedules($schedules);
 
-        $message = 'Jadwal berhasil dihapus!';
+        return back()->with('success', $schedules->count() . ' jadwal berhasil dihapus.' . $warnings);
+    }
 
-        // 4. Jadwal yang belum berlangsung tapi sudah ada yang booking → ingatkan admin.
-        if ($isUpcoming && $activeBookingIds->isNotEmpty()) {
-            $message .= ' Perhatian: jadwal ini dipakai booking aktif #'
-                . $activeBookingIds->implode(', #')
-                . '. Data booking & pembayarannya tetap tersimpan. '
-                . 'Hubungi member tersebut untuk reschedule atau refund.';
+    /**
+     * Hapus jadwal + lepas ikatan booking-nya (data booking & pembayaran TETAP disimpan).
+     * Mengembalikan peringatan kalau ada jadwal mendatang yang masih dipakai booking aktif.
+     */
+    private function deleteSchedules($schedules): string
+    {
+        $affected = collect();
+
+        foreach ($schedules as $schedule) {
+            // Booking aktif yang memakai jadwal ini (per-pertemuan maupun paket).
+            $activeBookingIds = $schedule->bookingsMany()
+                ->where('bookings.status', '!=', 'cancelled')
+                ->pluck('bookings.id')
+                ->merge($schedule->bookings()->where('status', '!=', 'cancelled')->pluck('id'));
+
+            $isUpcoming = $schedule->schedule_date->isToday() || $schedule->schedule_date->isFuture();
+
+            if ($isUpcoming) {
+                $affected = $affected->merge($activeBookingIds);
+            }
+
+            DB::transaction(function () use ($schedule) {
+                DB::table('booking_schedules')->where('schedule_id', $schedule->id)->delete();
+                $schedule->delete();
+            });
         }
 
-        return redirect()
-            ->route('admin.schedules.index')
-            ->with('success', $message);
+        $affected = $affected->unique()->sort()->values();
+
+        if ($affected->isEmpty()) {
+            return '';
+        }
+
+        return ' Perhatian: jadwal yang dihapus dipakai booking aktif #'
+            . $affected->implode(', #')
+            . '. Data booking & pembayarannya tetap tersimpan. '
+            . 'Hubungi member tersebut untuk reschedule atau refund.';
     }
 }

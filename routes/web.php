@@ -257,6 +257,10 @@ Route::middleware(['admin'])->group(function () {
     Route::resource('admin/locations', TrainingLocationController::class)
     ->names('admin.locations');
 
+    // Hapus banyak jadwal sekaligus (harus di atas Route::resource).
+    Route::delete('/admin/schedules-bulk', [ClassScheduleController::class, 'bulkDestroy'])
+        ->name('admin.schedules.bulk-destroy');
+
     Route::resource('admin/schedules', ClassScheduleController::class)
     ->names('admin.schedules');
 

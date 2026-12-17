@@ -7,6 +7,38 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ md5_file(public_path('css/admin.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/calendar.css') }}">
+
+    <style>
+        /* Tab Daftar: kotak centang & baris terpilih */
+        .fl-table .col-check {
+            width: 42px;
+            text-align: center;
+        }
+
+        .fl-table .col-check input {
+            width: 17px;
+            height: 17px;
+            accent-color: #a3e635;
+            cursor: pointer;
+        }
+
+        .fl-table tr.is-selected td {
+            background: #f4fbe6;
+        }
+
+        #panel-daftar .table-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        #panel-daftar .table-toolbar .booking-total {
+            margin: 0;
+        }
+    </style>
 </head>
 
 <body>
@@ -231,18 +263,41 @@
                     <a href="?tab=daftar">Reset</a>
                 </form>
 
-                <p class="booking-total">Menampilkan {{ $schedules->count() }} dari {{ $schedules->total() }} jadwal</p>
+                <div class="table-toolbar">
+                    <p class="booking-total">Menampilkan {{ $schedules->count() }} dari {{ $schedules->total() }} jadwal</p>
+
+                    {{-- Hapus massal. Kotak centang di tabel terhubung lewat atribut form="scheduleBulkForm". --}}
+                    <form id="scheduleBulkForm" action="{{ route('admin.schedules.bulk-destroy') }}" method="POST" class="bulk-bar">
+                        @csrf
+                        @method('DELETE')
+                        <span id="scheduleBulkCount">0 dipilih</span>
+                        <button type="submit" id="scheduleBulkDelete" disabled>Hapus terpilih</button>
+                    </form>
+                </div>
 
                 <div class="fl-table-wrap">
                     <table class="fl-table">
                         <thead>
                             <tr>
-                                <th>No.</th><th>Tanggal</th><th>Kelas</th><th>Jam</th><th>Lokasi</th><th>Kapasitas</th><th>Status</th><th>Aksi</th>
+                                <th class="col-check">
+                                    <input type="checkbox" id="scheduleCheckAll" title="Pilih semua di halaman ini">
+                                </th>
+                                <th>No.</th>
+                                <th>Tanggal</th>
+                                <th>Kelas</th>
+                                <th>Jam</th>
+                                <th>Lokasi</th>
+                                <th>Kapasitas</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($schedules as $schedule)
                                 <tr>
+                                    <td class="col-check">
+                                        <input type="checkbox" name="ids[]" value="{{ $schedule->id }}" form="scheduleBulkForm" class="schedule-check">
+                                    </td>
                                     <td>{{ $schedules->firstItem() + $loop->index }}</td>
                                     <td>{{ $schedule->schedule_date->format('d M Y') }}</td>
                                     <td>{{ $schedule->tennisClass->name ?? '-' }}</td>
@@ -272,7 +327,7 @@
                                     </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="8" style="text-align:center;padding:35px;color:#888">Belum ada jadwal latihan.</td></tr>
+                                <tr><td colspan="9" style="text-align:center;padding:35px;color:#888">Belum ada jadwal latihan.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -541,6 +596,38 @@ document.querySelectorAll('.fl-tabs a').forEach(link => {
         history.replaceState(null, '', url);
     });
 });
+
+/* ---------- Tab Daftar: pilih banyak jadwal lalu hapus sekaligus ---------- */
+(function () {
+    const checkAll = document.getElementById('scheduleCheckAll');
+    const boxes = document.querySelectorAll('.schedule-check');
+    const form = document.getElementById('scheduleBulkForm');
+    const count = document.getElementById('scheduleBulkCount');
+    const button = document.getElementById('scheduleBulkDelete');
+
+    if (!checkAll || !form) return;
+
+    function refresh() {
+        const total = document.querySelectorAll('.schedule-check:checked').length;
+
+        count.textContent = total + ' dipilih';
+        button.disabled = total === 0;
+        form.classList.toggle('active', total > 0);
+        form.dataset.confirm = 'Hapus ' + total + ' jadwal terpilih? Data booking & pembayaran tetap tersimpan.';
+        checkAll.checked = total > 0 && total === boxes.length;
+        checkAll.indeterminate = total > 0 && total < boxes.length;
+
+        boxes.forEach(box => box.closest('tr').classList.toggle('is-selected', box.checked));
+    }
+
+    checkAll.addEventListener('change', () => {
+        boxes.forEach(box => { box.checked = checkAll.checked; });
+        refresh();
+    });
+
+    boxes.forEach(box => box.addEventListener('change', refresh));
+    refresh();
+})();
 
 /* ---------- Jendela buka / tutup ---------- */
 function openModal(id) { document.getElementById(id).classList.add('open'); }

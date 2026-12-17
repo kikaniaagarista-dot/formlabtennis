@@ -732,4 +732,32 @@ class BookingPaymentTest extends TestCase
         $this->actingAs($member)->deleteJson("/schedules/{$schedule->id}/waitlist")->assertOk();
         $this->assertDatabaseCount('waitlists', 0);
     }
+    
+    // ------------------------------------------------------------------
+    // 13. HAPUS JADWAL (tetap di tab yang sama + hapus massal)
+    // ------------------------------------------------------------------
+
+    public function test_hapus_jadwal_kembali_ke_tab_yang_sama_dan_bisa_hapus_banyak(): void
+    {
+        $class = $this->regularClass();
+        $a = $this->schedule($class, 6, 3);
+        $b = $this->schedule($class, 6, 4);
+        $c = $this->schedule($class, 6, 5);
+        $admin = $this->admin();
+
+        // Hapus satu dari tab Daftar → kembali ke tab Daftar.
+        $this->actingAs($admin)
+            ->from('/admin/schedules?tab=daftar&page=1')
+            ->delete("/admin/schedules/{$a->id}")
+            ->assertRedirect('/admin/schedules?tab=daftar&page=1');
+
+        // Hapus banyak sekaligus.
+        $this->actingAs($admin)
+            ->from('/admin/schedules?tab=daftar')
+            ->delete('/admin/schedules-bulk', ['ids' => [$b->id, $c->id]])
+            ->assertRedirect('/admin/schedules?tab=daftar')
+            ->assertSessionHas('success', '2 jadwal berhasil dihapus.');
+
+        $this->assertDatabaseCount('class_schedules', 0);
+    }
 }
