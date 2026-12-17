@@ -145,8 +145,12 @@
             @include('admin.partials.profile-chip')
         </div>
 
-        <h2>Saklar Fitur Website</h2>
-        <p>Nonaktifkan sementara fitur yang sedang diperbaiki. Admin tidak pernah ikut terkunci.</p>
+        <x-admin-hero
+            kicker="MAINTENANCE"
+            title="Saklar Fitur Website"
+            text="Nonaktifkan sementara fitur yang sedang diperbaiki. Admin tidak pernah ikut terkunci."
+            icon="🛠️"
+        />
 
         @if (session('success'))
             <div class="notif-flash">{{ session('success') }}</div>

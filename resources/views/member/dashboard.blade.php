@@ -562,6 +562,28 @@
             color: #ff9991;
         }
 
+        
+        .waitlist-panel {
+            margin-bottom: 28px;
+        }
+
+        .waitlist-panel .booking-status {
+            align-self: center;
+        }
+
+        .booking-status.waitlist-turn {
+            background: #d9ff43;
+            color: #111;
+            text-decoration: none;
+        }
+
+        .waitlist-note {
+            margin: 14px 0 0;
+            color: #8b9387;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
         .empty-state {
             border-top: 1px solid #30352b;
             padding: 25px 10px;
@@ -835,6 +857,57 @@
             </div>
 
         </section>
+
+        @if ($myWaitlist->isNotEmpty())
+            <!-- DAFTAR TUNGGU -->
+            <section class="panel waitlist-panel">
+
+                <div class="panel-heading">
+                    <h3>🔔 Daftar Tungguku</h3>
+
+                    <a href="{{ route('member.classes') }}">
+                        Lihat jadwal lain
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                @foreach ($myWaitlist as $entry)
+                    @php $s = $entry->schedule; @endphp
+
+                    <div class="booking-item">
+                        <div class="booking-image"></div>
+
+                        <div class="booking-info">
+                            <h4>{{ $s->tennisClass->name ?? '-' }}</h4>
+
+                            <p>
+                                <i class="fa-regular fa-calendar"></i>
+                                {{ $s->schedule_date->locale('id')->translatedFormat('D, d M Y') }}
+                                · {{ substr($s->start_time, 0, 5) }} WITA
+                                <br>
+
+                                <i class="fa-solid fa-users"></i>
+                                {{ $waitCounts[$s->id] ?? 1 }} orang menunggu jadwal ini
+                            </p>
+                        </div>
+
+                        @if ($entry->isOffered())
+                            <a href="{{ route('member.booking.create', $s->class_id) }}" class="booking-status waitlist-turn">
+                                ⏳ Giliranmu s/d {{ $entry->hold_until->timezone('Asia/Makassar')->format('H:i') }} · Booking
+                            </a>
+                        @else
+                            <span class="booking-status pending">Antrean ke-{{ $entry->position() }}</span>
+                        @endif
+                    </div>
+                @endforeach
+
+                <p class="waitlist-note">
+                    Slot hanya terbuka kalau ada member yang batal atau tidak membayar. Saat giliranmu tiba,
+                    slot ditahan {{ \App\Models\Waitlist::HOLD_MINUTES }} menit dan kamu dapat email.
+                    Daftar tunggu ditutup H-1 sebelum jadwal.
+                </p>
+            </section>
+        @endif
 
         <!-- UPCOMING AND RECENT -->
         <section class="bottom-grid">

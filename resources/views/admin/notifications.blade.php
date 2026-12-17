@@ -18,19 +18,20 @@
             @include('admin.partials.profile-chip')
         </div>
 
-        <div class="notif-header">
-            <div>
-                <h2>All Notifications</h2>
-                <p>New bookings, payments, and expired bookings appear here automatically.</p>
-            </div>
-
+        <x-admin-hero
+            kicker="NOTIFICATIONS"
+            title="All Notifications"
+            text="New bookings, payments, and expired bookings appear here automatically."
+            icon="🔔"
+            :chips="['Dihapus otomatis setelah 3 hari']"
+        >
             @if(auth()->user()->unreadNotifications()->exists())
                 <form action="{{ route('admin.notifications.read-all') }}" method="POST">
                     @csrf
-                    <button type="submit" class="notif-btn">Mark all as read</button>
+                    <button type="submit">Mark all as read</button>
                 </form>
             @endif
-        </div>
+        </x-admin-hero>
 
         @if(session('success'))
             <p class="notif-flash">{{ session('success') }}</p>

@@ -174,8 +174,12 @@
             @include('admin.partials.profile-chip')
         </div>
 
-        <h2>Laporan Pendapatan {{ $year }}</h2>
-        <p>Dihitung dari pembayaran yang sudah lunas (waktu WITA).</p>
+        <x-admin-hero
+            kicker="LAPORAN"
+            :title="'Laporan Pendapatan ' . $year"
+            text="Dihitung dari pembayaran yang sudah lunas (waktu WITA)."
+            icon="📈"
+        />
 
         <div class="rp-toolbar">
             <form method="GET" action="{{ route('admin.reports.index') }}">

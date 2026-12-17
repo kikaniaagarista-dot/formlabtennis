@@ -613,42 +613,94 @@ class BookingPaymentTest extends TestCase
 
     
     // ------------------------------------------------------------------
-    // 12. DAFTAR TUNGGU
+    // 12. DAFTAR TUNGGU (antre urut, giliran 15 menit, tutup H-1)
     // ------------------------------------------------------------------
 
-    public function test_daftar_tunggu_dapat_email_saat_ada_yang_batal(): void
+    private function fullSchedule(int $daysAhead = 3): array
+    {
+        $class = $this->regularClass();
+        $schedule = $this->schedule($class, 1, $daysAhead);
+        $this->book($this->member(), $class, [$schedule->id], 1);   // jadwal penuh (1/1)
+
+        return [$class, $schedule, Booking::first()];
+    }
+
+    private function joinWaitlist(User $user, $schedule)
+    {
+        return $this->actingAs($user)->postJson("/schedules/{$schedule->id}/waitlist", ['participants' => 1]);
+    }
+
+    public function test_slot_kosong_ditahan_15_menit_untuk_antrean_pertama(): void
     {
         \Illuminate\Support\Facades\Notification::fake();
+        [$class, $schedule, $penuh] = $this->fullSchedule();
 
-        $class = $this->regularClass();
-        $schedule = $this->schedule($class, capacity: 2);
+        $pertama = $this->member();
+        $kedua = $this->member();
+        $this->joinWaitlist($pertama, $schedule)->assertOk()->assertJson(['position' => 1]);
+        $this->joinWaitlist($kedua, $schedule)->assertOk()->assertJson(['position' => 2]);
 
-        $this->book($this->member(), $class, [$schedule->id], 2);   // jadwal penuh
-        $penuh = Booking::first();
-
-        $menunggu = $this->member();
-
-        // Masih ada slot? Tidak → boleh masuk daftar tunggu.
-        $this->actingAs($menunggu)
-            ->postJson("/schedules/{$schedule->id}/waitlist", ['participants' => 1])
-            ->assertOk();
-
-        $this->assertDatabaseHas('waitlists', ['schedule_id' => $schedule->id, 'user_id' => $menunggu->id]);
-
-        // Belum ada yang batal → belum ada email.
+        // Belum ada slot → belum ada email.
         $this->artisan('waitlist:notify')->assertSuccessful();
         \Illuminate\Support\Facades\Notification::assertNothingSent();
 
-        // Ada yang batal → email terkirim, dan hanya sekali.
+        // Ada yang batal → hanya antrean pertama yang dapat giliran (sekali saja).
         $penuh->update(['status' => 'cancelled']);
         $this->artisan('waitlist:notify')->assertSuccessful();
         $this->artisan('waitlist:notify')->assertSuccessful();
 
-        \Illuminate\Support\Facades\Notification::assertSentToTimes($menunggu, \App\Notifications\WaitlistSlotOpen::class, 1);
+        \Illuminate\Support\Facades\Notification::assertSentToTimes($pertama, \App\Notifications\WaitlistSlotOpen::class, 1);
+        \Illuminate\Support\Facades\Notification::assertNotSentTo($kedua, \App\Notifications\WaitlistSlotOpen::class);
 
-        // Member yang menunggu lalu booking → keluar otomatis dari daftar tunggu.
-        $this->book($menunggu, $class, [$schedule->id], 1)->assertSessionHasNoErrors();
-        $this->assertDatabaseMissing('waitlists', ['user_id' => $menunggu->id]);
+        // Selama giliran, member lain tidak bisa mengambil slotnya.
+        $this->book($this->member(), $class, [$schedule->id], 1)->assertSessionHasErrors('participants');
+
+        // Pemilik giliran bisa booking → otomatis keluar dari daftar tunggu.
+        $this->book($pertama, $class, [$schedule->id], 1)->assertSessionHasNoErrors();
+        $this->assertDatabaseMissing('waitlists', ['user_id' => $pertama->id]);
+    }
+
+    public function test_giliran_habis_pindah_ke_antrean_berikutnya(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        [, $schedule, $penuh] = $this->fullSchedule();
+
+        $pertama = $this->member();
+        $kedua = $this->member();
+        $this->joinWaitlist($pertama, $schedule);
+        $this->joinWaitlist($kedua, $schedule);
+
+        $penuh->update(['status' => 'cancelled']);
+        $this->artisan('waitlist:notify');
+
+        // 16 menit kemudian pemilik giliran belum booking.
+        $this->travel(16)->minutes();
+        $this->artisan('waitlist:notify');
+
+        \Illuminate\Support\Facades\Notification::assertSentTo($pertama, \App\Notifications\WaitlistEnded::class,
+            fn ($n) => $n->reason === 'expired');
+        \Illuminate\Support\Facades\Notification::assertSentTo($kedua, \App\Notifications\WaitlistSlotOpen::class);
+        $this->assertDatabaseMissing('waitlists', ['user_id' => $pertama->id]);
+    }
+
+    public function test_daftar_tunggu_ditutup_h1_dan_member_dapat_kabar(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        [, $schedule] = $this->fullSchedule(daysAhead: 3);
+
+        $menunggu = $this->member();
+        $this->joinWaitlist($menunggu, $schedule)->assertOk();
+
+        // Lompat ke 23 jam sebelum jadwal mulai (sudah lewat batas H-1).
+        $this->travelTo(\App\Models\Waitlist::startsAt($schedule->fresh())->subHours(23));
+        $this->artisan('waitlist:notify');
+
+        \Illuminate\Support\Facades\Notification::assertSentTo($menunggu, \App\Notifications\WaitlistEnded::class,
+            fn ($n) => $n->reason === 'closed');
+        $this->assertDatabaseCount('waitlists', 0);
+
+        // Setelah ditutup, tidak bisa gabung lagi.
+        $this->joinWaitlist($this->member(), $schedule)->assertStatus(422);
     }
 
     public function test_tidak_bisa_masuk_daftar_tunggu_kalau_slot_masih_ada(): void
@@ -656,23 +708,28 @@ class BookingPaymentTest extends TestCase
         $class = $this->regularClass();
         $schedule = $this->schedule($class, capacity: 6);
 
-        $this->actingAs($this->member())
-            ->postJson("/schedules/{$schedule->id}/waitlist", ['participants' => 1])
-            ->assertStatus(422);
-
+        $this->joinWaitlist($this->member(), $schedule)->assertStatus(422);
         $this->assertDatabaseCount('waitlists', 0);
     }
 
-    public function test_member_bisa_keluar_dari_daftar_tunggu(): void
+    public function test_member_bisa_keluar_dan_admin_bisa_melihat_daftar_tunggu(): void
     {
-        $class = $this->regularClass();
-        $schedule = $this->schedule($class, capacity: 1);
-        $this->book($this->member(), $class, [$schedule->id], 1);
+        [, $schedule] = $this->fullSchedule();
 
         $member = $this->member();
-        $this->actingAs($member)->postJson("/schedules/{$schedule->id}/waitlist", ['participants' => 1])->assertOk();
-        $this->actingAs($member)->deleteJson("/schedules/{$schedule->id}/waitlist")->assertOk();
+        $this->joinWaitlist($member, $schedule)->assertOk();
 
+        $this->actingAs($this->admin())
+            ->get('/admin/waitlists')
+            ->assertOk()
+            ->assertSee($member->email)
+            ->assertSee('Antrean ke-1');
+
+        $this->actingAs($member)->get('/member')->assertOk()->assertSee('Daftar Tungguku');
+        $this->actingAs($member)->get('/classes')->assertOk()->assertSee('1 orang di daftar tunggu');
+        $this->actingAs($member)->get('/admin/waitlists')->assertForbidden();
+
+        $this->actingAs($member)->deleteJson("/schedules/{$schedule->id}/waitlist")->assertOk();
         $this->assertDatabaseCount('waitlists', 0);
     }
 }

@@ -173,6 +173,9 @@ class RescheduleController extends Controller
             ->where('bookings.id', '!=', $booking->id)
             ->sum('bookings.participants');
 
-        return (int) $schedule->capacity - (int) $booked;
+        // Slot yang sedang ditahan untuk antrean daftar tunggu juga tidak boleh dipakai.
+        $held = \App\Models\Waitlist::heldMap([$schedule->id])[$schedule->id] ?? 0;
+
+        return (int) $schedule->capacity - (int) $booked - $held;
     }
 }

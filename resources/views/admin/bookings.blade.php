@@ -7,23 +7,9 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ md5_file(public_path('css/admin.css')) }}">
 
-        .reschedule-link {
-            display: inline-block;
-            margin: 6px 0;
-            padding: 6px 12px;
-            border: 1px solid #2e7d32;
-            border-radius: 6px;
-            color: #2e7d32;
-            font-size: 12px;
-            font-weight: 700;
-            text-decoration: none;
-        }
 
-        .reschedule-link:hover {
-            background: #e8f5e9;
-        }
-        
     <style>
+        
         .booking-filters {
             display: flex;
             flex-wrap: wrap;
@@ -75,6 +61,23 @@
             font-weight: 700;
             white-space: nowrap;
         }
+
+        .reschedule-link {
+            display: inline-block;
+            margin: 6px 0;
+            padding: 6px 12px;
+            border: 1px solid #2e7d32;
+            border-radius: 6px;
+            color: #2e7d32;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .reschedule-link:hover {
+            background: #e8f5e9;
+        }
+        
     </style>
 </head>
 <body>
@@ -90,8 +93,13 @@
             @include('admin.partials.profile-chip')
         </div>
 
-        <h2>All Bookings</h2>
-        <p>Manage and monitor member bookings. Active bookings are on top, past or cancelled ones below.</p>
+        <x-admin-hero
+            kicker="BOOKINGS"
+            title="All Bookings"
+            text="Manage and monitor member bookings. Active bookings are on top, past or cancelled ones below."
+            icon="📋"
+            :chips="['Aktif di atas', 'Lewat / batal di bawah', 'Bisa reschedule']"
+        />
 
         {{-- RINGKASAN --}}
         <div class="stats-grid">

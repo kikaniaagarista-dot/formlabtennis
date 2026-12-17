@@ -21,6 +21,7 @@
     </a>
 
     <a href="/admin/payments" class="{{ request()->is('admin/payments*') ? 'active' : '' }}">Payments</a>
+    <a href="{{ route('admin.waitlists.index') }}" class="{{ request()->is('admin/waitlists*') ? 'active' : '' }}">Daftar Tunggu</a>
     <a href="{{ route('admin.promos.index') }}" class="{{ request()->is('admin/promos*') ? 'active' : '' }}">Promo</a>
     <a href="{{ route('admin.reports.index') }}" class="{{ request()->is('admin/reports*') ? 'active' : '' }}">Laporan</a>
     <a href="{{ route('admin.notes.index') }}" class="{{ request()->is('admin/notes*') ? 'active' : '' }}">Notes</a>

@@ -18,8 +18,12 @@
             @include('admin.partials.profile-chip')
         </div>
 
-        <h2>All Members</h2>
-        <p>View and monitor registered FORMLAB members.</p>
+        <x-admin-hero
+            kicker="MEMBERS"
+            title="All Members"
+            text="View and monitor registered FORMLAB members."
+            icon="👥"
+        />
 
         <form action="/admin/members" method="GET" class="booking-search">
             <div class="search-box">

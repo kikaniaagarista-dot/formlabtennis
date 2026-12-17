@@ -24,10 +24,13 @@
             </div>
         </div>
 
-        <h2>Welcome Back, {{ \Illuminate\Support\Str::of(auth()->user()->name)->before(' ') }}!</h2>
-        <p style="color: #777; margin-top: 8px; margin-bottom: 30px;">
-            Here's what's happening with FORMLAB today.
-        </p>
+        <x-admin-hero
+            kicker="DASHBOARD"
+            :title="'Welcome Back, ' . \Illuminate\Support\Str::of(auth()->user()->name)->before(' ') . '!'"
+            text="Here's what's happening with FORMLAB today."
+            icon="🎾"
+            :chips="[now('Asia/Makassar')->locale('id')->translatedFormat('l, d F Y')]"
+        />
 
         <div class="stats-grid">
 

@@ -135,8 +135,13 @@
             @include('admin.partials.profile-chip')
         </div>
 
-        <h2>Promo &amp; Diskon</h2>
-        <p>Buat kode yang bisa dimasukkan member saat booking. Kuota dihitung dari booking yang tidak dibatalkan.</p>
+        <x-admin-hero
+            kicker="PROMO"
+            title="Promo & Diskon"
+            text="Buat kode yang bisa dimasukkan member saat booking. Kuota dihitung dari booking yang tidak dibatalkan."
+            icon="🏷️"
+            :chips="['Persen / Rupiah', 'Kuota & masa berlaku', '1x per member']"
+        />
 
         @if (session('success'))
             <div class="notif-flash">{{ session('success') }}</div>

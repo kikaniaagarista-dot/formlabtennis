@@ -359,7 +359,8 @@ function renderSide(date) {
         ? items.map(s => {
             const mine = picked.includes(s.id);
             const chip = mine ? ['DIPILIH ✓', '#d9ff43', '#111']
-                : s.waiting && s.remaining < participants() ? ['🔔 MENUNGGU', '#2b2616', '#ffd77a']
+                : s.holdUntil ? ['⏳ GILIRANMU s/d ' + s.holdUntil, '#d9ff43', '#111']
+                : s.waiting && s.remaining < participants() ? ['🔔 ANTREAN KE-' + s.position, '#2b2616', '#ffd77a']
                 : s.remaining <= 0 ? ['PENUH', '#3a1d1f', '#ff8f8f']
                 : s.remaining < participants() ? ['KURANG SLOT', '#3a2f15', '#fbbf24']
                 : [s.remaining + ' SLOT', COLOR + '33', COLOR];
@@ -414,17 +415,26 @@ function showDetail(id) {
         btn.textContent = '✕ Batalkan pilihan ini';
         btn.className = 'fl-btn fl-cta';
         hint.textContent = 'Jadwal ini sudah kamu pilih.';
-    } else if (s.remaining < participants()) {
-        // Penuh / slot kurang → tawarkan daftar tunggu.
+        } else if (s.remaining < participants()) {
+        // Penuh / slot kurang → daftar tunggu.
+        const others = s.waitCount - (s.waiting ? 1 : 0);
+        const queueInfo = others > 0 ? others + ' orang lain juga menunggu. ' : '';
+
         if (s.waiting) {
             btn.textContent = '✕ Keluar dari daftar tunggu';
             btn.className = 'fl-btn fl-cta';
-            hint.textContent = 'Kamu ada di daftar tunggu. Kami kirim email begitu ada slot kosong.';
+            hint.textContent = 'Kamu antrean ke-' + s.position + '. ' + queueInfo
+                + 'Kalau ada slot kosong, slotnya ditahan {{ \App\Models\Waitlist::HOLD_MINUTES }} menit untukmu dan kami kabari lewat email.';
+        } else if (s.waitClosed) {
+            btn.textContent = 'Daftar tunggu ditutup';
+            btn.disabled = true;
+            hint.textContent = 'Daftar tunggu ditutup H-1 sebelum jadwal. Pilih jadwal lain ya.';
+            openModal('detailModal');
+            return;
         } else {
             btn.textContent = '🔔 Gabung daftar tunggu';
-            hint.textContent = s.remaining <= 0
-                ? 'Jadwal ini penuh. Masuk daftar tunggu, nanti kami kabari lewat email kalau ada yang batal.'
-                : 'Sisa ' + s.remaining + ' slot, kamu butuh ' + participants() + '. Masuk daftar tunggu untuk dikabari.';
+            hint.textContent = (s.remaining <= 0 ? 'Jadwal ini penuh. ' : 'Sisa ' + s.remaining + ' slot, kamu butuh ' + participants() + '. ')
+                + queueInfo + 'Slot hanya terbuka kalau ada yang batal atau tidak membayar — belum tentu dapat. Daftar tunggu ditutup H-1.';
         }
 
         btn.onclick = () => toggleWaitlist(s, btn, hint);
@@ -437,7 +447,8 @@ function showDetail(id) {
     } else {
         btn.textContent = '✓ Pilih jadwal ini · ' + (count + 1) + ' dari ' + needed();
         const left = needed() - count - 1;
-        hint.textContent = left > 0 ? 'Setelah ini pilih ' + left + ' jadwal lagi.' : 'Setelah ini kamu bisa lanjut ke pembayaran.';
+        hint.textContent = (s.holdUntil ? '⏳ Giliranmu dari daftar tunggu — slot ditahan sampai ' + s.holdUntil + ' WITA. ' : '')
+            + (left > 0 ? 'Setelah ini pilih ' + left + ' jadwal lagi.' : 'Setelah ini kamu bisa lanjut ke pembayaran.');
     }
 
     btn.onclick = () => {
@@ -466,7 +477,9 @@ async function toggleWaitlist(s, btn, hint) {
         const data = await res.json();
 
         if (res.ok) {
+            s.waitCount += s.waiting ? -1 : 1;
             s.waiting = !s.waiting;
+            s.position = data.position || null;
             if (selectedDate) renderSide(selectedDate);
             showDetail(s.id);
         }

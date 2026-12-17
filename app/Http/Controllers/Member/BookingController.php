@@ -38,11 +38,16 @@ class BookingController extends Controller
             ->orderBy('start_time')
             ->get();
 
+        // Daftar tunggu: slot yang ditahan untuk orang lain & jumlah yang menunggu.
+        $held = Waitlist::heldMap($schedules->pluck('id'), Auth::id());
+        $waitCounts = Waitlist::countMap($schedules->pluck('id'));
+
         $calendarData = $schedules->map(fn (ClassSchedule $schedule) => [
             'id'        => $schedule->id,
             'date'      => $schedule->schedule_date->format('Y-m-d'),
             'start'     => substr($schedule->start_time, 0, 5),
             'end'       => substr($schedule->end_time, 0, 5),
+            'waitCount' => $waitCounts[$schedule->id] ?? 0,
             'class_id'  => $schedule->class_id,
             'class'     => $schedule->tennisClass->name ?? '-',
             'color'     => $schedule->tennisClass->color ?? '#22c55e',
@@ -50,12 +55,15 @@ class BookingController extends Controller
             'location'  => $schedule->location->name ?? '-',
             'maps'      => $schedule->location->google_maps_link ?? null,
             'capacity'  => (int) $schedule->capacity,
-            'remaining' => max(0, (int) $schedule->capacity - (int) $schedule->booked_participants),
+            'remaining' => max(0, (int) $schedule->capacity - (int) $schedule->booked_participants - ($held[$schedule->id] ?? 0)),
             'note'      => $schedule->note,
             'book_url'  => route('member.booking.create', $schedule->class_id) . '?schedule=' . $schedule->id,
         ])->values();
 
-        return view('member.classes', compact('classes', 'calendarData', 'today'));
+        // Jumlah orang yang menunggu per kelas (untuk kartu kelas).
+        $classWaitCounts = $calendarData->groupBy('class_id')->map(fn ($items) => $items->sum('waitCount'));
+
+        return view('member.classes', compact('classes', 'calendarData', 'today', 'classWaitCounts'));
     }
 
     public function create($id)
@@ -77,12 +85,13 @@ class BookingController extends Controller
             ->orderBy('start_time')
             ->get();
 
-        // Jadwal yang sedang kamu tunggu (daftar tunggu).
+        // Daftar tunggu: antreanku, slot yang ditahan untuk orang lain, jumlah yang menunggu.
         $myWaitlist = Waitlist::where('user_id', Auth::id())
             ->whereIn('schedule_id', $schedules->pluck('id'))
-            ->pluck('schedule_id')
-            ->map(fn ($id) => (int) $id)
-            ->all();
+            ->get()
+            ->keyBy('schedule_id');
+        $held = Waitlist::heldMap($schedules->pluck('id'), Auth::id());
+        $waitCounts = Waitlist::countMap($schedules->pluck('id'));
 
         // Data jadwal untuk kalender member (dipakai JavaScript di halaman).
         $calendarData = $schedules->map(fn (ClassSchedule $schedule) => [
@@ -93,9 +102,15 @@ class BookingController extends Controller
             'location'  => $schedule->location->name ?? '-',
             'maps'      => $schedule->location->google_maps_link ?? null,
             'capacity'  => (int) $schedule->capacity,
-            'remaining' => max(0, (int) $schedule->capacity - (int) $schedule->booked_participants),
+            'remaining' => max(0, (int) $schedule->capacity - (int) $schedule->booked_participants - ($held[$schedule->id] ?? 0)),
             'note'      => $schedule->note,
-            'waiting'   => in_array($schedule->id, $myWaitlist, true),
+            'waiting'   => $myWaitlist->has($schedule->id),
+            'position'  => $myWaitlist->get($schedule->id)?->position(),
+            'holdUntil' => $myWaitlist->get($schedule->id)?->isOffered()
+                ? $myWaitlist->get($schedule->id)->hold_until->timezone('Asia/Makassar')->format('H:i')
+                : null,
+            'waitCount' => $waitCounts[$schedule->id] ?? 0,
+            'waitClosed' => Waitlist::isClosed($schedule),
         ])->values();
 
         return view('member.booking', compact('class', 'schedules', 'calendarData', 'today'));
@@ -212,7 +227,10 @@ class BookingController extends Controller
                     ->where('bookings.status', '!=', 'cancelled')
                     ->sum('bookings.participants');
 
-                $remainingCapacity = $schedule->capacity - $bookedParticipants;
+                // Slot yang sedang ditahan untuk antrean daftar tunggu orang lain tidak boleh diambil.
+                $held = Waitlist::heldMap([$schedule->id], Auth::id())[$schedule->id] ?? 0;
+
+                $remainingCapacity = $schedule->capacity - $bookedParticipants - $held;
 
                 if ($participants > $remainingCapacity) {
                     throw \Illuminate\Validation\ValidationException::withMessages([

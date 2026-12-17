@@ -84,8 +84,13 @@
             @include('admin.partials.profile-chip')
         </div>
 
-        <h2>GoPay &amp; QRIS Payments</h2>
-        <p>Every payment processed automatically through Midtrans. Times are shown in WITA.</p>
+        <x-admin-hero
+            kicker="PAYMENTS"
+            title="QRIS & Virtual Account Payments"
+            text="Every payment processed automatically through Midtrans. Times are shown in WITA."
+            icon="💳"
+            :chips="['QRIS', 'Virtual Account', 'Otomatis via Midtrans']"
+        />
 
         {{-- RINGKASAN --}}
         <div class="stats-grid">

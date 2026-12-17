@@ -25,6 +25,7 @@ use App\Http\Controllers\Member\PaymentController as MemberPaymentController;
 use App\Http\Controllers\MidtransNotificationController;
 use App\Http\Controllers\Admin\PromoCodeController;
 use App\Http\Controllers\Member\WaitlistController;
+use App\Http\Controllers\Admin\WaitlistController as AdminWaitlistController;
 
 Route::get('/', function () {
     return view('home');
@@ -95,7 +96,16 @@ Route::middleware(['auth'])->group(function () {
             ->take(5)
             ->get();
 
+        // Daftar tunggu milik member ini.
+        $myWaitlist = \App\Models\Waitlist::with(['schedule.tennisClass', 'schedule.location'])
+            ->where('user_id', $user->id)
+            ->orderBy('id')
+            ->get();
+        $waitCounts = \App\Models\Waitlist::countMap($myWaitlist->pluck('schedule_id'));
+
         return view('member.dashboard', compact(
+            'myWaitlist',
+            'waitCounts',
             'user',
             'totalBookings',
             'confirmedBookings',
@@ -119,7 +129,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::delete('/schedules/{schedule}/waitlist', [WaitlistController::class, 'leave'])
         ->name('member.waitlist.leave');
-        
+
     Route::get('/promo/check', [MemberBookingController::class, 'checkPromo'])
         ->middleware('throttle:20,1')
         ->name('member.promo.check');
@@ -169,6 +179,12 @@ Route::middleware(['admin'])->group(function () {
             'pendingPayment'
         ));
     });
+
+    Route::get('/admin/waitlists', [AdminWaitlistController::class, 'index'])
+        ->name('admin.waitlists.index');
+
+    Route::delete('/admin/waitlists/{waitlist}', [AdminWaitlistController::class, 'destroy'])
+        ->name('admin.waitlists.destroy');
 
     Route::get('/admin/promos', [PromoCodeController::class, 'index'])
         ->name('admin.promos.index');

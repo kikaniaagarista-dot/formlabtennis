@@ -853,4 +853,145 @@ body {
         justify-content: center;
         font-size: 13px;
     }
+    
+/* =========================================================
+   TAMPILAN SERAGAM ADMIN (banner judul + kartu)
+   ========================================================= */
+
+/* Banner judul halaman */
+.page-hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 8px 0 22px;
+    padding: 26px 28px;
+    overflow: hidden;
+    border-radius: 20px;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(217, 255, 67, 0.18), transparent 45%),
+        linear-gradient(135deg, #101510 0%, #1c2a1c 100%);
+    color: #fff;
+}
+
+.page-hero::before {
+    content: "";
+    position: absolute;
+    top: 22px;
+    bottom: 22px;
+    left: 0;
+    width: 5px;
+    border-radius: 0 6px 6px 0;
+    background: #d9ff43;
+}
+
+.page-hero-text small {
+    color: #d9ff43;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.page-hero-text h2 {
+    margin: 6px 0;
+    color: #fff;
+    font-size: 24px;
+}
+
+.page-hero-text p {
+    margin: 0;
+    color: #b9c2b9;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.page-hero-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.page-hero-chips span {
+    padding: 6px 12px;
+    border: 1px solid rgba(217, 255, 67, 0.35);
+    border-radius: 999px;
+    background: rgba(217, 255, 67, 0.08);
+    color: #e9ffb0;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.page-hero-actions {
+    margin-top: 16px;
+}
+
+.page-hero-actions button,
+.page-hero-actions a {
+    display: inline-block;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 10px;
+    background: #d9ff43;
+    color: #111;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.page-hero-icon {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    border-radius: 20px;
+    background: #d9ff43;
+    font-size: 34px;
+    box-shadow: 0 10px 30px rgba(217, 255, 67, 0.25);
+}
+
+/* Kartu angka ringkasan */
+.stat-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #e3e7e3;
+    border-left: 1px solid #e3e7e3;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(16, 21, 16, 0.05);
+}
+
+.stat-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #d9ff43, #2e7d32);
+}
+
+/* Kotak tabel & panel */
+.booking-table,
+.notif-panel {
+    border: 1px solid #e3e7e3;
+    border-radius: 18px;
+    box-shadow: 0 6px 20px rgba(16, 21, 16, 0.05);
+}
+
+@media (max-width: 768px) {
+    .page-hero {
+        padding: 22px 20px;
+    }
+
+    .page-hero-icon {
+        display: none;
+    }
+
+    .page-hero-text h2 {
+        font-size: 20px;
+    }
+}
 }

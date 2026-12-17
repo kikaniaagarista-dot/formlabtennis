@@ -20,6 +20,21 @@
         cursor: not-allowed;
         pointer-events: none;
     }
+        .fl-waitbadge {
+        margin: 0 0 12px;
+        padding: 8px 12px;
+        border: 1px solid #5a4a1f;
+        border-radius: 10px;
+        background: #2b2616;
+        color: #ffd77a;
+        font-size: 13px;
+        font-weight: 700;
+    }
+        .fl-waitbadge b {
+            font-weight: 700;
+            color: #fff;
+        }
+
 </style>
 @endpush
 
@@ -96,6 +111,10 @@
                     <div><small>Harga/sesi</small><b>Rp{{ number_format($class->price, 0, ',', '.') }}</b></div>
                     <div><small>Kapasitas</small><b>{{ $class->capacity }} org</b></div>
                 </div>
+
+                @if (($classWaitCounts[$class->id] ?? 0) > 0)
+                    <div class="fl-waitbadge">🔔 {{ $classWaitCounts[$class->id] }} orang di daftar tunggu</div>
+                @endif
 
                 @if($class->type === 'private')
                     <a href="{{ route('member.private.create', $class->id) }}" class="fl-btn fl-btn-lime" style="width:100%">Lihat jadwal privat</a>
@@ -291,11 +310,13 @@ function showDetail(id) {
         book.style.pointerEvents = '';
         book.style.opacity = '';
     } else {
-        book.removeAttribute('href');
-        book.textContent = 'Penuh';
-        book.setAttribute('aria-disabled', 'true');
-        book.style.pointerEvents = 'none';
-        book.style.opacity = '.45';
+        // Penuh → arahkan ke daftar tunggu di halaman booking.
+        book.href = s.book_url;
+        book.textContent = '🔔 Penuh · Gabung daftar tunggu →'
+            + (s.waitCount > 0 ? ' (' + s.waitCount + ' menunggu)' : '');
+        book.removeAttribute('aria-disabled');
+        book.style.pointerEvents = '';
+        book.style.opacity = '';
     }
 
     document.getElementById('detailModal').classList.add('open');
