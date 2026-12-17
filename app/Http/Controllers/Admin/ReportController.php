@@ -79,7 +79,7 @@ class ReportController extends Controller
 
         [$start, $end] = $this->yearRange($year);
 
-        $payments = PaymentTransaction::with('booking.user')
+        $payments = PaymentTransaction::with(['booking.user', 'user'])
             ->whereNotNull('paid_at')
             ->whereBetween('paid_at', [$start, $end])
             ->orderBy('paid_at')
@@ -100,10 +100,10 @@ class ReportController extends Controller
                 fputcsv($out, [
                     $p->paid_at->copy()->timezone(self::TZ)->format('Y-m-d H:i'),
                     $p->order_id,
-                    $p->booking?->user?->name ?? '-',
-                    $p->booking?->user?->email ?? '-',
-                    $p->booking?->class_name ?? '-',
-                    $p->booking?->participants ?? '-',
+                    $p->member_display_name ?? '-',
+                    $p->member_display_email ?? '-',
+                    $p->booking?->class_name ?? $p->class_name ?? '-',
+                    $p->booking?->participants ?? $p->participants ?? '-',
                     $p->payment_type ?? '-',
                     (int) $p->gross_amount,
                 ], ';');

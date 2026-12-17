@@ -207,12 +207,15 @@
                             <td>{{ $payments->firstItem() + $loop->index }}</td>
 
                             <td>
-                                {{ $booking?->user?->name ?? 'Unknown' }}
-                                <span class="cell-sub">{{ $booking?->user?->email ?? '-' }}</span>
+                                {{ $payment->member_display_name ?? 'Data member tidak tersedia' }}
+                                <span class="cell-sub">{{ $payment->member_display_email ?? '-' }}</span>
                             </td>
 
                             <td>
-                                {{ $booking?->class_name ?? 'Booking deleted' }}
+                                {{ $booking?->class_name ?? $payment->class_name ?? 'Booking sudah dihapus' }}
+                                @if(! $booking && $payment->schedule_label)
+                                    <span class="cell-sub">{{ $payment->schedule_label }} · booking dihapus</span>
+                                @endif
                                 @if($booking)
                                     <span class="cell-sub">
                                         Booking #{{ $booking->id }}
@@ -224,7 +227,7 @@
                                 @endif
                             </td>
 
-                            <td>{{ $booking?->participants ?? '-' }}</td>
+                            <td>{{ $booking?->participants ?? $payment->participants ?? '-' }}</td>
 
                             <td>Rp {{ number_format($payment->gross_amount, 0, ',', '.') }}</td>
 

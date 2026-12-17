@@ -36,7 +36,7 @@ class PaymentController extends Controller
         ];
 
         $payments = $query
-            ->with(['booking.user'])
+            ->with(['booking.user', 'user'])
             ->orderByRaw("CASE WHEN transaction_status IN ('expire', 'cancel', 'deny', 'failure') THEN 1 ELSE 0 END")
             ->latest()
             ->paginate(15)
@@ -61,6 +61,13 @@ class PaymentController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('order_id', 'like', "%{$search}%")
                     ->orWhere('transaction_id', 'like', "%{$search}%")
+                    ->orWhere('member_name', 'like', "%{$search}%")
+                    ->orWhere('member_email', 'like', "%{$search}%")
+                    ->orWhere('class_name', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($u) use ($search) {
+                        $u->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    })
                     ->orWhereHas('booking', function ($b) use ($search) {
                         $b->where('class_name', 'like', "%{$search}%")
                             ->orWhere('id', ltrim($search, '#'))

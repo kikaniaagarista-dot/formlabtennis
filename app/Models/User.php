@@ -68,4 +68,20 @@ class User extends Authenticatable
     {
         return strtoupper(mb_substr($this->name ?? '?', 0, 1));
     }
+
+    
+    /**
+     * Member ganti nama / email di profil → salinan di riwayat pembayaran ikut diperbarui.
+     */
+    protected static function booted(): void
+    {
+        static::updated(function (User $user) {
+            if ($user->wasChanged(['name', 'email'])) {
+                \App\Models\PaymentTransaction::where('user_id', $user->id)->update([
+                    'member_name'  => $user->name,
+                    'member_email' => $user->email,
+                ]);
+            }
+        });
+    }
 }

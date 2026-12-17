@@ -909,4 +909,34 @@ class BookingPaymentTest extends TestCase
         $this->actingAs($penyusup)->get('/admin')->assertForbidden();
         $this->assertGuest();
     }
+
+    
+    // ------------------------------------------------------------------
+    // 16. RIWAYAT PEMBAYARAN TETAP MENAMPILKAN NAMA MEMBER
+    // ------------------------------------------------------------------
+
+    public function test_nama_member_tetap_tampil_walau_booking_dan_akun_dihapus(): void
+    {
+        $member  = User::factory()->create(['role' => 'member', 'name' => 'Rina Putri']);
+        $booking = Booking::create([
+            'user_id' => $member->id, 'class_name' => 'Kelas Pemula', 'booking_date' => '2026-12-20',
+            'booking_time' => '07:00:00', 'status' => 'confirmed', 'total_price' => 5000,
+            'payment_status' => 'paid', 'participants' => 2,
+        ]);
+        $payment = PaymentTransaction::create([
+            'booking_id' => $booking->id, 'order_id' => 'FLB-T-1', 'gross_amount' => 5000,
+            'transaction_status' => 'settlement', 'paid_at' => now(),
+        ]);
+
+        $this->assertSame('Rina Putri', $payment->fresh()->member_name);
+
+        // Member ganti nama di profil → halaman Payments ikut nama terbaru.
+        $member->update(['name' => 'Rina Putri Ayu']);
+        $this->actingAs($this->admin())->get('/admin/payments')->assertSee('Rina Putri Ayu');
+
+        // Booking & akun dihapus → nama terakhir yang tersimpan tetap muncul.
+        $booking->delete();
+        $member->delete();
+        $this->get('/admin/payments')->assertSee('Rina Putri Ayu')->assertSee('Kelas Pemula')->assertDontSee('Unknown');
+    }
 }
