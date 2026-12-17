@@ -864,4 +864,49 @@ class BookingPaymentTest extends TestCase
 
         $this->post('/register', $forms->last())->assertStatus(429);
     }
+
+    // ------------------------------------------------------------------
+    // 15. PENGAMAN LOGIN ADMIN
+    // ------------------------------------------------------------------
+
+    public function test_admin_wajib_google_tidak_bisa_masuk_pakai_password(): void
+    {
+        config(['services.admin.google_only' => true]);
+        $admin = User::factory()->create(['role' => 'admin', 'password' => 'rahasia123']);
+
+        $this->post('/login', ['email' => $admin->email, 'password' => 'rahasia123'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        // Member biasa tetap bisa login pakai password.
+        $member = User::factory()->create(['role' => 'member', 'password' => 'rahasia123']);
+        $this->post('/login', ['email' => $member->email, 'password' => 'rahasia123'])->assertRedirect('/');
+        $this->assertAuthenticatedAs($member);
+    }
+
+    public function test_admin_masuk_lewat_google_kalau_email_terdaftar(): void
+    {
+        config(['services.admin.google_only' => true, 'services.admin.emails' => ['bos@gmail.com']]);
+        User::factory()->create(['role' => 'admin', 'email' => 'bos@gmail.com']);
+
+        $google = \Mockery::mock(\Laravel\Socialite\Two\User::class);
+        $google->shouldReceive('getEmail')->andReturn('bos@gmail.com');
+        $google->shouldReceive('getId')->andReturn('g-123');
+        $google->shouldReceive('getName')->andReturn('Bos');
+        $google->shouldReceive('getAvatar')->andReturn(null);
+        $google->user = ['email_verified' => true];
+        \Laravel\Socialite\Facades\Socialite::shouldReceive('driver->user')->andReturn($google);
+
+        $this->get('/auth/google/callback')->assertRedirect('/admin');
+        $this->get('/admin')->assertOk();
+    }
+
+    public function test_role_admin_dengan_email_tidak_terdaftar_ditolak(): void
+    {
+        config(['services.admin.emails' => ['bos@gmail.com']]);
+        $penyusup = User::factory()->create(['role' => 'admin', 'email' => 'lain@gmail.com']);
+
+        $this->actingAs($penyusup)->get('/admin')->assertForbidden();
+        $this->assertGuest();
+    }
 }

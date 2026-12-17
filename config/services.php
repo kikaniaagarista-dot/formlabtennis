@@ -41,4 +41,12 @@ return [
         ],
     ],
 
+    // Pengaman admin (lihat app/Support/AdminAccess.php).
+    'admin' => [
+        'emails' => array_values(array_filter(array_map(
+            fn ($email) => strtolower(trim($email)),
+            explode(',', (string) env('ADMIN_EMAILS', ''))
+        ))),
+        'google_only' => (bool) env('ADMIN_GOOGLE_ONLY', false),
+    ],
 ];

@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 use App\Support\RegistrationGuard;
+use App\Support\AdminAccess;
+use Illuminate\Support\Facades\Log;
 
 class AuthController extends Controller
 {
@@ -75,6 +77,21 @@ class AuthController extends Controller
             ]);
 
             if (Auth::attempt($credentials)) {
+                // Admin wajib lewat tombol Google → login password untuk admin ditolak.
+                // Pesannya sengaja sama dengan "password salah" supaya orang lain tidak tahu ini akun admin.
+                if (Auth::user()->role === 'admin' && AdminAccess::googleOnly()) {
+                    Log::warning('Login admin pakai password ditolak (wajib Google)', [
+                        'email' => Auth::user()->email,
+                        'ip'    => $request->ip(),
+                    ]);
+
+                    Auth::logout();
+
+                    return back()->withErrors([
+                        'email' => 'Email atau password salah.',
+                    ])->onlyInput('email');
+                }
+
                 $request->session()->regenerate();
 
                 if (Auth::user()->role === 'admin') {
