@@ -994,4 +994,24 @@ body {
         font-size: 20px;
     }
 }
+
+/* Kolom aksi kecil (tabel Members, dll) — tombol di tengah, tidak melebar */
+.booking-table th.col-actions,
+.booking-table td.col-actions {
+    width: 1%;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.booking-table td.col-actions form:first-child {
+    display: inline-block;
+    margin: 0;
+}
+
+.booking-table td.col-actions button {
+    width: auto;
+    padding: 8px 18px;
+}
+
 }

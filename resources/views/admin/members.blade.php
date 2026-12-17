@@ -72,7 +72,7 @@
                         <th>Member Name</th>
                         <th>Email</th>
                         <th>Joined Date</th>
-                        <th>Actions</th>
+                        <th class="col-actions">Actions</th>
                     </tr>
                 </thead>
 
@@ -86,7 +86,7 @@
                             <td>{{ $member->name }}</td>
                             <td>{{ $member->email }}</td>
                             <td>{{ $member->created_at->format('d M Y') }}</td>
-                            <td>
+                            <td class="col-actions">
                                 <form action="/admin/members/{{ $member->id }}"
                                     method="POST"
                                     onsubmit="return confirm('Are you sure you want to delete this member?');">

@@ -17,8 +17,15 @@
         <form action="{{ url('/register') }}" method="POST">
             @csrf
 
+            {{-- Anti-bot: kolom jebakan (tidak terlihat manusia) + token waktu. Jangan dihapus. --}}
+            <div class="hp-field" aria-hidden="true">
+                <label for="hp-website">Kosongkan kolom ini</label>
+                <input type="text" id="hp-website" name="{{ \App\Support\RegistrationGuard::HONEYPOT }}" tabindex="-1" autocomplete="off">
+            </div>
+
+            <input type="hidden" name="{{ \App\Support\RegistrationGuard::TIMER }}" value="{{ \App\Support\RegistrationGuard::token() }}">
             <label>Full Name</label>
-            <input type="text" name="name" placeholder="Enter your full name" value="{{ old('name') }}" autocomplete="name" required>
+           <input type="text" name="name" placeholder="Enter your full name" value="{{ old('name') }}" autocomplete="name" maxlength="60" required>
 
             <label>Email Address</label>
             <input type="email" name="email" placeholder="Enter your email" value="{{ old('email') }}" autocomplete="email" required>
@@ -37,4 +44,15 @@
 </section>
 
 @include('auth.partials.password-eye')
+
+<style>
+    /* Kolom jebakan bot: disembunyikan dari manusia, tapi tetap ada di HTML. */
+    .hp-field {
+        position: absolute;
+        left: -9999px;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+    }
+</style>
 @endsection

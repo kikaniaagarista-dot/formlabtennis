@@ -800,4 +800,68 @@ class BookingPaymentTest extends TestCase
         $this->assertDatabaseHas('class_schedules', ['id' => $baru->id]);
         $this->assertDatabaseHas('class_schedules', ['id' => $adaBooking->id]);
     }
+
+    
+    // ------------------------------------------------------------------
+    // 14. ANTI-BOT REGISTER
+    // ------------------------------------------------------------------
+
+    private function registerForm(array $overrides = []): array
+    {
+        return $overrides + [
+            'name'                  => 'Ariq Sastra',
+            'email'                 => 'ariq.' . uniqid() . '@gmail.com',
+            'password'              => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+            \App\Support\RegistrationGuard::TIMER => \App\Support\RegistrationGuard::token(),
+        ];
+    }
+
+    public function test_manusia_biasa_bisa_daftar(): void
+    {
+        $form = $this->registerForm(['name' => "Kikania Agarista-O'Neil"]);
+        $this->travel(10)->seconds();
+
+        $this->post('/register', $form)->assertRedirect('/login')->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('users', ['email' => $form['email'], 'role' => 'member']);
+    }
+
+    public function test_bot_yang_mengisi_jebakan_atau_terlalu_cepat_tidak_jadi_akun(): void
+    {
+        // Mengisi kolom jebakan.
+        $form = $this->registerForm(['contact_note' => 'https://spam.example']);
+        $this->travel(10)->seconds();
+        $this->post('/register', $form)->assertRedirect('/login');
+
+        // Terlalu cepat (langsung kirim tanpa jeda).
+        $this->post('/register', $this->registerForm());
+
+        // Tanpa token waktu / token palsu.
+        $this->post('/register', array_merge($this->registerForm(), [\App\Support\RegistrationGuard::TIMER => 'palsu']));
+
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_nama_berisi_link_dan_email_sementara_ditolak(): void
+    {
+        $spam = $this->registerForm(['name' => 'SCAM SERVICE 24/7: https://myxa.cc/abc']);
+        $temp = $this->registerForm(['email' => 'abc@merepost.com']);
+        $this->travel(10)->seconds();
+
+        $this->post('/register', $spam)->assertSessionHasErrors('name');
+        $this->post('/register', $temp)->assertSessionHasErrors('email');
+        $this->assertDatabaseCount('users', 0);
+    }
+
+    public function test_pendaftaran_dibatasi_5_kali_per_jam(): void
+    {
+        $forms = collect(range(1, 6))->map(fn () => $this->registerForm());
+        $this->travel(10)->seconds();
+
+        foreach ($forms->take(5) as $form) {
+            $this->post('/register', $form)->assertRedirect('/login');
+        }
+
+        $this->post('/register', $forms->last())->assertStatus(429);
+    }
 }
