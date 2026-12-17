@@ -1,3 +1,5 @@
+@extends('layouts.app')
+
 @section('title', 'Lupa Password')
 
 @section('content')
@@ -26,7 +28,7 @@
         <p>Ingat password? <a href="{{ route('login') }}">Kembali ke Login</a></p>
     </div>
 </section>
-@endsection@extends('layouts.app')
+@endsection
 
 @section('title', 'Lupa Password')
 
