@@ -508,6 +508,12 @@
         margin-bottom: 8px;
         font-size: 26px;
     }
+    
+    .pay-fallback-link {
+        color: #b6ff00;
+        font-weight: 700;
+        text-decoration: underline;
+    }
 
     .pay-message.error {
         display: block;
@@ -883,6 +889,7 @@
                                 data-url="{{ route('member.booking.snap-token', $booking->id) }}"
                                 data-status-url="{{ route('member.booking.payment-status', $booking->id) }}"
                                 data-csrf="{{ csrf_token() }}"
+                                data-redirect-base="{{ config('midtrans.is_production') ? 'https://app.midtrans.com' : 'https://app.sandbox.midtrans.com' }}"
                             >
                                 <i class="fas fa-wallet"></i>
                                 Pay Now
@@ -1083,9 +1090,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
             payMessage.className = 'pay-message';
 
+            // Cadangan: kalau jendela Midtrans tidak muncul dalam 6 detik
+            // (misalnya diblokir browser / antivirus), tawarkan halaman pembayaran Midtrans.
+            const redirectUrl = payButton.dataset.redirectBase + '/snap/v4/redirection/' + data.snap_token;
+            let snapAnswered = false;
+
+            setTimeout(function () {
+                if (snapAnswered) return;
+
+                payMessage.className = 'pay-message info';
+                payMessage.innerHTML = 'Payment window not showing? '
+                    + '<a href="' + redirectUrl + '" class="pay-fallback-link">Open the Midtrans payment page</a>';
+                resetButton();
+            }, 6000);
+
             // 2. Buka jendela pembayaran Midtrans
             window.snap.pay(data.snap_token, {
                 onSuccess: function () {
+                    snapAnswered = true;
                     // Status "paid" TIDAK diatur di browser.
                     // Website menunggu kabar resmi dari Midtrans, lalu halaman di-refresh.
                     payButton.innerHTML = 'Confirming payment...';
@@ -1093,15 +1115,18 @@ document.addEventListener('DOMContentLoaded', function () {
                     waitUntilPaid(60);
                 },
                 onPending: function () {
+                    snapAnswered = true;
                     showMessage('info', 'Waiting for your payment. Complete it in your m-banking or e-wallet app — this page will update automatically.');
                     resetButton();
                     waitUntilPaid(180);
                 },
                 onError: function () {
+                    snapAnswered = true;
                     showMessage('error', 'Payment failed. Please try again.');
                     resetButton();
                 },
                 onClose: function () {
+                    snapAnswered = true;
                     showMessage('info', 'Payment window closed. Click "Pay Now" to continue.');
                     resetButton();
                 },
