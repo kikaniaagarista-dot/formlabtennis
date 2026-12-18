@@ -39,9 +39,10 @@ Route::post('/midtrans/notification', MidtransNotificationController::class)
     ->name('midtrans.notification');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::get('/register', [AuthController::class, 'showRegister']);
-// Anti-bot: maksimal 5 pendaftaran per jam dan 10 percobaan login per menit dari satu alamat internet.
+// Anti-bot: maksimal 5 pendaftaran per jam per alamat internet.
+// Login: 10 percobaan per menit per alamat internet + 5 per menit per email (lihat AppServiceProvider).
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,60');
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 Route::post('/logout', [AuthController::class, 'logout']);
 
 // Lupa password
@@ -123,7 +124,9 @@ Route::middleware(['auth'])->group(function () {
         ->name('member.booking.create');
 
     Route::post('/classes/{id}/book', [MemberBookingController::class, 'store'])
+        ->middleware('throttle:10,1')
         ->name('member.booking.store');
+        
     Route::post('/schedules/{schedule}/waitlist', [WaitlistController::class, 'join'])
         ->middleware('throttle:20,1')
         ->name('member.waitlist.join');

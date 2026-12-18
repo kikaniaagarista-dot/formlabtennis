@@ -939,4 +939,82 @@ class BookingPaymentTest extends TestCase
         $member->delete();
         $this->get('/admin/payments')->assertSee('Rina Putri Ayu')->assertSee('Kelas Pemula')->assertDontSee('Unknown');
     }
+    
+    // ------------------------------------------------------------------
+    // 17. CEK KEAMANAN TAMBAHAN
+    // ------------------------------------------------------------------
+
+    public function test_nama_berisi_link_ditolak_juga_di_halaman_profil(): void
+    {
+        $member = $this->member();
+
+        $this->actingAs($member)->put('/profile', [
+            'name' => 'SCAM 24/7 https://myxa.cc', 'email' => $member->email,
+        ])->assertSessionHasErrors('name');
+
+        $this->assertNotSame('SCAM 24/7 https://myxa.cc', $member->fresh()->name);
+    }
+
+    public function test_akun_yang_didaftarkan_orang_lain_dikunci_saat_pemilik_gmail_login_google(): void
+    {
+        // Penyerang mendaftar duluan memakai Gmail korban + password miliknya.
+        $akun = User::factory()->create([
+            'role' => 'member', 'email' => 'korban@gmail.com',
+            'password' => 'passwordpenyerang', 'email_verified_at' => null, 'google_id' => null,
+        ]);
+
+        $google = \Mockery::mock(\Laravel\Socialite\Two\User::class);
+        $google->shouldReceive('getEmail')->andReturn('korban@gmail.com');
+        $google->shouldReceive('getId')->andReturn('g-korban');
+        $google->shouldReceive('getName')->andReturn('Korban');
+        $google->shouldReceive('getAvatar')->andReturn(null);
+        $google->user = ['email_verified' => true];
+        \Laravel\Socialite\Facades\Socialite::shouldReceive('driver->user')->andReturn($google);
+
+        $this->get('/auth/google/callback')->assertRedirect('/');
+        $this->post('/logout');
+
+        // Password penyerang sudah tidak berlaku.
+        $this->post('/login', ['email' => 'korban@gmail.com', 'password' => 'passwordpenyerang'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+        $this->assertNotNull($akun->fresh()->email_verified_at);
+    }
+
+    public function test_maksimal_3_booking_belum_dibayar(): void
+    {
+        $member = $this->member();
+        $class  = $this->regularClass();
+        $ids    = collect(range(1, 4))->map(fn ($d) => $this->schedule($class, 6, $d)->id);
+
+        foreach ($ids->take(3) as $id) {
+            $this->book($member, $class, [$id])->assertSessionHasNoErrors();
+        }
+
+        $this->book($member, $class, [$ids->last()])->assertSessionHasErrors('payment');
+        $this->assertSame(3, Booking::where('user_id', $member->id)->count());
+    }
+
+    public function test_login_dibatasi_5_kali_per_menit_per_email(): void
+    {
+        $member = User::factory()->create(['role' => 'member', 'password' => 'rahasia123']);
+
+        foreach (range(1, 5) as $i) {
+            $this->post('/login', ['email' => $member->email, 'password' => 'salah' . $i])
+                ->assertSessionHasErrors('email');
+        }
+
+        // Percobaan ke-6 ditolak walaupun dari alamat internet lain.
+        $this->withServerVariables(['REMOTE_ADDR' => '10.9.9.9'])
+            ->post('/login', ['email' => $member->email, 'password' => 'rahasia123'])
+            ->assertStatus(429);
+    }
+
+    public function test_halaman_memakai_header_keamanan(): void
+    {
+        $this->get('/login')
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    }
 }

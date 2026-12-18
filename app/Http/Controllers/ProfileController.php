@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use App\Support\RegistrationGuard;
 
 class ProfileController extends Controller
 {
@@ -25,18 +26,31 @@ class ProfileController extends Controller
         $user = $request->user();
         $isGoogle = (bool) $user->google_id;
 
+        // Aturan nama & email sama dengan halaman Register (anti-spam).
+        $request->merge(['name' => trim(preg_replace('/\s+/', ' ', (string) $request->input('name')))]);
+
         $validated = $request->validate([
-            'name'             => 'required|string|max:255',
+            'name'             => ['required', 'string', 'min:2', 'max:60', "regex:/^[\pL\s.'-]+$/u"],
             // Email akun Google mengikuti Gmail-nya, jadi tidak bisa diganti di sini.
             'email'            => $isGoogle
                 ? 'prohibited'
-                : ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+                : [
+                    'required', 'email:rfc', 'max:255', Rule::unique('users', 'email')->ignore($user->id),
+                    function ($attribute, $value, $fail) {
+                        if (RegistrationGuard::isDisposable($value)) {
+                            $fail('Gunakan email pribadi yang aktif (bukan email sementara).');
+                        }
+                    },
+                ],
             'current_password' => 'nullable|string',
             'photo'            => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'remove_photo'     => 'nullable|boolean',
         ], [
             'photo.image' => 'File foto harus berupa gambar.',
             'photo.max'   => 'Ukuran foto maksimal 2 MB.',
+            'name.regex'  => 'Nama hanya boleh berisi huruf dan spasi (tanpa angka atau link).',
+            'name.min'    => 'Nama terlalu pendek.',
+            'name.max'    => 'Nama maksimal 60 karakter.',
         ]);
 
         // Ganti email wajib konfirmasi sandi saat ini (demi keamanan).

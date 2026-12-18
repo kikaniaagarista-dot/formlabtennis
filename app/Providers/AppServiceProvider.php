@@ -5,6 +5,9 @@ namespace App\Providers;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,6 +24,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Batas percobaan login: per alamat internet DAN per email.
+        // Jadi akun tertentu tetap terlindungi walaupun penyerang berganti-ganti alamat internet.
+        RateLimiter::for('login', function (Request $request) {
+            $email = strtolower(trim((string) $request->input('email')));
+
+            return [
+                Limit::perMinute(10)->by('login-ip:' . $request->ip()),
+                Limit::perMinute(5)->by('login-email:' . $email),
+            ];
+        });
+        
         // Isi email "Lupa password" dalam Bahasa Indonesia.
         ResetPassword::toMailUsing(function (object $notifiable, string $token) {
             $url = route('password.reset', [

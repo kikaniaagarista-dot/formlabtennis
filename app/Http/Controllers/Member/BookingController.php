@@ -15,6 +15,9 @@ use Illuminate\Support\Facades\DB;
 
 class BookingController extends Controller
 {
+    /** Batas booking belum dibayar per member (mencegah slot ditimbun). */
+    public const MAX_UNPAID_BOOKINGS = 3;
+
     /**
      * Halaman Classes member: kalender semua jadwal kelas + daftar kelas.
      */
@@ -142,6 +145,18 @@ class BookingController extends Controller
                 ->withInput();
         }
 
+        // Anti penimbunan slot: maksimal 3 booking yang belum dibayar sekaligus.
+        $unpaid = Booking::where('user_id', Auth::id())
+            ->where('status', 'pending')
+            ->whereIn('payment_status', ['unpaid', 'pending'])
+            ->count();
+
+        if ($unpaid >= self::MAX_UNPAID_BOOKINGS) {
+            return back()
+                ->withErrors(['payment' => 'Kamu masih punya ' . $unpaid . ' booking yang belum dibayar. Selesaikan atau batalkan dulu di My Bookings sebelum booking lagi.'])
+                ->withInput();
+        }
+        
         $validated = $request->validate([
             'payment_method' => 'required|in:per_meeting,monthly_4,monthly_6',
             'schedule_ids' => 'required|array',

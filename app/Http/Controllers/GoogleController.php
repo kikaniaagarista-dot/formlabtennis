@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 use Throwable;
@@ -58,6 +59,23 @@ class GoogleController extends Controller
                 'avatar'    => $googleUser->getAvatar(),
             ]);
         } else {
+            // Akun lama yang emailnya BELUM pernah terbukti milik pendaftarnya
+            // (daftar pakai password, belum pernah login Google). Bisa jadi akun itu
+            // didaftarkan orang lain memakai email ini. Password lamanya dimatikan dan
+            // semua sesi login lain dikeluarkan, supaya hanya pemilik Gmail yang bisa masuk.
+            if (! $user->google_id && ! $user->email_verified_at) {
+                $user->forceFill([
+                    'password'       => Str::random(40),
+                    'remember_token' => Str::random(60),
+                ]);
+
+                if (config('session.driver') === 'database') {
+                    DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+                }
+
+                $passwordReset = true;
+            }
+
             // Akun lama → tautkan ke Google & perbarui foto profil.
             $user->forceFill([
                 'google_id' => $googleUser->getId(),
@@ -76,6 +94,10 @@ class GoogleController extends Controller
 
         if ($user->role === 'admin') {
             return redirect('/admin')->with('success', 'Welcome Admin!');
+        }
+
+        if (! empty($passwordReset)) {
+            return redirect('/')->with('success', 'Login berhasil dengan Google! Untuk keamanan, password lama akun ini dinonaktifkan. Kalau ingin login pakai password juga, buat password baru di halaman Profil.');
         }
 
         return redirect('/')->with('success', 'Login berhasil dengan Google!');
