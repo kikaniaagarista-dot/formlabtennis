@@ -121,11 +121,27 @@
         @if ($booking->payment_status === 'paid')
             <div class="mb-actions">
                 <span><i class="fa-solid fa-circle-check"></i> Pembayaran lunas.</span>
-                <a href="{{ route('member.booking.receipt', $booking->id) }}" class="m-btn">
-                    <i class="fa-solid fa-file-arrow-down"></i>
-                    Unduh Bukti Bayar
-                </a>
+                <div class="mb-btns">
+                    @if ($booking->status !== 'cancelled' && $done < $total)
+                        {{-- Ajukan pindah jadwal / refund lewat WhatsApp admin (pesan sudah terisi nomor booking) --}}
+                        <a href="{{ \App\Support\Contact::whatsappUrl('Halo Admin FORMLAB, saya mau mengajukan pindah jadwal / refund untuk Booking #' . $booking->id . ' (' . $booking->class_name . ').') }}"
+                           class="m-btn mb-wa" target="_blank" rel="noopener">
+                            <i class="fa-brands fa-whatsapp"></i>
+                            Pindah Jadwal / Refund
+                        </a>
+                    @endif
+                    <a href="{{ route('member.booking.receipt', $booking->id) }}" class="m-btn">
+                        <i class="fa-solid fa-file-arrow-down"></i>
+                        Unduh Bukti Bayar
+                    </a>
+                </div>
             </div>
+            @if ($booking->status !== 'cancelled' && $done < $total)
+                <p class="mb-policy">
+                    Pindah jadwal / refund paling lambat {{ config('formlab.cancel_hours') }} jam sebelum latihan.
+                    <a href="{{ route('refund') }}" target="_blank">Lihat aturannya</a>
+                </p>
+            @endif
         @endif
 
     </article>
@@ -512,6 +528,37 @@
     .mb-actions span {
         font-size: 12.5px;
         color: #fbbf24;
+    }
+
+    .mb-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .mb-wa {
+        border-color: #1f6f43;
+        background: #133322;
+        color: #7ef0a8;
+    }
+
+    .mb-wa:hover {
+        border-color: #25d366;
+    }
+
+    .mb-wa i {
+        font-size: 15px;
+    }
+
+    .mb-policy {
+        margin: 10px 0 0;
+        color: #888f81;
+        font-size: 12px;
+    }
+
+    .mb-policy a {
+        color: #b8ed43;
+        font-weight: 700;
     }
 
     .mb-empty {

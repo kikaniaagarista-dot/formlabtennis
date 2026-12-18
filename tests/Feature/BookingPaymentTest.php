@@ -1055,4 +1055,31 @@ class BookingPaymentTest extends TestCase
     {
         $this->actingAs($this->admin())->get('/admin/maintenance')->assertOk()->assertSee('Cek IP pengunjung');
     }
+    
+    // ------------------------------------------------------------------
+    // 19. SYARAT & KETENTUAN, KEBIJAKAN REFUND, KONTAK WHATSAPP
+    // ------------------------------------------------------------------
+
+    public function test_halaman_kebijakan_bisa_dibuka_tanpa_login(): void
+    {
+        $this->get('/syarat-ketentuan')->assertOk()->assertSee('Syarat &amp; Ketentuan', false);
+        $this->get('/kebijakan-refund')->assertOk()->assertSee('48 jam')->assertSee('wa.me/6281932600755', false);
+        $this->get('/register')->assertOk()->assertSee('Dengan mendaftar, kamu menyetujui');
+    }
+
+    public function test_booking_lunas_punya_tombol_whatsapp_pindah_jadwal(): void
+    {
+        $member   = $this->member();
+        $class    = $this->regularClass();
+        $schedule = $this->schedule($class, 6, 5);
+
+        $this->book($member, $class, [$schedule->id]);
+        $booking = Booking::where('user_id', $member->id)->firstOrFail();
+        $booking->update(['status' => 'confirmed', 'payment_status' => 'paid']);
+
+        $this->actingAs($member)->get('/my-bookings')
+            ->assertOk()
+            ->assertSee('Pindah Jadwal / Refund')
+            ->assertSee('Booking%20%23' . $booking->id, false);
+    }
 }

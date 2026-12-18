@@ -31,6 +31,15 @@
         flex: 0 0 auto;
     }
 
+    .fl-policy {
+        margin-top: 14px;
+    }
+
+    .fl-policy a {
+        color: #d9ff43;
+        font-weight: 700;
+    }
+    
     /* Bar total di bawah tidak menutupi menu samping (laptop) */
     @media (min-width: 769px) {
         .fl-in-member .fl-sumbar {
@@ -180,6 +189,13 @@
 
         {{-- Jadwal yang dipilih dikirim lewat input tersembunyi ini (diisi JavaScript). --}}
         <div id="pickedInputs"></div>
+
+        <p class="fl-hint fl-policy">
+            Dengan lanjut ke pembayaran, kamu menyetujui
+            <a href="{{ route('terms') }}" target="_blank">Syarat &amp; Ketentuan</a> dan
+            <a href="{{ route('refund') }}" target="_blank">Kebijakan Refund</a>
+            (pindah jadwal / refund paling lambat {{ config('formlab.cancel_hours') }} jam sebelum latihan).
+        </p>
 
         {{-- ================= BAR RINGKASAN BAWAH ================= --}}
         <div class="fl-sumbar" data-tour="summary">

@@ -34,6 +34,8 @@ Route::get('/', function () {
 
 // Halaman Kebijakan Privasi (wajib untuk login Google)
 Route::view('/privacy', 'privacy')->name('privacy');
+Route::view('/syarat-ketentuan', 'legal.terms')->name('terms');
+Route::view('/kebijakan-refund', 'legal.refund')->name('refund');
 
 // Webhook Midtrans (dipanggil server Midtrans, bukan oleh member)
 Route::post('/midtrans/notification', MidtransNotificationController::class)
@@ -159,7 +161,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/classes/{id}/private', [MemberBookingController::class, 'private'])
         ->name('member.private.create');
-        
+
     // Panduan & tur untuk member baru.
     Route::get('/panduan', [TourController::class, 'guide'])->name('member.guide');
     Route::post('/tour/{tour}/done', [TourController::class, 'done'])

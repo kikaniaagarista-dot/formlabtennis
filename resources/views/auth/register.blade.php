@@ -36,6 +36,12 @@
             <label>Confirm Password</label>
             @include('auth.partials.password-input', ['name' => 'password_confirmation', 'placeholder' => 'Confirm your password', 'autocomplete' => 'new-password'])
 
+            <p class="auth-consent">
+                Dengan mendaftar, kamu menyetujui
+                <a href="{{ route('terms') }}" target="_blank">Syarat &amp; Ketentuan</a> dan
+                <a href="{{ route('privacy') }}" target="_blank">Kebijakan Privasi</a> FORMLAB.
+            </p>
+
             <button type="submit">Create Account</button>
         </form>
 
@@ -46,6 +52,19 @@
 @include('auth.partials.password-eye')
 
 <style>
+    .auth-consent {
+        margin: 4px 0 14px;
+        color: #777777;
+        font-size: 12.5px;
+        line-height: 1.6;
+    }
+
+    .auth-consent a {
+        color: inherit;
+        font-weight: 700;
+        text-decoration: underline;
+    }
+    
     /* Kolom jebakan bot: disembunyikan dari manusia, tapi tetap ada di HTML. */
     .hp-field {
         position: absolute;

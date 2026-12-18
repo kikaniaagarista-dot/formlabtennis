@@ -209,6 +209,58 @@
         color: #ffffff;
     }
 
+    .gd-contact {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-top: 26px;
+        padding: 20px;
+        border-radius: 18px;
+        border: 1px solid #1f6f43;
+        background: #102318;
+    }
+
+    .gd-contact b {
+        display: block;
+        color: #ffffff;
+        font-size: 16px;
+    }
+
+    .gd-contact small {
+        color: #9fc7ad;
+        font-size: 13px;
+    }
+
+    .gd-contact a.gd-wa {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 16px;
+        border-radius: 12px;
+        background: #25d366;
+        color: #0b1f12;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .gd-legal {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        margin-top: 16px;
+        font-size: 13px;
+    }
+
+    .gd-legal a {
+        color: #a9b2a5;
+    }
+
+    .gd-legal a:hover {
+        color: #d9ff43;
+    }
+
     @media (max-width: 1100px) {
         .gd-steps {
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -318,10 +370,18 @@
         </details>
 
         <details>
-            <summary>Bagaimana cara membatalkan booking?</summary>
+            <summary>Bagaimana cara membatalkan atau pindah jadwal?</summary>
             <div class="gd-answer">
                 Booking yang <b>belum dibayar</b> bisa kamu batalkan sendiri lewat tombol <b>Cancel Booking</b> di halaman pembayaran.
-                Booking yang <b>sudah lunas</b> tidak bisa dibatalkan sendiri. Kalau berhalangan hadir, hubungi admin FORMLAB untuk pindah jadwal (reschedule).
+                Untuk booking yang <b>sudah lunas</b>:
+                <ul>
+                    <li>Batal / pindah jadwal <b>minimal {{ config('formlab.cancel_hours') }} jam (H-2)</b> sebelum latihan: refund penuh atau pindah jadwal gratis.</li>
+                    <li>Kurang dari {{ config('formlab.cancel_hours') }} jam: tidak bisa refund maupun pindah jadwal.</li>
+                    <li>Tidak hadir tanpa kabar: sesi hangus.</li>
+                    <li>Sesi dibatalkan FORMLAB (hujan, lapangan, coach berhalangan): pindah jadwal gratis.</li>
+                </ul>
+                Ajukan lewat tombol <b>Pindah Jadwal / Refund</b> di My Bookings, atau chat admin.
+                <a href="{{ route('refund') }}" target="_blank" style="color:#d9ff43">Baca aturan lengkapnya</a>.
             </div>
         </details>
 
@@ -358,5 +418,21 @@
                 Klik nama / foto profilmu di pojok kanan atas untuk membuka <b>Profil Saya</b>. Lupa password? Klik <b>Lupa password</b> di halaman login, lalu ikuti link yang dikirim ke emailmu.
             </div>
         </details>
+    </div>
+
+    <div class="gd-contact">
+        <div>
+            <b>💬 Masih bingung atau butuh bantuan?</b>
+            <small>Chat admin FORMLAB lewat WhatsApp: {{ config('formlab.whatsapp_display') }}</small>
+        </div>
+        <a href="{{ \App\Support\Contact::whatsappUrl('Halo Admin FORMLAB, saya mau bertanya.') }}" class="gd-wa" target="_blank" rel="noopener">
+            <i class="fa-brands fa-whatsapp"></i> Chat Admin
+        </a>
+    </div>
+
+    <div class="gd-legal">
+        <a href="{{ route('terms') }}" target="_blank">Syarat &amp; Ketentuan</a>
+        <a href="{{ route('refund') }}" target="_blank">Kebijakan Pembatalan &amp; Refund</a>
+        <a href="{{ route('privacy') }}" target="_blank">Kebijakan Privasi</a>
     </div>
 @endsection

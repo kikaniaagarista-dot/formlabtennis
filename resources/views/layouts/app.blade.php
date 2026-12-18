@@ -92,6 +92,8 @@
             <a href="/#about">Our Story</a>
             <a href="/#coaches">Our Coach</a>
             <a href="{{ route('privacy') }}">Kebijakan Privasi</a>
+            <a href="{{ route('terms') }}">Syarat &amp; Ketentuan</a>
+            <a href="{{ route('refund') }}">Kebijakan Refund</a>
         </div>
 
         <div class="footer-social">
@@ -102,12 +104,21 @@
                 Instagram ↗
             </a>
 
+            <a href="https://www.youtube.com/@formlabtennissmd"
+               target="_blank" rel="noopener noreferrer">
+                YouTube ↗
+            </a>
+
+            <a href="{{ \App\Support\Contact::whatsappUrl() }}"
+               target="_blank" rel="noopener noreferrer">
+                WhatsApp Admin ↗
+            </a>
+
             <a href="https://whatsapp.com/channel/0029VbEjS57BadmVVekGra3G"
                target="_blank" rel="noopener noreferrer">
                 WhatsApp Channel ↗
             </a>
         </div>
-
     </div>
 
     <div class="footer-bottom">
