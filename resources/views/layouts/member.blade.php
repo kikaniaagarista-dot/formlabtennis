@@ -417,8 +417,9 @@
                 <a href="{{ url('/admin') }}" class="admin-link"><i class="fa-solid fa-gauge"></i> Admin Panel</a>
             @endif
             <a href="{{ url('/member') }}" class="{{ request()->is('member') ? 'active' : '' }}"><i class="fa-solid fa-house"></i> Dashboard</a>
-            <a href="{{ route('member.classes') }}" class="{{ request()->is('classes*') ? 'active' : '' }}"><i class="fa-solid fa-table-tennis-paddle-ball"></i> Classes</a>
-            <a href="{{ route('member.bookings.index') }}" class="{{ request()->is('my-bookings*') ? 'active' : '' }}"><i class="fa-solid fa-calendar-check"></i> My Bookings</a>
+            <a href="{{ route('member.classes') }}" class="{{ request()->is('classes*') ? 'active' : '' }}" data-tour="menu-classes"><i class="fa-solid fa-table-tennis-paddle-ball"></i> Classes</a>
+            <a href="{{ route('member.bookings.index') }}" class="{{ request()->is('my-bookings*') ? 'active' : '' }}" data-tour="menu-bookings"><i class="fa-solid fa-calendar-check"></i> My Bookings</a>
+            <a href="{{ route('member.guide') }}" class="{{ request()->is('panduan') ? 'active' : '' }}" data-tour="menu-guide"><i class="fa-solid fa-circle-question"></i> Panduan</a>
         </nav>
 
         <div class="m-promo"><h4>PLAY BETTER.<br><span>TRAIN SMARTER.</span></h4></div>
@@ -450,7 +451,7 @@
                 <div class="m-subtitle">@yield('subtitle')</div>
             </div>
 
-            <a href="{{ route('profile.edit') }}" class="m-chip" title="Profil Saya">
+            <a href="{{ route('profile.edit') }}" class="m-chip" title="Profil Saya" data-tour="profile">
                 <span class="m-avatar">
                     @if ($me->avatarUrl())
                         <img src="{{ $me->avatarUrl() }}" alt="" referrerpolicy="no-referrer">

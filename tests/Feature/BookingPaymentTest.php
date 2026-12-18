@@ -1017,4 +1017,42 @@ class BookingPaymentTest extends TestCase
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     }
+
+    // ------------------------------------------------------------------
+    // 18. TUR PANDUAN MEMBER BARU + HALAMAN PANDUAN
+    // ------------------------------------------------------------------
+
+    public function test_tur_muncul_sekali_untuk_member_baru(): void
+    {
+        $member = $this->member();
+
+        $this->actingAs($member)->get('/member')->assertOk()->assertSee('"autostart":true', false);
+
+        // Selesai / lewati tur → tersimpan, tidak muncul otomatis lagi.
+        $this->postJson('/tour/dashboard/done')->assertOk();
+        $this->assertSame(['dashboard'], $member->fresh()->tours_done);
+        $this->get('/member')->assertSee('"autostart":false', false);
+
+        // Tombol "Ulangi tur" tetap bisa memunculkannya.
+        $this->get('/member?tour=dashboard')->assertSee('"autostart":true', false);
+
+        // Nama tur yang tidak dikenal ditolak.
+        $this->postJson('/tour/sembarang/done')->assertNotFound();
+    }
+
+    public function test_halaman_panduan_dan_tur_booking_tersedia(): void
+    {
+        $member = $this->member();
+        $class  = $this->regularClass();
+        $this->schedule($class);
+
+        $this->actingAs($member)->get('/panduan')->assertOk()->assertSee('Booking dalam 4 langkah');
+        $this->get('/classes')->assertOk()->assertSee('flTourConfig', false);
+        $this->get("/classes/{$class->id}/book")->assertOk()->assertSee('Lanjut ke Pembayaran', false)->assertSee('"name":"booking"', false);
+    }
+
+    public function test_admin_bisa_cek_ip_di_halaman_maintenance(): void
+    {
+        $this->actingAs($this->admin())->get('/admin/maintenance')->assertOk()->assertSee('Cek IP pengunjung');
+    }
 }

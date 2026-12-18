@@ -59,7 +59,7 @@
     @endphp
 
     {{-- ================= FILTER KELAS ================= --}}
-    <div class="fl-filter" id="filter">
+    <div class="fl-filter" id="filter" data-tour="filter" >
         <button type="button" class="on" data-class="">Semua kelas</button>
         @foreach($classes->where('type', 'regular')->whereIn('id', $classesWithSchedule) as $class)
             <button type="button" data-class="{{ $class->id }}"><i style="background:{{ $class->color }}"></i>{{ $class->name }}</button>
@@ -70,7 +70,7 @@
     @if($calendarData->isEmpty())
         <div class="fl-card fl-empty">Belum ada jadwal latihan yang dibuka. Cek lagi nanti ya.</div>
     @else
-        <div class="fl-layout">
+        <div class="fl-layout" data-tour="calendar">
             <div class="fl-card">
                 <div class="fl-monthbar">
                     <h2 id="monthTitle"></h2>
@@ -101,7 +101,7 @@
 
     {{-- ================= DAFTAR KELAS ================= --}}
     <div class="fl-sec" style="margin-top:26px"><span>Semua kelas</span></div>
-    <div class="fl-kgrid">
+    <div class="fl-kgrid" data-tour="class-list">
         @forelse($classes as $class)
             <div class="fl-kc" style="border-top-color:{{ $class->color }}">
                 <h3><i style="background:{{ $class->color }}"></i>{{ $class->name }}</h3>
@@ -345,4 +345,13 @@ document.getElementById('nextMonth')?.addEventListener('click', () => changeMont
 
 renderCalendar();
 </script>
+@endpush
+
+@push('scripts')
+    {{-- Tur panduan halaman Classes (muncul otomatis sekali) --}}
+    <x-member-tour name="classes" :steps="[
+        ['el' => '[data-tour=calendar]', 'icon' => '📅', 'title' => 'Kalender jadwal', 'text' => 'Tanggal berwarna berarti ada jadwal. Klik tanggalnya untuk melihat jam, lokasi, dan sisa slot.'],
+        ['el' => '[data-tour=filter]', 'icon' => '🔎', 'title' => 'Filter kelas', 'text' => 'Pilih nama kelas untuk menampilkan jadwal kelas itu saja.'],
+        ['el' => '[data-tour=class-list]', 'icon' => '🎾', 'title' => 'Pilih kelas', 'text' => 'Lihat harga dan kapasitas, lalu klik Book kelas ini. Kalau jadwalnya penuh, kamu bisa gabung daftar tunggu.'],
+    ]" />
 @endpush

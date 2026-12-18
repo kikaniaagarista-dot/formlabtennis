@@ -184,8 +184,13 @@
             text-align: center;
         }
 
-        .menu a:hover,
-        .menu a.active {
+        .menu a:hover {
+            background: #22261f;
+            color: #ffffff;
+        }
+
+        .menu a.active,
+        .menu a.active:hover {
             background: #b8ed43;
             color: #171916;
             font-weight: 700;
@@ -699,14 +704,19 @@
                 Dashboard
             </a>
 
-            <a href="{{ route('member.classes') }}">
+            <a href="{{ route('member.classes') }}" data-tour="menu-classes">
                 <i class="fa-solid fa-table-tennis-paddle-ball"></i>
                 Classes
             </a>
 
-            <a href="{{ route('member.bookings.index') }}">
+            <a href="{{ route('member.bookings.index') }}" data-tour="menu-bookings">
                 <i class="fa-solid fa-calendar-check"></i>
                 My Bookings
+            </a>
+
+            <a href="{{ route('member.guide') }}" data-tour="menu-guide">
+                <i class="fa-solid fa-circle-question"></i>
+                Panduan
             </a>
         </nav>
 
@@ -750,7 +760,7 @@
                 </div>
             </div>
 
-            <a href="{{ route('profile.edit') }}" class="profile" style="text-decoration:none;color:inherit" title="Profil Saya">
+            <a href="{{ route('profile.edit') }}" class="profile" style="text-decoration:none;color:inherit" title="Profil Saya" data-tour="profile">
                 <div class="profile-avatar" style="overflow:hidden">
                     @if ($user->avatarUrl())
                         <img src="{{ $user->avatarUrl() }}" alt="" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover">
@@ -792,12 +802,24 @@
             </div>
         </section>
 
+        <!-- PANDUAN UNTUK MEMBER -->
+        <div class="fl-help-strip" data-tour="help">
+            <div>
+                <b>📘 Baru di FORMLAB?</b>
+                <small>Pelajari cara booking, bayar, dan mengatur jadwal latihanmu.</small>
+            </div>
+            <div class="fl-help-actions">
+                <a href="{{ route('member.guide') }}" class="lime"><i class="fa-solid fa-book-open"></i> Lihat Panduan</a>
+                <button type="button" data-tour-start><i class="fa-solid fa-route"></i> Ulangi Tur</button>
+            </div>
+        </div>
+
         <!-- STATISTICS -->
         <div class="section-heading">
             <h3>Your Activity Overview</h3>
         </div>
 
-        <section class="stats">
+        <section class="stats" data-tour="stats">
 
             <div class="stat-card">
                 <div class="stat-top">
@@ -1036,5 +1058,16 @@
 
 </div>
 <script src="{{ asset('js/keep-scroll.js') }}" defer></script>
+
+{{-- Tur panduan member baru (muncul otomatis sekali) --}}
+<x-member-tour name="dashboard" done-label="Mulai!" :steps="[
+    ['icon' => '👋', 'title' => 'Selamat datang di FORMLAB!', 'text' => 'Tur singkat ini menunjukkan cara booking kelas tenis. Cuma 1 menit, klik Lanjut untuk mulai.'],
+    ['el' => '[data-tour=menu-classes]', 'icon' => '🎾', 'title' => 'Classes', 'text' => 'Semua kelas dan jadwal latihan ada di sini. Dari menu inilah kamu mulai booking.'],
+    ['el' => '[data-tour=menu-bookings]', 'icon' => '📅', 'title' => 'My Bookings', 'text' => 'Semua booking-mu: status pembayaran, jadwal latihan, unduh bukti bayar, dan batalkan booking.'],
+    ['el' => '[data-tour=stats]', 'icon' => '📊', 'title' => 'Ringkasan aktivitas', 'text' => 'Jumlah booking, yang sudah dikonfirmasi, dan yang sudah lunas terlihat di sini.'],
+    ['el' => '[data-tour=profile]', 'icon' => '👤', 'title' => 'Profil Saya', 'text' => 'Klik di sini untuk mengganti nama, foto profil, dan password.'],
+    ['el' => '[data-tour=menu-guide]', 'icon' => '📘', 'title' => 'Panduan', 'text' => 'Lupa caranya? Buka Panduan kapan saja, atau ulangi tur ini dari sana.'],
+    ['el' => '[data-tour=explore]', 'icon' => '🚀', 'title' => 'Siap latihan?', 'text' => 'Klik Explore Classes untuk memilih jadwal pertamamu. Panduan berikutnya akan muncul di sana.'],
+]" />
 </body>
 </html>

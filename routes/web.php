@@ -4,6 +4,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Member\TourController;
 use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProfileController;
@@ -126,7 +127,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/classes/{id}/book', [MemberBookingController::class, 'store'])
         ->middleware('throttle:10,1')
         ->name('member.booking.store');
-        
+
     Route::post('/schedules/{schedule}/waitlist', [WaitlistController::class, 'join'])
         ->middleware('throttle:20,1')
         ->name('member.waitlist.join');
@@ -158,6 +159,13 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/classes/{id}/private', [MemberBookingController::class, 'private'])
         ->name('member.private.create');
+        
+    // Panduan & tur untuk member baru.
+    Route::get('/panduan', [TourController::class, 'guide'])->name('member.guide');
+    Route::post('/tour/{tour}/done', [TourController::class, 'done'])
+        ->whereIn('tour', TourController::TOURS)
+        ->middleware('throttle:30,1')
+        ->name('member.tour.done');
 
     Route::get('/my-bookings', [MemberBookingController::class, 'myBookings'])
         ->name('member.bookings.index');

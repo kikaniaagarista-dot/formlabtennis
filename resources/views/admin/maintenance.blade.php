@@ -123,6 +123,44 @@
             font-size: 13px;
             line-height: 1.6;
         }
+        .mt-ip {
+            margin-top: 22px;
+            padding: 18px 20px;
+            border-radius: 16px;
+            background: #fff;
+            border: 1px solid #e5eae5;
+        }
+
+        .mt-ip h3 {
+            margin: 0 0 4px;
+            font-size: 16px;
+        }
+
+        .mt-ip > p {
+            margin: 0 0 12px;
+            color: #68736a;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .mt-ip-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 6px 14px;
+            padding: 9px 0;
+            border-top: 1px dashed #e5eae5;
+            font-size: 14px;
+        }
+
+        .mt-ip-row span {
+            color: #68736a;
+        }
+
+        .mt-ip-row code {
+            font-weight: 700;
+            word-break: break-all;
+        }
 
         @media (max-width: 768px) {
             .mt-form,
@@ -200,6 +238,19 @@
                     </form>
                 </div>
             @endforeach
+        </div>
+        
+        {{-- Cek alamat internet (IP) yang terbaca oleh website. Dipakai untuk batas percobaan login / register. --}}
+        <div class="mt-ip">
+            <h3>🌐 Cek IP pengunjung</h3>
+            <p>
+                Buka <b>whatismyip.com</b> di perangkat yang sama, lalu bandingkan dengan baris pertama.
+                Kalau <b>sama</b>, batas percobaan login / register sudah bekerja per orang.
+                Kalau <b>berbeda</b>, kirim screenshot kotak ini (aman, tidak berisi password).
+            </p>
+            <div class="mt-ip-row"><span>IP yang terbaca website</span><code>{{ request()->ip() }}</code></div>
+            <div class="mt-ip-row"><span>IP asli dari Cloudflare</span><code>{{ request()->header('CF-Connecting-IP') ?: '-' }}</code></div>
+            <div class="mt-ip-row"><span>Alamat langsung (REMOTE_ADDR)</span><code>{{ request()->server('REMOTE_ADDR') ?: '-' }}</code></div>
         </div>
 
         <p class="mt-note">

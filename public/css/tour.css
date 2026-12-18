@@ -1,0 +1,232 @@
+/* =========================================================
+   FORMLAB TOUR — panduan langkah demi langkah untuk member
+   ========================================================= */
+
+.fl-tour {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    font-family: inherit;
+}
+
+/* Lubang sorotan: bayangan raksasa menggelapkan seluruh layar kecuali bagian ini */
+.fl-tour-spot {
+    position: fixed;
+    border-radius: 16px;
+    border: 2px solid #d9ff43;
+    box-shadow:
+        0 0 0 9999px rgba(6, 8, 6, 0.74),
+        0 0 0 6px rgba(217, 255, 67, 0.18);
+    pointer-events: none;
+    transition:
+        left 0.3s ease,
+        top 0.3s ease,
+        width 0.3s ease,
+        height 0.3s ease;
+}
+
+/* Langkah tanpa sorotan (sambutan / penutup): layar digelapkan penuh */
+.fl-tour.is-center {
+    background: rgba(6, 8, 6, 0.74);
+}
+
+.fl-tour.is-center .fl-tour-spot {
+    display: none;
+}
+
+.fl-tour-card {
+    position: fixed;
+    width: min(340px, calc(100vw - 24px));
+    padding: 18px 18px 16px;
+    border-radius: 18px;
+    background: #171a16;
+    border: 1px solid #2f362d;
+    color: #f2f5ef;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease;
+}
+
+.fl-tour-card.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.fl-tour-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.fl-tour-count {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(217, 255, 67, 0.12);
+    color: #d9ff43;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.fl-tour-skip {
+    padding: 4px 6px;
+    border: none;
+    background: none;
+    color: #9aa596;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.fl-tour-skip:hover {
+    color: #ffffff;
+}
+
+.fl-tour-icon {
+    margin-bottom: 6px;
+    font-size: 30px;
+    line-height: 1;
+}
+
+.fl-tour-card h4 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    color: #ffffff;
+}
+
+.fl-tour-card p {
+    margin: 0;
+    color: #c3cbbf;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.fl-tour-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.fl-tour-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.fl-tour-dots i {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: #3a4237;
+    transition:
+        width 0.2s ease,
+        background 0.2s ease;
+}
+
+.fl-tour-dots i.on {
+    width: 18px;
+    background: #d9ff43;
+}
+
+.fl-tour-btns {
+    display: flex;
+    flex-shrink: 0;
+    gap: 8px;
+}
+
+.fl-tour-btn {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 11px;
+    background: #d9ff43;
+    color: #10110f;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.fl-tour-btn:hover {
+    filter: brightness(0.95);
+}
+
+.fl-tour-btn.ghost {
+    background: #262b24;
+    color: #e6ebe2;
+}
+
+/* Tombol "Lihat panduan / Ulangi tur" di halaman */
+.fl-help-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 18px 0 6px;
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: #171a16;
+    border: 1px solid #2a2f28;
+}
+
+.fl-help-strip b {
+    display: block;
+    color: #ffffff;
+    font-size: 15px;
+}
+
+.fl-help-strip small {
+    color: #9aa596;
+    font-size: 13px;
+}
+
+.fl-help-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.fl-help-actions a,
+.fl-help-actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 11px;
+    border: 1px solid #343b31;
+    background: #20241e;
+    color: #f2f5ef;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.fl-help-actions a.lime {
+    border-color: #d9ff43;
+    background: #d9ff43;
+    color: #10110f;
+}
+
+@media (max-width: 600px) {
+    .fl-tour-card {
+        padding: 16px 15px 14px;
+    }
+
+    .fl-tour-card h4 {
+        font-size: 16px;
+    }
+
+    .fl-help-actions {
+        width: 100%;
+    }
+
+    .fl-help-actions a,
+    .fl-help-actions button {
+        flex: 1;
+        justify-content: center;
+    }
+}

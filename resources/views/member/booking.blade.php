@@ -96,7 +96,7 @@
 
         {{-- ================= 1. PAKET & 2. PESERTA ================= --}}
         <div class="fl-setup">
-            <div class="fl-card">
+                <div class="fl-card" data-tour="package">
                 <div class="fl-sec"><span>1 · Pilih paket</span></div>
                 <div class="fl-packages">
                     @foreach($packages as $key => $package)
@@ -114,7 +114,7 @@
                 </div>
             </div>
 
-            <div class="fl-card">
+            <div class="fl-card" data-tour="people">
                 <div class="fl-sec"><span>2 · Jumlah peserta</span></div>
                 <div class="fl-stepper">
                     <button type="button" data-step="-1">−</button>
@@ -127,7 +127,7 @@
         </div>
 
         {{-- ================= KODE PROMO (opsional) ================= --}}
-        <div class="fl-card fl-promo">
+        <div class="fl-card fl-promo" data-tour="promo">
             <div class="fl-sec"><span>Kode promo (opsional)</span></div>
             <div class="fl-promo-row">
                 <input class="fl-inp" type="text" name="promo_code" id="promoInput"
@@ -149,7 +149,7 @@
         @if($calendarData->isEmpty())
             <div class="fl-card fl-empty">Belum ada jadwal yang tersedia untuk kelas ini.</div>
         @else
-            <div class="fl-layout">
+            <div class="fl-layout" data-tour="calendar">
                 <div class="fl-card">
                     <div class="fl-monthbar">
                         <h2 id="monthTitle"></h2>
@@ -182,7 +182,7 @@
         <div id="pickedInputs"></div>
 
         {{-- ================= BAR RINGKASAN BAWAH ================= --}}
-        <div class="fl-sumbar">
+        <div class="fl-sumbar" data-tour="summary">
             <div class="fl-sumbar-in">
                 <div class="fl-progress">
                     <b id="sumCount">0 dari 1 jadwal</b>
@@ -634,4 +634,15 @@ document.getElementById('nextMonth')?.addEventListener('click', () => changeMont
 
 update();
 </script>
+@endpush
+
+@push('scripts')
+    {{-- Tur panduan halaman Booking (muncul otomatis sekali) --}}
+    <x-member-tour name="booking" done-label="Siap booking!" :steps="[
+        ['el' => '[data-tour=package]', 'icon' => '💳', 'title' => '1. Pilih paket', 'text' => 'Bayar per pertemuan, atau ambil paket 4 / 6 sesi yang lebih hemat.'],
+        ['el' => '[data-tour=people]', 'icon' => '👥', 'title' => '2. Jumlah peserta', 'text' => 'Berapa orang yang ikut latihan. Harga dikali jumlah peserta.'],
+        ['el' => '[data-tour=calendar]', 'icon' => '📅', 'title' => '3. Pilih jadwal', 'text' => 'Klik tanggal, lalu pilih jamnya. Paket 4 sesi berarti pilih 4 jadwal. Jadwal penuh bisa digabung daftar tunggu.'],
+        ['el' => '[data-tour=promo]', 'icon' => '🏷️', 'title' => 'Kode promo', 'text' => 'Punya kode promo? Ketik lalu klik Pakai. Potongannya langsung terlihat di total.'],
+        ['el' => '[data-tour=summary]', 'icon' => '✅', 'title' => 'Cek lalu bayar', 'text' => 'Periksa jadwal dan total, lalu klik Lanjut ke Pembayaran. Selesaikan pembayaran dalam 15 menit lewat QRIS, GoPay, atau transfer bank.'],
+    ]" />
 @endpush
