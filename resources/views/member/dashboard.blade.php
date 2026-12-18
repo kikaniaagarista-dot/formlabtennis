@@ -10,8 +10,8 @@
             background: #10110f;
         }
 
-        /* ===== DI HP: sidebar jadi bar menu di atas yang bisa digeser (sama seperti admin) ===== */
-        @media (max-width: 768px) {
+        /* ===== DI HP / TABLET / LAPTOP KECIL: sidebar jadi bar menu di atas yang bisa digeser (sama seperti admin) ===== */
+        @media (max-width: 1024px) {
             body .layout {
                 display: block;
             }

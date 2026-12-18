@@ -308,8 +308,8 @@
             }
         }
 
-        /* LAYAR KECIL (HP): sidebar jadi bar menu di atas yang bisa digeser (sama seperti admin) */
-        @media (max-width: 768px) {
+        /* LAYAR KECIL (HP / tablet / laptop kecil): sidebar jadi bar menu di atas yang bisa digeser (sama seperti admin) */
+        @media (max-width: 1024px) {
             .m-layout {
                 display: block;
             }
