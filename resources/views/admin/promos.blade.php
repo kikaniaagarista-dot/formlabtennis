@@ -23,7 +23,7 @@
 
         .pm-form {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 12px;
         }
 
@@ -38,10 +38,17 @@
 
         .pm-form input,
         .pm-form select {
+            box-sizing: border-box;
+            width: 100%;
+            min-width: 0;
             padding: 9px 11px;
             border: 1px solid #ccc;
             border-radius: 8px;
             font-size: 14px;
+        }
+
+        .pm-form .pm-check input {
+            width: auto;
         }
 
         .pm-form .pm-check {
@@ -63,8 +70,15 @@
             cursor: pointer;
         }
 
+        /* Tabel bisa digeser ke samping di layar kecil, halaman tidak ikut melebar */
+        .pm-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
         .pm-table {
             width: 100%;
+            min-width: 720px;
             border-collapse: collapse;
             font-size: 14px;
         }
@@ -119,7 +133,7 @@
 
         @media (max-width: 900px) {
             .pm-form {
-                grid-template-columns: 1fr 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
     </style>
@@ -202,6 +216,7 @@
         <div class="pm-card">
             <h3>Daftar Kode</h3>
 
+            <div class="pm-scroll">
             <table class="pm-table">
                 <tr>
                     <th>Kode</th>
@@ -253,6 +268,7 @@
                     </tr>
                 @endforelse
             </table>
+            </div>
         </div>
     </main>
 
