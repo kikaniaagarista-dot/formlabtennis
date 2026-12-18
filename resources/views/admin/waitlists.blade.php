@@ -461,9 +461,6 @@
             :chips="['⏳ Giliran ' . \App\Models\Waitlist::HOLD_MINUTES . ' menit', '📅 Ditutup H-1', '✉️ Kabar via email']"
         />
 
-            <span class="wl-hero-icon">🔔</span>
-        </div>
-
         @if (session('success'))
             <div class="notif-flash">{{ session('success') }}</div>
         @endif
