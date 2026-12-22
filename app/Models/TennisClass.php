@@ -29,16 +29,16 @@ class TennisClass extends Model
      */
     public const PACKAGES = [
         'per_meeting' => ['sessions' => 1, 'discount' => 0,    'label' => 'Pay Per Meeting'],
-        'monthly_4'   => ['sessions' => 4, 'discount' => 6.25, 'label' => 'Monthly Membership 4 Sessions'],
-        'monthly_6'   => ['sessions' => 6, 'discount' => 10,   'label' => 'Monthly Membership 6 Sessions'],
+        'monthly_4'   => ['sessions' => 4, 'discount' => 10, 'label' => 'Monthly Membership 4 Sessions'],
+        'monthly_6'   => ['sessions' => 6, 'discount' => 15,   'label' => 'Monthly Membership 6 Sessions'],
     ];
 
     /**
      * Harga paket per peserta, dihitung dari harga kelas yang diatur admin.
      * Contoh harga kelas 100.000:
      *   per_meeting = 100.000
-     *   monthly_4   = 100.000 x 4 x (1 - 6,25%) = 375.000
-     *   monthly_6   = 100.000 x 6 x (1 - 10%)   = 540.000
+     *   monthly_4   = 100.000 x 4 x (1 - 10%) = 360.000
+     *   monthly_6   = 100.000 x 6 x (1 - 15%)   = 510.000
      */
     public function packagePrice(string $package): int
     {

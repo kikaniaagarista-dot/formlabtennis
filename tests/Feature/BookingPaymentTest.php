@@ -132,8 +132,8 @@ class BookingPaymentTest extends TestCase
         $booking = Booking::first();
         $this->assertSame('pending', $booking->status);
         $this->assertSame('unpaid', $booking->payment_status);
-        // 100.000 x 4 sesi x (1 - 6,25%) = 375.000 per orang, x 2 orang
-        $this->assertEquals(750000, $booking->total_price);
+        // 100.000 x 4 sesi x (1 - 10%) = 360.000 per orang, x 2 orang
+        $this->assertEquals(720000, $booking->total_price);
         $this->assertCount(4, $booking->schedules);
     }
 
@@ -1081,5 +1081,26 @@ class BookingPaymentTest extends TestCase
             ->assertOk()
             ->assertSee('Pindah Jadwal / Refund')
             ->assertSee('Booking%20%23' . $booking->id, false);
+    }
+
+    // ------------------------------------------------------------------
+    // 20. DISKON PAKET (4 sesi 10%, 6 sesi 15%)
+    // ------------------------------------------------------------------
+
+    public function test_harga_dan_label_diskon_paket(): void
+    {
+        $class = $this->regularClass(); // harga 100.000
+
+        $this->assertSame([
+            'per_meeting' => 100000,
+            'monthly_4'   => 360000,
+            'monthly_6'   => 510000,
+        ], $class->packagePrices());
+
+        $this->actingAs($this->member())->get("/classes/{$class->id}/book")
+            ->assertSee('-10%')
+            ->assertSee('-15%')
+            ->assertSee('Rp360.000')
+            ->assertSee('Rp510.000');
     }
 }

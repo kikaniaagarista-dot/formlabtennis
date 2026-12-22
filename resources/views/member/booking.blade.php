@@ -58,10 +58,17 @@
 @section('content')
 @php
     $packagePrices = $class->packagePrices();
+    // Label diskon dibaca otomatis dari TennisClass::PACKAGES (cukup ubah diskon di sana).
+    $discountLabel = function (string $key) {
+        $discount = \App\Models\TennisClass::PACKAGES[$key]['discount'] ?? 0;
+
+        return $discount > 0 ? '-' . str_replace('.', ',', (string) $discount) . '%' : null;
+    };
+
     $packages = [
-        'per_meeting' => ['label' => 'Per meeting', 'sub' => '1 jadwal', 'save' => null],
-        'monthly_4'   => ['label' => 'Monthly 4 sesi', 'sub' => '4 jadwal', 'save' => '-6,25%'],
-        'monthly_6'   => ['label' => 'Monthly 6 sesi', 'sub' => '6 jadwal', 'save' => '-10%'],
+        'per_meeting' => ['label' => 'Per meeting', 'sub' => '1 jadwal', 'save' => $discountLabel('per_meeting')],
+        'monthly_4'   => ['label' => 'Monthly 4 sesi', 'sub' => '4 jadwal', 'save' => $discountLabel('monthly_4')],
+        'monthly_6'   => ['label' => 'Monthly 6 sesi', 'sub' => '6 jadwal', 'save' => $discountLabel('monthly_6')],
     ];
 @endphp
 
