@@ -6,7 +6,7 @@
 
 /* 1. Konten halaman muncul berurutan saat dibuka */
 .mm-enter > * {
-    animation: mm-up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: mm-up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
 .mm-enter > *:nth-child(2) {
@@ -61,7 +61,7 @@
 }
 
 .pg-icon i {
-    animation: mm-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.15s both;
+    animation: mm-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.15s backwards;
 }
 
 /* 4. Kartu profil & kartu angka: naik sedikit saat disentuh */
@@ -86,7 +86,7 @@
 /* 5. Bar progres level terisi pelan */
 .lv-bar span {
     transform-origin: left center;
-    animation: mm-fill 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s both;
+    animation: mm-fill 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s backwards;
 }
 
 /* ---------- Animasi ---------- */
