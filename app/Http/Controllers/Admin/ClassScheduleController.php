@@ -392,7 +392,7 @@ class ClassScheduleController extends Controller
                 ->pluck('bookings.id')
                 ->merge($schedule->bookings()->where('status', '!=', 'cancelled')->pluck('id'));
 
-            $isUpcoming = $schedule->schedule_date->isToday() || $schedule->schedule_date->isFuture();
+            $isUpcoming = $schedule->schedule_date->toDateString() >= now('Asia/Makassar')->toDateString();
 
             if ($isUpcoming) {
                 $affected = $affected->merge($activeBookingIds);

@@ -13,6 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/page-heading.css') }}?v={{ md5_file(public_path('css/page-heading.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/member-motion.css') }}?v={{ md5_file(public_path('css/member-motion.css')) }}">
 
     <style>
                 /* Perpindahan halaman yang halus (memudar, tanpa kedip) */
@@ -446,7 +447,7 @@
         })();
     </script>
 
-    <main class="m-main">
+    <main class="m-main mm-enter">
         <header class="m-topbar">
             @php
                 // Ikon & label kecil di atas judul, otomatis sesuai halaman.
@@ -487,6 +488,7 @@
 
 <script src="{{ asset('js/keep-scroll.js') }}" defer></script>
     <script src="{{ asset('js/confirm-dialog.js') }}?v={{ md5_file(public_path('js/confirm-dialog.js')) }}" defer></script>
+    <script src="{{ asset('js/member-motion.js') }}?v={{ md5_file(public_path('js/member-motion.js')) }}" defer></script>
 @stack('scripts')
 </body>
 </html>

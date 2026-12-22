@@ -1,0 +1,154 @@
+/* =========================================================
+   ANIMASI HALUS AREA MEMBER
+   Hanya tampilan: tidak mengubah fungsi, data, atau tata letak.
+   Semua animasi berakhir tanpa "transform", jadi popup/kalender/tur tetap normal.
+   ========================================================= */
+
+/* 1. Konten halaman muncul berurutan saat dibuka */
+.mm-enter > * {
+    animation: mm-up 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.mm-enter > *:nth-child(2) {
+    animation-delay: 0.05s;
+}
+
+.mm-enter > *:nth-child(3) {
+    animation-delay: 0.1s;
+}
+
+.mm-enter > *:nth-child(4) {
+    animation-delay: 0.15s;
+}
+
+.mm-enter > *:nth-child(5) {
+    animation-delay: 0.2s;
+}
+
+.mm-enter > *:nth-child(n + 6) {
+    animation-delay: 0.25s;
+}
+
+/* 2. Menu samping: ikon bergerak halus, menu aktif bercahaya */
+.m-menu a,
+.menu a {
+    transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.m-menu a i,
+.menu a i {
+    transition: transform 0.3s ease;
+}
+
+.m-menu a:hover:not(.active),
+.menu a:hover:not(.active) {
+    transform: translateX(4px);
+}
+
+.m-menu a:hover i,
+.menu a:hover i {
+    transform: scale(1.15) rotate(-6deg);
+}
+
+.m-menu a.active,
+.menu a.active {
+    box-shadow: 0 8px 22px rgba(184, 237, 67, 0.22);
+}
+
+/* 3. Ikon judul halaman: cahaya lembut sekali saat dibuka */
+.pg-icon {
+    animation: mm-glow 1.4s ease 0.2s both;
+}
+
+.pg-icon i {
+    animation: mm-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.15s both;
+}
+
+/* 4. Kartu profil & kartu angka: naik sedikit saat disentuh */
+.m-chip,
+.profile,
+.stat-card,
+.ch-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.m-chip:hover,
+.profile:hover {
+    transform: translateY(-2px);
+}
+
+.stat-card:hover,
+.ch-card:hover {
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.18);
+    transform: translateY(-4px);
+}
+
+/* 5. Bar progres level terisi pelan */
+.lv-bar span {
+    transform-origin: left center;
+    animation: mm-fill 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s both;
+}
+
+/* ---------- Animasi ---------- */
+@keyframes mm-up {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes mm-glow {
+    0% {
+        box-shadow: 0 0 0 0 rgba(217, 255, 67, 0.45), 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    100% {
+        box-shadow: 0 0 0 14px rgba(217, 255, 67, 0), 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+}
+
+@keyframes mm-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.4) rotate(-20deg);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes mm-fill {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: none;
+    }
+}
+
+/* Hormati pengguna yang mematikan animasi */
+@media (prefers-reduced-motion: reduce) {
+    .mm-enter > *,
+    .pg-icon,
+    .pg-icon i,
+    .lv-bar span {
+        animation: none !important;
+    }
+
+    .m-menu a,
+    .menu a,
+    .m-chip,
+    .profile,
+    .stat-card,
+    .ch-card {
+        transition: none !important;
+    }
+}

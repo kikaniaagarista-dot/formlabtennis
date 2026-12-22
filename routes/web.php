@@ -89,7 +89,7 @@ Route::middleware(['auth'])->group(function () {
 
         $upcomingBookings = Booking::where('user_id', $user->id)
             ->whereHas('schedules', function ($query) {
-                $query->whereDate('schedule_date', '>=', today());
+                $query->whereDate('schedule_date', '>=', today('Asia/Makassar'));
             })
             ->with('schedules.location')
             ->latest()

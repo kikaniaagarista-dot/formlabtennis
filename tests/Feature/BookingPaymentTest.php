@@ -62,7 +62,7 @@ class BookingPaymentTest extends TestCase
         return ClassSchedule::create([
             'class_id'      => $class->id,
             'location_id'   => $location->id,
-            'schedule_date' => now()->addDays($daysAhead)->toDateString(),
+            'schedule_date' => now('Asia/Makassar')->addDays($daysAhead)->toDateString(),
             'start_time'    => '08:00',
             'end_time'      => '10:00',
             'capacity'      => $capacity,

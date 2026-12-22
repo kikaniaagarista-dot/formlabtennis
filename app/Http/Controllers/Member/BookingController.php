@@ -223,7 +223,7 @@ class BookingController extends Controller
             $schedules = ClassSchedule::whereIn('id', $validated['schedule_ids'])
                 ->where('class_id', $class->id)
                 ->where('is_available', true)
-                ->whereDate('schedule_date', '>=', today())
+                ->whereDate('schedule_date', '>=', today('Asia/Makassar'))
                 ->orderBy('schedule_date')
                 ->orderBy('start_time')
                 ->lockForUpdate()
@@ -336,12 +336,12 @@ class BookingController extends Controller
             $query->where('type', 'regular');
         })
         ->where('is_available', true)
-        ->whereDate('schedule_date', '>=', today())
+        ->whereDate('schedule_date', '>=', today('Asia/Makassar'))
         ->get();
 
         $schedules = ClassSchedule::with('location')
             ->where('class_id', $class->id)
-            ->whereDate('schedule_date', '>=', today())
+            ->whereDate('schedule_date', '>=', today('Asia/Makassar'))
             ->where('is_available', true)
             ->orderBy('schedule_date')
             ->orderBy('start_time')

@@ -108,6 +108,7 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/page-heading.css') }}?v={{ md5_file(public_path('css/page-heading.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/member-motion.css') }}?v={{ md5_file(public_path('css/member-motion.css')) }}">
 
     <style>
         * {
@@ -754,7 +755,7 @@
     </script>
 
     <!-- MAIN CONTENT -->
-    <main class="main">
+    <main class="main mm-enter">
 
         <!-- TOPBAR -->
         <header class="topbar">
@@ -1071,6 +1072,7 @@
 
 </div>
 <script src="{{ asset('js/keep-scroll.js') }}" defer></script>
+<script src="{{ asset('js/member-motion.js') }}?v={{ md5_file(public_path('js/member-motion.js')) }}" defer></script>
 
 {{-- Tur panduan member baru (muncul otomatis sekali) --}}
 <x-member-tour name="dashboard" done-label="Mulai!" :steps="[
