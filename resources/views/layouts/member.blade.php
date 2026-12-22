@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/page-heading.css') }}?v={{ md5_file(public_path('css/page-heading.css')) }}">
 
     <style>
                 /* Perpindahan halaman yang halus (memudar, tanpa kedip) */
@@ -447,9 +448,25 @@
 
     <main class="m-main">
         <header class="m-topbar">
-            <div>
-                <div class="m-title">@yield('title')</div>
-                <div class="m-subtitle">@yield('subtitle')</div>
+            @php
+                // Ikon & label kecil di atas judul, otomatis sesuai halaman.
+                [$pageIcon, $pageKicker] = match (true) {
+                    request()->is('classes*')     => ['fa-table-tennis-paddle-ball', 'Jadwal Latihan'],
+                    request()->is('my-bookings*') => ['fa-calendar-check', 'Riwayat Booking'],
+                    request()->is('tantangan*')   => ['fa-trophy', 'Tantangan Progres'],
+                    request()->is('panduan')      => ['fa-circle-question', 'Bantuan'],
+                    request()->is('profile*')     => ['fa-user', 'Akun Saya'],
+                    default                       => ['fa-house', 'Member Area'],
+                };
+            @endphp
+
+            <div class="pg-head">
+                <span class="pg-icon"><i class="fa-solid {{ $pageIcon }}"></i></span>
+                <div class="pg-text">
+                    <div class="pg-kicker">{{ $pageKicker }}</div>
+                    <h1 class="pg-title">@yield('title')</h1>
+                    <div class="pg-subtitle">@yield('subtitle')</div>
+                </div>
             </div>
 
             <a href="{{ route('profile.edit') }}" class="m-chip" title="Profil Saya" data-tour="profile">

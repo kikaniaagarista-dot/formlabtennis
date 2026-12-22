@@ -1,0 +1,105 @@
+/* Judul halaman member (Dashboard, Classes, My Bookings, Tantangan, Panduan) */
+
+.pg-head {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.pg-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border: 1px solid rgba(217, 255, 67, 0.35);
+    border-radius: 16px;
+    background:
+        radial-gradient(circle at 30% 25%, rgba(217, 255, 67, 0.35), transparent 60%),
+        #1a1f16;
+    box-shadow: 0 0 0 4px rgba(217, 255, 67, 0.06), 0 10px 24px rgba(0, 0, 0, 0.35);
+    color: #d9ff43;
+    font-size: 22px;
+}
+
+.pg-text {
+    min-width: 0;
+}
+
+.pg-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    color: #d9ff43;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+}
+
+.pg-kicker::before {
+    content: "";
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: #d9ff43;
+}
+
+.pg-title {
+    margin: 0;
+    background: linear-gradient(90deg, #ffffff 0%, #ffffff 55%, #e9ffa1 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.8px;
+}
+
+.pg-subtitle {
+    overflow-wrap: anywhere;
+    margin-top: 6px;
+    color: #9aa391;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* HP: judul satu baris penuh, kartu profil turun ke bawahnya */
+@media (max-width: 768px) {
+    .topbar,
+    .m-topbar {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .pg-head {
+        flex: 1 1 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .pg-head {
+        gap: 12px;
+    }
+
+    .pg-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        font-size: 18px;
+    }
+
+    .pg-title {
+        font-size: 23px;
+    }
+
+    .pg-subtitle {
+        font-size: 12px;
+    }
+}

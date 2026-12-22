@@ -107,6 +107,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/page-heading.css') }}?v={{ md5_file(public_path('css/page-heading.css')) }}">
 
     <style>
         * {
@@ -713,7 +714,7 @@
                 <i class="fa-solid fa-calendar-check"></i>
                 My Bookings
             </a>
-            
+
             <a href="{{ route('member.challenges') }}">
                 <i class="fa-solid fa-trophy"></i>
                 Tantangan
@@ -758,10 +759,12 @@
         <!-- TOPBAR -->
         <header class="topbar">
 
-            <div>
-                <div class="topbar-title">Dashboard</div>
-                <div class="topbar-subtitle">
-                    Welcome to your FORMLAB member area
+            <div class="pg-head">
+                <span class="pg-icon"><i class="fa-solid fa-house"></i></span>
+                <div class="pg-text">
+                    <div class="pg-kicker">Member Area</div>
+                    <h1 class="pg-title">Dashboard</h1>
+                    <div class="pg-subtitle">Halo {{ \Illuminate\Support\Str::of($user->name)->before(' ') }}, siap latihan hari ini? 🎾</div>
                 </div>
             </div>
 
