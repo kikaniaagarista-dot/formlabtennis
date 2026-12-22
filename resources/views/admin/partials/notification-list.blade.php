@@ -6,6 +6,7 @@
         'payment_failed'  => ['❌', 'notif-red'],
         'booking_expired' => ['⏰', 'notif-gray'],
         'needs_review'    => ['⚠️', 'notif-red'],
+        'below_minimum'   => ['👥', 'notif-orange'],
     ];
 @endphp
 

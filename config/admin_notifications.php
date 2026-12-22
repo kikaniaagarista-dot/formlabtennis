@@ -10,6 +10,7 @@ return [
         'payment_paid',
         'payment_failed',
         'needs_review',
+        'below_minimum',
     ],
 
     // Kirim email bukti pembayaran ke member setelah bayar berhasil.

@@ -18,5 +18,10 @@ return [
 
     // Batas pembatalan / pindah jadwal: minimal sekian jam sebelum latihan dimulai.
     'cancel_hours' => 48,
+    
+    // Minimal peserta (yang sudah bayar) per sesi latihan.
+    'min_participants' => 3,
 
+    // Dicek sekian jam sebelum latihan dimulai (H-1).
+    'min_check_hours' => 24,
 ];

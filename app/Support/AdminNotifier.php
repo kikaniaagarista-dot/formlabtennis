@@ -45,7 +45,7 @@ class AdminNotifier
                     Log::warning('Level sync failed', ['booking_id' => $booking->id, 'error' => $e->getMessage()]);
                 }
             });
-            
+
         } elseif ($result === 'needs_review') {
             self::needsReview($booking);
         } elseif ($result === 'updated' && in_array($txStatus, ['deny', 'cancel', 'failure'], true)) {
@@ -148,6 +148,21 @@ class AdminNotifier
             'The member cancelled before paying. '
                 . $booking->participants . ' slot(s) are available again.',
             '/admin/bookings',
+        );
+    }
+
+    /** Jadwal H-1 yang peserta lunasnya masih kurang dari minimal. */
+    public static function sessionBelowMinimum(\App\Models\ClassSchedule $schedule, int $paid, int $min): void
+    {
+        $label = ($schedule->tennisClass->name ?? 'Kelas')
+            . ' · ' . $schedule->schedule_date->locale('id')->translatedFormat('D, d M Y')
+            . ' ' . substr((string) $schedule->start_time, 0, 5) . ' WITA';
+
+        self::send(
+            'below_minimum',
+            'Peserta kurang dari minimal',
+            $label . ' baru ' . $paid . ' dari minimal ' . $min . ' peserta. Member sudah diberi tahu lewat email, silakan pindahkan jadwalnya (Reschedule di menu Bookings).',
+            route('admin.bookings.index')
         );
     }
     

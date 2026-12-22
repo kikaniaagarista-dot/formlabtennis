@@ -48,7 +48,7 @@
                 <td>Sesi hangus, tidak bisa diganti</td>
             </tr>
             <tr>
-                <td>Sesi <b>dibatalkan oleh FORMLAB</b> (hujan, lapangan bermasalah, coach berhalangan)</td>
+                <td>Sesi <b>dibatalkan oleh FORMLAB</b> (hujan, lapangan bermasalah, coach berhalangan, atau peserta kurang dari {{ config('formlab.min_participants') }} orang pada H-1)</td>
                 <td>Pindah jadwal gratis</td>
             </tr>
         </table>
@@ -72,8 +72,11 @@
 
         <h2>4. Sesi yang dibatalkan oleh FORMLAB</h2>
         <p>
-            Jika sesi dibatalkan karena hujan, kondisi lapangan, atau coach berhalangan, kami akan menghubungimu
-            secepatnya lewat WhatsApp atau email, lalu memindahkan booking ke jadwal lain yang kamu pilih tanpa biaya tambahan.
+        <p>
+            Setiap sesi membutuhkan minimal <b>{{ config('formlab.min_participants') }} peserta</b> yang sudah membayar.
+            Jika sampai <b>{{ config('formlab.min_check_hours') }} jam sebelum latihan</b> jumlahnya belum terpenuhi,
+            kamu akan mendapat email pemberitahuan dan sesi dipindah ke jadwal lain tanpa biaya.
+        </p>
         </p>
 
         <div class="legal-note">

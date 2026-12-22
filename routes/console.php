@@ -33,3 +33,6 @@ Schedule::command('members:sync-levels')
     ->dailyAt('07:00')
     ->timezone('Asia/Makassar')
     ->withoutOverlapping();
+
+// Minimal peserta: H-1 cek jadwal yang peserta lunasnya kurang dari 3 (dicek tiap 15 menit).
+Schedule::command('schedules:check-minimum')->everyFifteenMinutes()->withoutOverlapping();

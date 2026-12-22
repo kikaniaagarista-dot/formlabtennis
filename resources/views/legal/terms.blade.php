@@ -39,6 +39,7 @@
             <li>Slot jadwal ditahan selama <b>15 menit</b>. Jika belum dibayar dalam waktu itu, booking otomatis dibatalkan.</li>
             <li>Booking dianggap <b>terkonfirmasi</b> setelah pembayaran berhasil.</li>
             <li>Jumlah peserta per jadwal terbatas sesuai kapasitas kelas. Jika jadwal penuh, kamu bisa bergabung ke daftar tunggu.</li>
+            <li>Setiap sesi membutuhkan minimal <b>{{ config('formlab.min_participants') }} peserta</b> yang sudah membayar. Jika sampai <b>H-1 ({{ config('formlab.min_check_hours') }} jam sebelum latihan)</b> belum terpenuhi, sesi dipindah ke jadwal lain tanpa biaya.</li>
         </ul>
 
         <h2>4. Pembayaran</h2>
@@ -64,8 +65,8 @@
 
         <h2>7. Perubahan jadwal oleh FORMLAB</h2>
         <p>
-            FORMLAB dapat membatalkan atau memindahkan sesi karena cuaca, kondisi lapangan, atau coach berhalangan.
-            Jika itu terjadi, kamu akan dihubungi dan bisa pindah ke jadwal lain tanpa biaya.
+            FORMLAB dapat membatalkan atau memindahkan sesi karena cuaca, kondisi lapangan, coach berhalangan,
+            atau peserta belum memenuhi minimal {{ config('formlab.min_participants') }} orang pada H-1.
         </p>
 
         <h2>8. Kehadiran &amp; keselamatan</h2>

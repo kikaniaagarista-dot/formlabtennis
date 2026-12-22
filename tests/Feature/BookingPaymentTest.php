@@ -1199,4 +1199,65 @@ class BookingPaymentTest extends TestCase
         $this->assertNull(\App\Support\MemberLevel::sync($member->fresh()));
         $this->assertSame('rally', $member->fresh()->level);
     }
+
+    // ---------- Minimal 3 peserta (H-1) ----------
+
+    private function paidOn(ClassSchedule $schedule, int $participants): Booking
+    {
+        $booking = Booking::create([
+            'user_id' => $this->member()->id, 'class_name' => 'Kelas Tes',
+            'booking_date' => $schedule->schedule_date, 'booking_time' => '08:00:00',
+            'status' => 'confirmed', 'payment_status' => 'paid', 'payment_method' => 'per_meeting',
+            'total_price' => 100000, 'participants' => $participants, 'total_sessions' => 1, 'used_sessions' => 0,
+        ]);
+        $booking->schedules()->attach($schedule->id);
+
+        return $booking;
+    }
+
+    private function scheduleInHours(int $hours): ClassSchedule
+    {
+        $start = now('Asia/Makassar')->addHours($hours)->startOfHour();
+        $schedule = $this->schedule($this->regularClass(), 6);
+        $schedule->update([
+            'schedule_date' => $start->toDateString(),
+            'start_time'    => $start->format('H:i'),
+            'end_time'      => $start->copy()->addHours(2)->format('H:i'),
+        ]);
+
+        return $schedule->fresh();
+    }
+
+    public function test_h1_kurang_peserta_kabari_member_dan_admin_sekali_saja(): void
+    {
+        Notification::fake();
+        $admin = $this->admin();
+        $schedule = $this->scheduleInHours(20);
+        $a = $this->paidOn($schedule, 1);
+        $b = $this->paidOn($schedule, 1);
+
+        $this->artisan('schedules:check-minimum')->assertSuccessful();
+        $this->artisan('schedules:check-minimum')->assertSuccessful();
+
+        Notification::assertSentToTimes($a->user, \App\Notifications\SessionBelowMinimum::class, 1);
+        Notification::assertSentToTimes($b->user, \App\Notifications\SessionBelowMinimum::class, 1);
+        Notification::assertSentToTimes($admin, \App\Notifications\AdminAlert::class, 1);
+    }
+
+    public function test_cukup_peserta_atau_masih_jauh_tidak_dikabari(): void
+    {
+        Notification::fake();
+        $this->admin();
+
+        $cukup = $this->scheduleInHours(20);
+        $this->paidOn($cukup, 2);
+        $this->paidOn($cukup, 1);
+
+        $jauh = $this->scheduleInHours(40);
+        $this->paidOn($jauh, 1);
+
+        $this->artisan('schedules:check-minimum')->assertSuccessful();
+
+        Notification::assertNothingSent();
+    }
 }
