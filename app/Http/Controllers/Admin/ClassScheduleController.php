@@ -57,7 +57,7 @@ class ClassScheduleController extends Controller
             $query->where($upcoming)->orderBy('schedule_date')->orderBy('start_time');
         }
 
-        $schedules = $query->paginate(10)->withQueryString();
+        $schedules = $query->paginate(10)->withQueryString()->appends(['tab' => 'daftar']);
 
         /* ---------- TAB KALENDER ---------- */
         // Bulan yang ditampilkan, dari ?month=2026-12. Kalau kosong → bulan ini (WITA).
