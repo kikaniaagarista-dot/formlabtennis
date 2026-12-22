@@ -1,0 +1,623 @@
+/* =========================================================
+   HOME FORMLAB — tampilan baru (hanya dipakai halaman depan)
+   Semua kelas berawalan .fh- supaya tidak bentrok dengan halaman lain.
+   ========================================================= */
+
+.fh-hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    min-height: calc(100vh - 85px);
+    padding: 90px 7% 110px;
+    background: #050605;
+    color: #ffffff;
+}
+
+.fh-hero-bg {
+    position: absolute;
+    inset: -8% 0 0;
+    background: url('/images/hero-tenis.webp') center 70% / cover no-repeat;
+    transform: translate3d(0, var(--fh-shift, 0px), 0) scale(1.06);
+    will-change: transform;
+}
+
+.fh-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+        linear-gradient(90deg, rgba(5, 6, 5, 0.92) 0%, rgba(5, 6, 5, 0.55) 45%, rgba(5, 6, 5, 0.1) 100%),
+        linear-gradient(0deg, #050605 0%, transparent 35%);
+}
+
+/* Lampu sorot pelan di kanan atas */
+.fh-hero::after {
+    content: "";
+    position: absolute;
+    top: -20%;
+    right: -10%;
+    z-index: 1;
+    width: 60vw;
+    height: 60vw;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(217, 255, 67, 0.12), transparent 60%);
+    animation: fh-breathe 7s ease-in-out infinite;
+}
+
+.fh-hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 720px;
+}
+
+.fh-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 26px;
+    color: #d9ff43;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 4px;
+}
+
+.fh-label::before {
+    content: "";
+    width: 34px;
+    height: 2px;
+    background: #d9ff43;
+}
+
+.fh-hero h1 {
+    margin: 0 0 26px;
+    font-size: clamp(44px, 7vw, 86px);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -3px;
+}
+
+/* Judul muncul per baris dari bawah */
+.fh-line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 6px;
+}
+
+.fh-line > span {
+    display: block;
+    transform: translateY(105%);
+    animation: fh-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.fh-line:nth-child(2) > span {
+    animation-delay: 0.15s;
+}
+
+.fh-line em {
+    color: #d9ff43;
+    font-style: normal;
+}
+
+.fh-hero-desc {
+    max-width: 480px;
+    margin: 0 0 38px;
+    color: #b7bdb0;
+    font-size: 17px;
+    line-height: 1.8;
+}
+
+.fh-fade {
+    opacity: 0;
+    animation: fh-fade 0.9s ease forwards;
+}
+
+.fh-fade-1 {
+    animation-delay: 0.45s;
+}
+
+.fh-fade-2 {
+    animation-delay: 0.65s;
+}
+
+.fh-fade-3 {
+    animation-delay: 0.85s;
+}
+
+.fh-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+}
+
+.fh-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    overflow: hidden;
+    padding: 17px 28px;
+    border-radius: 999px;
+    background: #d9ff43;
+    color: #111311;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.fh-btn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -80%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.6s ease;
+}
+
+.fh-btn:hover {
+    box-shadow: 0 12px 30px rgba(217, 255, 67, 0.28);
+    transform: translateY(-3px);
+}
+
+.fh-btn:hover::after {
+    left: 130%;
+}
+
+.fh-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 24px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    transition: border-color 0.3s, background 0.3s;
+}
+
+.fh-btn-ghost:hover {
+    border-color: #d9ff43;
+    background: rgba(217, 255, 67, 0.08);
+}
+
+.fh-btn-ghost span,
+.fh-btn span {
+    transition: transform 0.3s ease;
+}
+
+.fh-btn-ghost:hover span,
+.fh-btn:hover span {
+    transform: translateX(4px);
+}
+
+/* Petunjuk scroll */
+.fh-scroll {
+    position: absolute;
+    bottom: 34px;
+    left: 7%;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #8a9083;
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+.fh-scroll i {
+    position: relative;
+    width: 22px;
+    height: 34px;
+    border: 2px solid #5b6156;
+    border-radius: 12px;
+}
+
+.fh-scroll i::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 4px;
+    height: 7px;
+    margin-left: -2px;
+    border-radius: 2px;
+    background: #d9ff43;
+    animation: fh-wheel 1.8s ease-in-out infinite;
+}
+
+/* ---------- Pita berjalan ---------- */
+.fh-band {
+    overflow: hidden;
+    padding: 18px 0;
+    background: #d9ff43;
+    color: #111311;
+}
+
+.fh-band-track {
+    display: flex;
+    width: max-content;
+    animation: fh-marquee 32s linear infinite;
+}
+
+.fh-band-track span {
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    padding-right: 28px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    white-space: nowrap;
+}
+
+.fh-band-track span::after {
+    content: "●";
+    font-size: 10px;
+}
+
+/* ---------- About ---------- */
+.fh-about {
+    position: relative;
+    padding: 120px 7% 110px;
+    background: #f4f6ef;
+    color: #141713;
+}
+
+.fh-about-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: end;
+    gap: 60px;
+    max-width: 1100px;
+    margin: 0 auto 64px;
+}
+
+.fh-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    color: #5f7a00;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.fh-kicker::before {
+    content: "";
+    width: 26px;
+    height: 2px;
+    background: currentColor;
+}
+
+.fh-about h2 {
+    isolation: isolate;
+    margin: 0;
+    font-size: clamp(34px, 4.6vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -2px;
+}
+
+.fh-about h2 em {
+    position: relative;
+    font-style: normal;
+}
+
+.fh-about h2 em::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 6px;
+    left: 0;
+    z-index: -1;
+    height: 14px;
+    background: #d9ff43;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.4s;
+}
+
+.fh-about h2.is-in em::after {
+    transform: scaleX(1);
+}
+
+.fh-about-intro {
+    margin: 0;
+    color: #5b6156;
+    font-size: 16px;
+    line-height: 1.85;
+}
+
+.fh-values {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    max-width: 1100px;
+    margin: 0 auto 90px;
+}
+
+.fh-value {
+    position: relative;
+    overflow: hidden;
+    padding: 32px 28px;
+    border: 1px solid #e1e6d8;
+    border-radius: 24px;
+    background: #ffffff;
+    transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+}
+
+.fh-value:hover {
+    border-color: #d9ff43;
+    box-shadow: 0 24px 50px rgba(20, 23, 19, 0.08);
+    transform: translateY(-8px);
+}
+
+.fh-value b {
+    display: block;
+    margin-bottom: 18px;
+    color: #c9d2bd;
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    transition: color 0.4s;
+}
+
+.fh-value:hover b {
+    color: #9bbf00;
+}
+
+.fh-value h3 {
+    margin: 0 0 10px;
+    font-size: 21px;
+    letter-spacing: -0.5px;
+}
+
+.fh-value p {
+    margin: 0;
+    color: #6b7265;
+    font-size: 14px;
+    line-height: 1.75;
+}
+
+/* Kalimat besar yang "terisi" saat dibaca */
+.fh-statement {
+    max-width: 1000px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.fh-statement p {
+    margin: 0 0 22px;
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -1.5px;
+}
+
+.fh-statement p span {
+    color: #cfd5c7;
+    transition: color 0.4s ease;
+}
+
+.fh-statement p span.on {
+    color: #141713;
+}
+
+.fh-statement p span.on.hl {
+    color: #7fa300;
+}
+
+.fh-statement small {
+    color: #7a8173;
+    font-size: 14px;
+    font-style: italic;
+}
+
+/* ---------- Ajakan akhir ---------- */
+.fh-cta {
+    position: relative;
+    overflow: hidden;
+    padding: 120px 7%;
+    background:
+        radial-gradient(circle at 50% 120%, rgba(217, 255, 67, 0.22), transparent 55%),
+        #0d0f0c;
+    color: #ffffff;
+    text-align: center;
+}
+
+.fh-cta::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(900px, 90%);
+    height: 320px;
+    border: 2px solid rgba(255, 255, 255, 0.06);
+    transform: translate(-50%, -50%);
+}
+
+.fh-cta-inner {
+    position: relative;
+}
+
+.fh-cta h2 {
+    margin: 0 0 16px;
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -2px;
+}
+
+.fh-cta h2 em {
+    color: #d9ff43;
+    font-style: normal;
+}
+
+.fh-cta p {
+    margin: 0 0 36px;
+    color: #a3ab9a;
+    font-size: 16px;
+}
+
+.fh-cta .fh-buttons {
+    justify-content: center;
+}
+
+/* ---------- Muncul saat di-scroll (dipakai semua bagian) ---------- */
+[data-fh] {
+    opacity: 0;
+    transform: translateY(34px);
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-fh].is-in {
+    opacity: 1;
+    transform: none;
+}
+
+/* ---------- Animasi ---------- */
+@keyframes fh-rise {
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes fh-fade {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes fh-breathe {
+    0%,
+    100% {
+        opacity: 0.7;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes fh-wheel {
+    0% {
+        opacity: 0;
+        transform: translateY(0);
+    }
+
+    30% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}
+
+@keyframes fh-marquee {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+/* ---------- Tablet & HP ---------- */
+@media (max-width: 900px) {
+    .fh-hero {
+        min-height: 78vh;
+        padding: 70px 6% 110px;
+    }
+
+    .fh-hero::before {
+        background:
+            linear-gradient(180deg, rgba(5, 6, 5, 0.6) 0%, rgba(5, 6, 5, 0.85) 70%, #050605 100%);
+    }
+
+    .fh-hero-bg {
+        background-position: 70% 70%;
+    }
+
+    .fh-about {
+        padding: 90px 6% 80px;
+    }
+
+    .fh-about-top {
+        grid-template-columns: 1fr;
+        gap: 22px;
+        margin-bottom: 44px;
+    }
+
+    .fh-values {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin-bottom: 70px;
+    }
+
+    .fh-value {
+        padding: 26px 22px;
+    }
+
+    .fh-value b {
+        margin-bottom: 10px;
+        font-size: 30px;
+    }
+
+    .fh-cta {
+        padding: 90px 6%;
+    }
+}
+
+@media (max-width: 480px) {
+    .fh-hero h1 {
+        letter-spacing: -2px;
+    }
+
+    .fh-hero-desc {
+        font-size: 15px;
+    }
+
+    .fh-btn,
+    .fh-btn-ghost {
+        justify-content: center;
+        width: 100%;
+    }
+
+    .fh-band-track span {
+        font-size: 17px;
+    }
+}
+
+/* Hormati pengguna yang mematikan animasi */
+@media (prefers-reduced-motion: reduce) {
+    .fh-hero *,
+    .fh-band *,
+    .fh-about *,
+    .fh-cta *,
+    [data-fh] {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .fh-line > span,
+    .fh-fade,
+    [data-fh] {
+        opacity: 1;
+        transform: none;
+    }
+
+    .fh-statement p span {
+        color: #141713;
+    }
+}
