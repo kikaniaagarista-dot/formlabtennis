@@ -164,6 +164,15 @@ Route::middleware(['auth'])->group(function () {
 
     // Panduan & tur untuk member baru.
     Route::get('/panduan', [TourController::class, 'guide'])->name('member.guide');
+    
+    // Tantangan progres.
+    Route::get('/tantangan', [\App\Http\Controllers\Member\ChallengeController::class, 'index'])
+        ->name('member.challenges');
+
+    Route::post('/tantangan/{challenge}', [\App\Http\Controllers\Member\ChallengeController::class, 'store'])
+        ->middleware('throttle:10,60')
+        ->name('member.challenges.store');
+
     Route::post('/tour/{tour}/done', [TourController::class, 'done'])
         ->whereIn('tour', TourController::TOURS)
         ->middleware('throttle:30,1')
@@ -230,7 +239,14 @@ Route::middleware(['admin'])->group(function () {
     Route::resource('/admin/bookings', BookingController::class)
         ->only(['index', 'update', 'destroy'])
         ->names('admin.bookings');
-
+        
+    // Tantangan progres.
+    Route::get('/admin/challenges', [\App\Http\Controllers\Admin\ChallengeController::class, 'index'])->name('admin.challenges.index');
+    Route::post('/admin/challenges', [\App\Http\Controllers\Admin\ChallengeController::class, 'store'])->name('admin.challenges.store');
+    Route::patch('/admin/challenges/{challenge}/toggle', [\App\Http\Controllers\Admin\ChallengeController::class, 'toggle'])->name('admin.challenges.toggle');
+    Route::delete('/admin/challenges/{challenge}', [\App\Http\Controllers\Admin\ChallengeController::class, 'destroy'])->name('admin.challenges.destroy');
+    Route::post('/admin/challenge-submissions/{submission}/approve', [\App\Http\Controllers\Admin\ChallengeController::class, 'approve'])->name('admin.challenges.approve');
+    Route::post('/admin/challenge-submissions/{submission}/reject', [\App\Http\Controllers\Admin\ChallengeController::class, 'reject'])->name('admin.challenges.reject');
 
     Route::get('/admin/members', [MemberController::class, 'index'])
         ->name('admin.members.index');

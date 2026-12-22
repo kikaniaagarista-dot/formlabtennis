@@ -713,6 +713,11 @@
                 <i class="fa-solid fa-calendar-check"></i>
                 My Bookings
             </a>
+            
+            <a href="{{ route('member.challenges') }}">
+                <i class="fa-solid fa-trophy"></i>
+                Tantangan
+            </a>
 
             <a href="{{ route('member.guide') }}" data-tour="menu-guide">
                 <i class="fa-solid fa-circle-question"></i>

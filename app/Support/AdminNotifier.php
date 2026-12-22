@@ -165,6 +165,17 @@ class AdminNotifier
             route('admin.bookings.index')
         );
     }
+
+    /** Member minta dicek coach untuk tantangan. */
+    public static function challengeSubmitted(\App\Models\ChallengeSubmission $submission): void
+    {
+        self::send(
+            'challenge',
+            'Minta dicek: tantangan',
+            ($submission->user->name ?? 'Member') . ' minta dicek untuk "' . ($submission->challenge->title ?? 'tantangan') . '". Cek saat latihan, lalu setujui di menu Tantangan.',
+            route('admin.challenges.index')
+        );
+    }
     
     private static function send(string $type, string $title, string $message, ?string $url): void
     {

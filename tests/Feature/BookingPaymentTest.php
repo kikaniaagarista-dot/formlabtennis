@@ -1260,4 +1260,77 @@ class BookingPaymentTest extends TestCase
 
         Notification::assertNothingSent();
     }
+    
+    // ---------- Tantangan progres ----------
+
+    public function test_tantangan_minta_dicek_disetujui_dapat_voucher_pribadi(): void
+    {
+        Notification::fake();
+
+        $admin = $this->admin();
+        $member = $this->member();
+
+        $this->actingAs($admin)->post('/admin/challenges', [
+            'title' => 'Rally 20 pukulan', 'difficulty' => 'mudah', 'reward_percent' => 10, 'reward_max' => 50000,
+        ])->assertSessionHas('success');
+        $challenge = \App\Models\Challenge::first();
+
+        $this->actingAs($member)->get('/tantangan')->assertOk()->assertSee('Rally 20 pukulan');
+
+        $this->actingAs($member)->post("/tantangan/{$challenge->id}", ['note' => 'Siap dicek Sabtu'])
+            ->assertSessionHas('success');
+
+        // Tidak bisa minta dobel selagi menunggu.
+        $this->actingAs($member)->post("/tantangan/{$challenge->id}")->assertSessionHas('error');
+
+        $sub = \App\Models\ChallengeSubmission::first();
+        $this->actingAs($admin)->get('/admin/challenges')->assertOk()->assertSee('Siap dicek Sabtu');
+
+        $this->actingAs($admin)->post("/admin/challenge-submissions/{$sub->id}/approve")->assertSessionHas('success');
+
+        $sub->refresh();
+        $this->assertSame('approved', $sub->status);
+        $this->assertSame($member->id, $sub->promoCode->user_id);
+        $this->assertSame(10, (int) $sub->promoCode->value);
+        $this->assertSame(50000, (int) $sub->promoCode->max_discount);
+        Notification::assertSentTo($member, \App\Notifications\ChallengeResult::class);
+
+        // Voucher hanya bisa dipakai pemiliknya, dan tantangan tidak bisa diulang.
+        $this->assertNull($sub->promoCode->problemFor($member));
+        $this->assertNotNull($sub->promoCode->problemFor($this->member()));
+        $this->actingAs($member)->post("/tantangan/{$challenge->id}")->assertSessionHas('error');
+    }
+
+    public function test_tantangan_ditolak_member_bisa_minta_dicek_lagi(): void
+    {
+        Notification::fake();
+
+        $admin = $this->admin();
+        $member = $this->member();
+        $challenge = \App\Models\Challenge::create(['title' => 'Servis masuk 5x', 'difficulty' => 'mudah', 'reward_percent' => 5, 'reward_max' => 50000]);
+
+        $this->actingAs($member)->post("/tantangan/{$challenge->id}")->assertSessionHas('success');
+        $sub = \App\Models\ChallengeSubmission::first();
+
+        $this->actingAs($admin)->post("/admin/challenge-submissions/{$sub->id}/reject", ['admin_note' => 'Baru 3x masuk'])
+            ->assertSessionHas('success');
+
+        $this->assertSame(0, \App\Models\PromoCode::count());
+        Notification::assertSentTo($member, \App\Notifications\ChallengeResult::class);
+
+        $this->actingAs($member)->post("/tantangan/{$challenge->id}")->assertSessionHas('success');
+    }
+
+    public function test_hadiah_tantangan_dibatasi_dan_hanya_admin_yang_bisa_membuat(): void
+    {
+        $this->actingAs($this->member())->post('/admin/challenges', [
+            'title' => 'X', 'difficulty' => 'mudah', 'reward_percent' => 10, 'reward_max' => 50000,
+        ])->assertForbidden();
+
+        $this->actingAs($this->admin())->post('/admin/challenges', [
+            'title' => 'Terlalu besar', 'difficulty' => 'sulit', 'reward_percent' => 50, 'reward_max' => 500000,
+        ])->assertSessionHasErrors(['reward_percent', 'reward_max']);
+
+        $this->assertSame(0, \App\Models\Challenge::count());
+    }
 }

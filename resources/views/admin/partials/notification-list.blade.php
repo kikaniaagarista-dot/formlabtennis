@@ -7,6 +7,7 @@
         'booking_expired' => ['⏰', 'notif-gray'],
         'needs_review'    => ['⚠️', 'notif-red'],
         'below_minimum'   => ['👥', 'notif-orange'],
+        'challenge'       => ['🏆', 'notif-blue'],
     ];
 @endphp
 
