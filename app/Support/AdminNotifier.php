@@ -34,6 +34,18 @@ class AdminNotifier
         if (in_array($result, ['paid', 'paid_restored'], true)) {
             self::paymentReceived($booking, $method);
             self::memberReceipt($booking, $method);
+
+            // Beli paket 6 sesi → langsung naik ke Rally (+ voucher).
+            DB::afterCommit(function () use ($booking) {
+                try {
+                    if ($booking->user) {
+                        \App\Support\MemberLevel::sync($booking->user->fresh());
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning('Level sync failed', ['booking_id' => $booking->id, 'error' => $e->getMessage()]);
+                }
+            });
+            
         } elseif ($result === 'needs_review') {
             self::needsReview($booking);
         } elseif ($result === 'updated' && in_array($txStatus, ['deny', 'cancel', 'failure'], true)) {

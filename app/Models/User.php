@@ -28,6 +28,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'tours_done' => 'array',
+            'level_dropped_at' => 'datetime',
+            'level_warned_at' => 'datetime',
                         'password' => 'hashed',
         ];
     }

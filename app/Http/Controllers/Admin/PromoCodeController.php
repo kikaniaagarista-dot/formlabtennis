@@ -14,7 +14,8 @@ class PromoCodeController extends Controller
 {
     public function index()
     {
-        $promos = PromoCode::latest()->get()->map(function ($promo) {
+        // Voucher level (milik member tertentu) tidak ditampilkan di sini supaya daftar tetap rapi.
+        $promos = PromoCode::whereNull('user_id')->latest()->get()->map(function ($promo) {
             $promo->used = $promo->usedCount();
 
             return $promo;

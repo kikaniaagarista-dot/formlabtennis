@@ -10,9 +10,12 @@ use Illuminate\Database\Eloquent\Model;
 class PromoCode extends Model
 {
     protected $fillable = [
+        'user_id',
         'code',
         'type',
         'value',
+        'max_discount',
+        'source',
         'max_uses',
         'one_per_member',
         'starts_at',
@@ -54,6 +57,11 @@ class PromoCode extends Model
     {
         $today = now('Asia/Makassar')->toDateString();
 
+        // Voucher pribadi hanya bisa dipakai pemiliknya.
+        if ($this->user_id && $this->user_id !== $user->id) {
+            return 'Kode promo tidak ditemukan.';
+        }
+
         if (! $this->is_active) {
             return 'Kode promo sudah tidak aktif.';
         }
@@ -87,9 +95,20 @@ class PromoCode extends Model
             ? (int) $this->value
             : (int) floor($subtotal * $this->value / 100);
 
+        // Batas maksimal potongan (dipakai voucher level).
+        if ($this->max_discount) {
+            $discount = min($discount, (int) $this->max_discount);
+        }
+
         return max(0, min($discount, $subtotal - self::MIN_TOTAL));
     }
 
+    /** Pemilik voucher pribadi (null = kode promo umum). */
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+    
     /** Teks singkat, misalnya "10%" atau "Rp50.000". */
     public function label(): string
     {

@@ -35,6 +35,27 @@
         margin-top: 14px;
     }
 
+    .fl-vouchers {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+        font-size: 12.5px;
+    }
+
+    .fl-voucher {
+        padding: 6px 11px;
+        border: 1px dashed #d9ff43;
+        border-radius: 10px;
+        background: #1b2014;
+        color: #d9ff43;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
     .fl-policy a {
         color: #d9ff43;
         font-weight: 700;
@@ -151,6 +172,18 @@
                 <button type="button" class="fl-btn" id="promoBtn">Pakai</button>
             </div>
             <div class="fl-hint" id="promoMsg"></div>
+
+            @php $myVouchers = \App\Support\MemberLevel::activeVouchers(auth()->user()); @endphp
+            @if ($myVouchers->isNotEmpty())
+                <div class="fl-vouchers">
+                    <span>🎁 Voucher kamu:</span>
+                    @foreach ($myVouchers as $voucher)
+                        <button type="button" class="fl-voucher" data-code="{{ $voucher->code }}">
+                            {{ $voucher->code }} · {{ $voucher->value }}%
+                        </button>
+                    @endforeach
+                </div>
+            @endif
         </div>
 
         {{-- ================= 3. KALENDER ================= --}}
@@ -590,9 +623,11 @@ let promo = null;
 function promoDiscount(subtotal) {
     if (!promo) return 0;
 
-    const raw = promo.type === 'fixed'
+    let raw = promo.type === 'fixed'
         ? promo.value
         : Math.floor(subtotal * promo.value / 100);
+
+    if (promo.max_discount) raw = Math.min(raw, promo.max_discount);
 
     return Math.max(0, Math.min(raw, subtotal - promo.min_total));
 }
@@ -630,6 +665,13 @@ async function applyPromo() {
 }
 
 document.getElementById('promoBtn').addEventListener('click', applyPromo);
+
+// Klik voucher → langsung dipakai.
+document.querySelectorAll('.fl-voucher').forEach(btn => btn.addEventListener('click', () => {
+    promoInput.value = btn.dataset.code;
+    applyPromo();
+}));
+
 promoInput.addEventListener('keydown', e => {
     if (e.key === 'Enter') {
         e.preventDefault();

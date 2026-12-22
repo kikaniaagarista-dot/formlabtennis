@@ -1103,4 +1103,100 @@ class BookingPaymentTest extends TestCase
             ->assertSee('Rp360.000')
             ->assertSee('Rp510.000');
     }
+    
+    // ------------------------------------------------------------------
+    // 21. LEVEL MEMBER + VOUCHER
+    // ------------------------------------------------------------------
+
+    /** Buat booking lunas untuk jadwal-jadwal tertentu (hari relatif dari sekarang, negatif = sudah lewat). */
+    private function paidSessions(User $user, array $days, string $package = 'per_meeting'): Booking
+    {
+        $class = TennisClass::first() ?? $this->regularClass();
+        $schedules = collect($days)->map(fn ($d) => $this->schedule($class, 6, $d));
+
+        $booking = Booking::create([
+            'user_id' => $user->id, 'class_name' => $class->name,
+            'booking_date' => $schedules->first()->schedule_date, 'booking_time' => '08:00:00',
+            'status' => 'confirmed', 'payment_status' => 'paid', 'payment_method' => $package,
+            'total_price' => 100000, 'participants' => 1, 'total_sessions' => count($days), 'used_sessions' => 0,
+        ]);
+        $booking->schedules()->attach($schedules->pluck('id'));
+
+        return $booking;
+    }
+
+    public function test_naik_level_setelah_6_sesi_dan_dapat_voucher_pribadi(): void
+    {
+        Notification::fake();
+        $member = $this->member();
+        $this->paidSessions($member, [-10, -9, -8, -7, -6, -5]);
+
+        $this->artisan('members:sync-levels')->assertSuccessful();
+
+        $member->refresh();
+        $this->assertSame('rally', $member->level);
+        $voucher = \App\Models\PromoCode::where('user_id', $member->id)->firstOrFail();
+        $this->assertEquals(10, $voucher->value);
+        $this->assertStringStartsWith('RALLY-', $voucher->code);
+        Notification::assertSentTo($member, \App\Notifications\LevelChanged::class, fn ($n) => $n->type === 'up');
+
+        // Voucher pribadi tidak bisa dipakai member lain, dan potongannya maks. Rp100.000.
+        $this->assertNull($voucher->problemFor($member));
+        $this->assertNotNull($voucher->problemFor($this->member()));
+        $voucher->update(['value' => 25]);
+        $this->assertSame(100000, $voucher->discountFor(1000000));
+
+        $this->actingAs($member)->get('/member')->assertSee('Rally')->assertSee($voucher->code);
+    }
+
+    public function test_beli_paket_6_sesi_langsung_rally(): void
+    {
+        Notification::fake();
+        $member = $this->member();
+        $this->paidSessions($member, [2, 3, 4, 5, 6, 7], 'monthly_6');
+
+        \App\Support\MemberLevel::sync($member);
+
+        $this->assertSame('rally', $member->fresh()->level);
+    }
+
+    public function test_level_turun_setelah_14_hari_dengan_peringatan_hari_ke_7(): void
+    {
+        Notification::fake();
+        $member = $this->member();
+        $this->paidSessions($member, [-12, -11, -10, -9, -8, -2]);
+        \App\Support\MemberLevel::sync($member);
+        $this->assertSame('rally', $member->fresh()->level);
+
+        // Hari ke-7 sejak latihan terakhir → peringatan.
+        $this->travel(6)->days();
+        $this->assertSame('warned', \App\Support\MemberLevel::sync($member->fresh()));
+        Notification::assertSentTo($member, \App\Notifications\LevelChanged::class, fn ($n) => $n->type === 'warning');
+
+        // Hari ke-14 → turun satu level.
+        $this->travel(7)->days();
+        $this->assertSame('down', \App\Support\MemberLevel::sync($member->fresh()));
+        $this->assertSame('rookie', $member->fresh()->level);
+
+        // Latihan lagi (besoknya) → kembali ke Rally, TANPA voucher kedua.
+        $this->paidSessions($member, [0]);
+        $this->travel(1)->days();
+        $this->assertSame('up', \App\Support\MemberLevel::sync($member->fresh()));
+        $this->assertSame('rally', $member->fresh()->level);
+        $this->assertSame(1, \App\Models\PromoCode::where('user_id', $member->id)->count());
+    }
+
+    public function test_level_tidak_turun_kalau_masih_punya_jadwal_lunas(): void
+    {
+        Notification::fake();
+        $member = $this->member();
+        $this->paidSessions($member, [-30, -29, -28, -27, -26, -25]);
+        $this->paidSessions($member, [5]); // jadwal yang akan datang (misalnya dipindah FORMLAB)
+
+        // Latihan terakhir 25 hari lalu, tapi masih ada jadwal lunas → tidak turun / tidak diperingatkan.
+        \App\Support\MemberLevel::sync($member);
+        $this->travel(3)->days();
+        $this->assertNull(\App\Support\MemberLevel::sync($member->fresh()));
+        $this->assertSame('rally', $member->fresh()->level);
+    }
 }

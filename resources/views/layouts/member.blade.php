@@ -459,7 +459,7 @@
                         {{ $me->initials() }}
                     @endif
                 </span>
-                <span><b>{{ $me->name }}</b><small>{{ $me->role === 'admin' ? 'Administrator' : 'FORMLAB Member' }}</small></span>
+                <span><b>{{ $me->name }}</b><small>@if ($me->role === 'admin')Administrator@else{{ \App\Support\MemberLevel::info($me->level)['icon'] }} Level {{ \App\Support\MemberLevel::info($me->level)['label'] }}@endif</small></span>
             </a>
         </header>
 

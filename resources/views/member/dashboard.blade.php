@@ -802,6 +802,11 @@
             </div>
         </section>
 
+        <!-- LEVEL MEMBER -->
+        @if ($user->role === 'member')
+            <x-member-level />
+        @endif
+
         <!-- PANDUAN UNTUK MEMBER -->
         <div class="fl-help-strip" data-tour="help">
             <div>
@@ -1064,6 +1069,7 @@
     ['icon' => '👋', 'title' => 'Selamat datang di FORMLAB!', 'text' => 'Tur singkat ini menunjukkan cara booking kelas tenis. Cuma 1 menit, klik Lanjut untuk mulai.'],
     ['el' => '[data-tour=menu-classes]', 'icon' => '🎾', 'title' => 'Classes', 'text' => 'Semua kelas dan jadwal latihan ada di sini. Dari menu inilah kamu mulai booking.'],
     ['el' => '[data-tour=menu-bookings]', 'icon' => '📅', 'title' => 'My Bookings', 'text' => 'Semua booking-mu: status pembayaran, jadwal latihan, unduh bukti bayar, dan batalkan booking.'],
+    ['el' => '[data-tour=level]', 'icon' => '🏅', 'title' => 'Level kamu', 'text' => 'Makin sering latihan, makin tinggi levelmu: Rookie, Rally, Volley, Smash, sampai Ace. Setiap naik level dapat voucher diskon!'],
     ['el' => '[data-tour=stats]', 'icon' => '📊', 'title' => 'Ringkasan aktivitas', 'text' => 'Jumlah booking, yang sudah dikonfirmasi, dan yang sudah lunas terlihat di sini.'],
     ['el' => '[data-tour=profile]', 'icon' => '👤', 'title' => 'Profil Saya', 'text' => 'Klik di sini untuk mengganti nama, foto profil, dan password.'],
     ['el' => '[data-tour=menu-guide]', 'icon' => '📘', 'title' => 'Panduan', 'text' => 'Lupa caranya? Buka Panduan kapan saja, atau ulangi tur ini dari sana.'],

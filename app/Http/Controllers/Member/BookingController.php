@@ -387,6 +387,7 @@ class BookingController extends Controller
             'type'      => $promo->type,
             'value'     => (int) $promo->value,
             'min_total' => PromoCode::MIN_TOTAL,
+            'max_discount' => $promo->max_discount ? (int) $promo->max_discount : null,
             'message'   => 'Kode ' . $promo->code . ' dipakai: potongan ' . $promo->label() . '.',
         ]);
     }

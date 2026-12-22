@@ -397,6 +397,32 @@
                 Daftar tunggu ditutup sehari (H-1) sebelum jadwal dimulai.
             </div>
         </details>
+        
+        <details id="level">
+            <summary>Apa itu level member dan bagaimana cara naik level?</summary>
+            <div class="gd-answer">
+                Setiap sesi latihan yang sudah kamu jalani menaikkan levelmu:
+                <ul>
+                    @foreach (\App\Support\MemberLevel::LEVELS as $item)
+                        <li>
+                            {{ $item['icon'] }} <b>{{ $item['label'] }}</b>:
+                            {{ $item['sessions'] === 0 ? 'saat daftar akun' : $item['sessions'] . ' sesi' }}
+                            @if ($item['discount'] > 0)
+                                · hadiah <b>voucher diskon {{ $item['discount'] }}%</b>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+                Beli <b>paket 6 sesi</b> langsung membuatmu naik ke level <b>Rally</b>.
+                Voucher berlaku {{ \App\Support\MemberLevel::VOUCHER_DAYS }} hari, sekali pakai, maks. potongan
+                Rp{{ number_format(\App\Support\MemberLevel::VOUCHER_MAX_DISCOUNT, 0, ',', '.') }}, dan hanya diberikan saat pertama kali mencapai level itu.
+                <br><br>
+                Jaga levelmu dengan latihan minimal sekali setiap <b>{{ \App\Support\MemberLevel::INACTIVE_DAYS }} hari</b>.
+                Kalau lewat, level turun satu tingkat (ada email peringatan di hari ke-{{ \App\Support\MemberLevel::WARNING_DAYS }}).
+                Levelmu tidak turun selama kamu masih punya jadwal yang sudah dibayar, termasuk jadwal yang dipindah oleh FORMLAB.
+                Setelah turun, cukup latihan lagi 1x untuk kembali ke level sesuai jumlah sesimu.
+            </div>
+        </details>
 
         <details>
             <summary>Bagaimana cara memakai kode promo?</summary>

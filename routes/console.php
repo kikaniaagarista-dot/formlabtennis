@@ -27,3 +27,9 @@ Schedule::command('bookings:remind-tomorrow')
 
 // Kabari member daftar tunggu kalau ada slot kosong (dicek tiap menit).
 Schedule::command('waitlist:notify')->everyMinute()->withoutOverlapping();
+
+// Level member: naik level (+ voucher), peringatan hari ke-7, turun level (tiap hari jam 07:00 WITA).
+Schedule::command('members:sync-levels')
+    ->dailyAt('07:00')
+    ->timezone('Asia/Makassar')
+    ->withoutOverlapping();
