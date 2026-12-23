@@ -86,7 +86,7 @@
         /* MAIN */
         .main-container {
             max-width: 1100px;
-            margin: -25px auto 60px;
+            margin: 40px auto 60px;
             padding: 0 25px;
             position: relative;
         }
@@ -318,7 +318,7 @@
                         </span>
 
                         <div class="schedule-date">
-                            {{ \Carbon\Carbon::parse($schedule->schedule_date)->translatedFormat('l, d F Y') }}
+                            {{ $schedule->schedule_date->locale('id')->translatedFormat('l, d F Y') }}
                         </div>
 
                         <div class="schedule-time">
@@ -347,8 +347,9 @@
                         @endif
 
                         <a
-                            href="https://wa.me/6281999887764?text={{ urlencode('Halo Admin FORMLAB, saya ingin menanyakan booking ' . $class->name . ' pada tanggal ' . \Carbon\Carbon::parse($schedule->schedule_date)->format('d-m-Y') . ' pukul ' . substr($schedule->start_time, 0, 5) . ' - ' . substr($schedule->end_time, 0, 5) . '. Apakah jadwal ini tersedia?') }}"
+                            href="{{ \App\Support\Contact::whatsappUrl(\App\Http\Controllers\Member\BookingController::privateWhatsappText($schedule)) }}"
                             target="_blank"
+                            rel="noopener"
                             class="whatsapp-button"
                         >
                             Hubungi Admin via WhatsApp

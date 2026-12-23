@@ -61,8 +61,8 @@
     {{-- ================= FILTER KELAS ================= --}}
     <div class="fl-filter" id="filter" data-tour="filter" >
         <button type="button" class="on" data-class="">Semua kelas</button>
-        @foreach($classes->where('type', 'regular')->whereIn('id', $classesWithSchedule) as $class)
-            <button type="button" data-class="{{ $class->id }}"><i style="background:{{ $class->color }}"></i>{{ $class->name }}</button>
+        @foreach($classes->whereIn('id', $classesWithSchedule) as $class)
+            <button type="button" data-class="{{ $class->id }}"><i style="background:{{ $class->type === 'private' ? '#a78bfa' : $class->color }}"></i>{{ $class->name }}</button>
         @endforeach
     </div>
 
@@ -154,7 +154,7 @@
                 </div>
             </div>
 
-            <div class="fl-cap">
+            <div class="fl-cap" id="dCap">
                 <div class="fl-ring" id="dRing"><span id="dRingText"></span></div>
                 <div>
                     <b id="dLeft"></b>
@@ -166,8 +166,7 @@
             <div class="fl-note" id="dNote"></div>
 
             <a class="fl-btn fl-btn-lime fl-cta" id="dBook">Book jadwal ini →</a>
-            <p class="fl-hint" style="text-align:center">Di halaman berikutnya kamu bisa pilih paket (per meeting / 4 / 6 sesi) dan jumlah peserta.</p>
-        </div>
+            <p class="fl-hint" style="text-align:center" id="dHint">Di halaman berikutnya kamu bisa pilih paket (per meeting / 4 / 6 sesi) dan jumlah peserta.</p>
     </div>
 </div>
 @endsection
@@ -226,7 +225,7 @@ function renderCalendar() {
         if (items.length) {
             html += `<span class="fl-badge">${items.length}</span>`;
             html += '<div class="fl-pills">' + items.slice(0, 2).map(s =>
-                `<div class="fl-pill" style="background:${s.color}26;color:${s.color};border-color:${s.color}"><b>${s.start}</b> ${esc(s.class)}</div>`
+                `<div class="fl-pill" style="background:${s.color}26;color:${s.color};border-color:${s.color}"><b>${s.start}</b> ${s.private ? '🔒 ' : ''}${esc(s.class)}</div>`
             ).join('') + (items.length > 2 ? `<div class="fl-more">+${items.length - 2} lagi</div>` : '') + '</div>';
             html += '<div class="fl-dots">' + items.map(s => `<i style="background:${s.color}"></i>`).join('') + '</div>';
         }
@@ -256,12 +255,13 @@ function showDay(date) {
 
     document.getElementById('sideList').innerHTML = items.length
         ? items.map(s => {
-            const chip = s.remaining <= 0 ? ['PENUH', '#3a1d1f', '#ff8f8f'] : [s.remaining + ' SLOT', s.color + '33', s.color];
+            const chip = s.private ? ['🔒 PRIVAT', s.color + '33', s.color]
+                : (s.remaining <= 0 ? ['PENUH', '#3a1d1f', '#ff8f8f'] : [s.remaining + ' SLOT', s.color + '33', s.color]);
             const pct = Math.min(100, Math.round((s.capacity - s.remaining) / s.capacity * 100));
             return `<button type="button" class="fl-sess" style="border-left:5px solid ${s.color}" data-id="${s.id}">
                 <div class="fl-sess-top"><span>${esc(s.class)}</span><span class="fl-chip" style="background:${chip[1]};color:${chip[2]}">${chip[0]}</span></div>
                 <div class="fl-meta">⏰ ${s.start}–${s.end} · 📍 ${esc(s.location)}</div>
-                <div class="fl-bar"><span style="width:${pct}%;background:${s.color}"></span></div>
+                ${s.private ? '' : `<div class="fl-bar"><span style="width:${pct}%;background:${s.color}"></span></div>`}
             </button>`;
         }).join('')
         : '<div class="fl-empty">Belum ada jadwal di tanggal ini.</div>';
@@ -303,7 +303,24 @@ function showDetail(id) {
     note.textContent = s.note ? '📝 ' + s.note : '';
 
     const book = document.getElementById('dBook');
-    if (s.remaining > 0) {
+    const cap = document.getElementById('dCap');
+    const hint = document.getElementById('dHint');
+    document.getElementById('dTag').textContent = s.private ? '🔒 Jadwal privat' : 'Jadwal latihan';
+    cap.style.display = s.private ? 'none' : '';
+    book.removeAttribute('target');
+    book.removeAttribute('rel');
+
+    if (s.private) {
+        // Kelas privat: booking lewat WhatsApp admin (bukan bayar di website).
+        book.href = s.book_url;
+        book.target = '_blank';
+        book.rel = 'noopener';
+        book.textContent = '💬 Hubungi Admin via WhatsApp';
+        book.style.pointerEvents = '';
+        book.style.opacity = '';
+        hint.textContent = 'Kelas privat dipesan langsung lewat admin. Pesan WhatsApp sudah terisi tanggal & jamnya.';
+    } else if (s.remaining > 0) {
+        hint.textContent = 'Di halaman berikutnya kamu bisa pilih paket (per meeting / 4 / 6 sesi) dan jumlah peserta.';
         book.href = s.book_url;
         book.textContent = 'Book jadwal ini →';
         book.removeAttribute('aria-disabled');
@@ -311,6 +328,7 @@ function showDetail(id) {
         book.style.opacity = '';
     } else {
         // Penuh → arahkan ke daftar tunggu di halaman booking.
+        hint.textContent = 'Di halaman berikutnya kamu bisa pilih paket (per meeting / 4 / 6 sesi) dan jumlah peserta.';
         book.href = s.book_url;
         book.textContent = '🔔 Penuh · Gabung daftar tunggu →'
             + (s.waitCount > 0 ? ' (' + s.waitCount + ' menunggu)' : '');

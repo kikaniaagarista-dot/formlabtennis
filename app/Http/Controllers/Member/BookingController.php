@@ -66,6 +66,33 @@ class BookingController extends Controller
         // Jumlah orang yang menunggu per kelas (untuk kartu kelas).
         $classWaitCounts = $calendarData->groupBy('class_id')->map(fn ($items) => $items->sum('waitCount'));
 
+        // Jadwal kelas privat ikut tampil di kalender (booking tetap lewat WhatsApp admin).
+        $privateIds = $classes->where('type', 'private')->pluck('id');
+
+        $privateData = $privateIds->isEmpty() ? collect() : $this->privateSchedules($privateIds->all())
+            ->map(fn (ClassSchedule $schedule) => [
+                'id'        => $schedule->id,
+                'date'      => $schedule->schedule_date->format('Y-m-d'),
+                'start'     => substr($schedule->start_time, 0, 5),
+                'end'       => substr($schedule->end_time, 0, 5),
+                'waitCount' => 0,
+                'class_id'  => $schedule->class_id,
+                'class'     => $schedule->tennisClass->name ?? '-',
+                'color'     => '#a78bfa',
+                'price'     => (int) ($schedule->tennisClass->price ?? 0),
+                'location'  => $schedule->location->name ?? '-',
+                'maps'      => $schedule->location->google_maps_link ?? null,
+                'capacity'  => (int) $schedule->capacity,
+                'remaining' => (int) $schedule->capacity,
+                'note'      => $schedule->note,
+                'private'   => true,
+                'book_url'  => \App\Support\Contact::whatsappUrl(self::privateWhatsappText($schedule)),
+            ]);
+
+        $calendarData = $calendarData->concat($privateData)
+            ->sortBy(fn ($item) => $item['date'] . ' ' . $item['start'])
+            ->values();
+
         return view('member.classes', compact('classes', 'calendarData', 'today', 'classWaitCounts'));
     }
 
@@ -332,6 +359,17 @@ class BookingController extends Controller
             ->where('type', 'private')
             ->findOrFail($id);
 
+        $schedules = $this->privateSchedules([$class->id]);
+
+        return view('member.private-booking', compact('class', 'schedules'));
+    }
+
+    /**
+     * Jadwal kelas privat yang masih tersedia, tidak termasuk yang bentrok jam dengan kelas regular.
+     * Dipakai oleh halaman privat dan kalender Classes (aturannya sama persis).
+     */
+    private function privateSchedules(array $classIds)
+    {
         $regularSchedules = ClassSchedule::whereHas('tennisClass', function ($query) {
             $query->where('type', 'regular');
         })
@@ -339,8 +377,8 @@ class BookingController extends Controller
         ->whereDate('schedule_date', '>=', today('Asia/Makassar'))
         ->get();
 
-        $schedules = ClassSchedule::with('location')
-            ->where('class_id', $class->id)
+        return ClassSchedule::with(['location', 'tennisClass'])
+            ->whereIn('class_id', $classIds)
             ->whereDate('schedule_date', '>=', today('Asia/Makassar'))
             ->where('is_available', true)
             ->orderBy('schedule_date')
@@ -364,9 +402,17 @@ class BookingController extends Controller
                 }
 
                 return true;
-            });
+            })
+            ->values();
+    }
 
-        return view('member.private-booking', compact('class', 'schedules'));
+    /** Isi pesan WhatsApp untuk menanyakan jadwal privat. */
+    public static function privateWhatsappText(ClassSchedule $schedule): string
+    {
+        return 'Halo Admin FORMLAB, saya ingin menanyakan booking ' . ($schedule->tennisClass->name ?? 'kelas privat')
+            . ' pada ' . $schedule->schedule_date->locale('id')->translatedFormat('l, d F Y')
+            . ' pukul ' . substr($schedule->start_time, 0, 5) . ' - ' . substr($schedule->end_time, 0, 5)
+            . ' WITA. Apakah jadwal ini tersedia?';
     }
 
     /**
