@@ -18,7 +18,15 @@ class ExpireUnpaidBookings extends Command
     {
         $expiredBookings = Booking::where('status', 'pending')
             ->where('payment_status', 'unpaid')
-            ->where('created_at', '<=', now()->subMinutes(15))
+            ->where(function ($query) {
+                // Booking biasa: 15 menit sejak dibuat.
+                $query->where(function ($q) {
+                    $q->whereNull('hold_until')
+                        ->where('created_at', '<=', now()->subMinutes(15));
+                })
+                // Booking privat lewat chat admin: sampai batas tahan slot.
+                ->orWhere('hold_until', '<=', now());
+            })
             ->get();
 
         foreach ($expiredBookings as $booking) {

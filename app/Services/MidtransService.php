@@ -32,7 +32,7 @@ class MidtransService
      */
     public function bookingDeadline(Booking $booking): Carbon
     {
-        return $booking->created_at->copy()->addMinutes(self::PAYMENT_WINDOW_MINUTES);
+        return $booking->paymentDeadline();
     }
 
     /**

@@ -73,6 +73,24 @@
             left: 245px;
         }
     }
+
+    /* Kelas privat: tombol ambil slot & chat admin */
+    .fl-sumbar .fl-btn.fl-wa {
+        background: #133322;
+        border: 1px solid #25d366;
+        color: #7ef0a8;
+    }
+
+    .fl-sumbar .fl-btn.fl-wa:disabled {
+        opacity: 0.45;
+    }
+
+    .fl-hold-note {
+        margin: 10px 0 0;
+        color: #c4b5fd;
+        font-size: 12.5px;
+        line-height: 1.5;
+    }
 </style>
 @endpush
 
@@ -237,6 +255,13 @@
             (pindah jadwal / refund paling lambat {{ config('formlab.cancel_hours') }} jam sebelum latihan).
         </p>
 
+        @if ($class->type === 'private')
+            <p class="fl-hint fl-hold-note">
+                🔒 Kelas privat: mau tanya admin dulu? Pilih jadwal lalu tekan <b>Ambil slot &amp; chat admin</b>.
+                Slot ditahan {{ (int) config('formlab.private_hold_minutes', 60) }} menit dan bisa kamu batalkan dari My Bookings.
+            </p>
+        @endif
+
         {{-- ================= BAR RINGKASAN BAWAH ================= --}}
         <div class="fl-sumbar" data-tour="summary">
             <div class="fl-sumbar-in">
@@ -249,6 +274,10 @@
                     <small>Total</small>
                     <b id="sumTotal">Rp0</b>
                 </div>
+                @if ($class->type === 'private')
+                    {{-- Kelas privat: boleh ambil slot dulu lalu chat admin (slot ditahan sementara) --}}
+                    <button type="submit" name="via_admin" value="1" class="fl-btn fl-wa" id="holdBtn" disabled>💬 Ambil slot & chat admin</button>
+                @endif
                 <button type="submit" class="fl-btn fl-btn-lime" id="submitBtn" disabled>Lanjut ke Pembayaran →</button>
             </div>
         </div>
@@ -598,6 +627,8 @@ function update() {
     }));
 
     document.getElementById('submitBtn').disabled = count !== needed();
+    const holdBtn = document.getElementById('holdBtn');
+    if (holdBtn) holdBtn.disabled = count !== needed();
 
     renderCalendar();
     if (selectedDate) renderSide(selectedDate);

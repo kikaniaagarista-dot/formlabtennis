@@ -27,19 +27,22 @@ class BookingController extends Controller
 
         $today = now('Asia/Makassar')->startOfDay();
 
-        // Jadwal kelas regular yang masih akan datang (kelas privat punya halaman sendiri).
+        // Jadwal semua kelas (regular & privat) yang masih akan datang.
         $schedules = ClassSchedule::with(['location', 'tennisClass'])
             ->withSum([
                 'bookingsMany as booked_participants' => function ($query) {
                     $query->where('bookings.status', '!=', 'cancelled');
                 }
             ], 'participants')
-            ->whereIn('class_id', $classes->where('type', 'regular')->pluck('id'))
+            ->whereIn('class_id', $classes->pluck('id'))
             ->where('is_available', true)
             ->whereDate('schedule_date', '>=', $today->toDateString())
             ->orderBy('schedule_date')
             ->orderBy('start_time')
             ->get();
+
+        // Jadwal privat yang bentrok jam dengan kelas regular tidak ditawarkan.
+        $schedules = $this->withoutPrivateClashes($schedules);
 
         // Daftar tunggu: slot yang ditahan untuk orang lain & jumlah yang menunggu.
         $held = Waitlist::heldMap($schedules->pluck('id'), Auth::id());
@@ -60,38 +63,12 @@ class BookingController extends Controller
             'capacity'  => (int) $schedule->capacity,
             'remaining' => max(0, (int) $schedule->capacity - (int) $schedule->booked_participants - ($held[$schedule->id] ?? 0)),
             'note'      => $schedule->note,
+            'private'   => ($schedule->tennisClass->type ?? null) === 'private',
             'book_url'  => route('member.booking.create', $schedule->class_id) . '?schedule=' . $schedule->id,
         ])->values();
 
         // Jumlah orang yang menunggu per kelas (untuk kartu kelas).
         $classWaitCounts = $calendarData->groupBy('class_id')->map(fn ($items) => $items->sum('waitCount'));
-
-        // Jadwal kelas privat ikut tampil di kalender (booking tetap lewat WhatsApp admin).
-        $privateIds = $classes->where('type', 'private')->pluck('id');
-
-        $privateData = $privateIds->isEmpty() ? collect() : $this->privateSchedules($privateIds->all())
-            ->map(fn (ClassSchedule $schedule) => [
-                'id'        => $schedule->id,
-                'date'      => $schedule->schedule_date->format('Y-m-d'),
-                'start'     => substr($schedule->start_time, 0, 5),
-                'end'       => substr($schedule->end_time, 0, 5),
-                'waitCount' => 0,
-                'class_id'  => $schedule->class_id,
-                'class'     => $schedule->tennisClass->name ?? '-',
-                'color'     => '#a78bfa',
-                'price'     => (int) ($schedule->tennisClass->price ?? 0),
-                'location'  => $schedule->location->name ?? '-',
-                'maps'      => $schedule->location->google_maps_link ?? null,
-                'capacity'  => (int) $schedule->capacity,
-                'remaining' => (int) $schedule->capacity,
-                'note'      => $schedule->note,
-                'private'   => true,
-                'book_url'  => \App\Support\Contact::whatsappUrl(self::privateWhatsappText($schedule)),
-            ]);
-
-        $calendarData = $calendarData->concat($privateData)
-            ->sortBy(fn ($item) => $item['date'] . ' ' . $item['start'])
-            ->values();
 
         return view('member.classes', compact('classes', 'calendarData', 'today', 'classWaitCounts'));
     }
@@ -102,7 +79,7 @@ class BookingController extends Controller
 
         $today = now('Asia/Makassar')->startOfDay();
 
-        $schedules = ClassSchedule::with('location')
+        $schedules = ClassSchedule::with(['location', 'tennisClass'])
             ->withSum([
                 'bookingsMany as booked_participants' => function ($query) {
                     $query->where('bookings.status', '!=', 'cancelled');
@@ -114,6 +91,9 @@ class BookingController extends Controller
             ->orderBy('schedule_date')
             ->orderBy('start_time')
             ->get();
+
+        // Kelas privat: jadwal yang bentrok jam dengan kelas regular tidak ditawarkan.
+        $schedules = $this->withoutPrivateClashes($schedules);
 
         // Daftar tunggu: antreanku, slot yang ditahan untuk orang lain, jumlah yang menunggu.
         $myWaitlist = Waitlist::where('user_id', Auth::id())
@@ -160,9 +140,14 @@ class BookingController extends Controller
     {
         $class = TennisClass::where('is_active', true)->findOrFail($id);
 
-        if ($class->type !== 'regular') {
+        if (! in_array($class->type, ['regular', 'private'], true)) {
             abort(404);
         }
+
+        $isPrivate = $class->type === 'private';
+
+        // "Ambil slot & chat admin" hanya untuk kelas privat.
+        $viaAdmin = $isPrivate && $request->boolean('via_admin');
 
         // Pembayaran sedang dinonaktifkan admin: booking baru ditahan dulu,
         // supaya tidak ada booking yang tidak bisa dibayar lalu hangus.
@@ -190,6 +175,17 @@ class BookingController extends Controller
             'schedule_ids.*' => 'required|integer|distinct|exists:class_schedules,id',
             'participants' => 'required|integer|min:1',
         ]);
+
+        // Kelas privat: jadwal yang bentrok jam dengan kelas regular tidak boleh dibooking.
+        if ($isPrivate) {
+            $picked = ClassSchedule::with('tennisClass')->whereIn('id', $validated['schedule_ids'])->get();
+
+            if ($this->withoutPrivateClashes($picked)->count() !== $picked->count()) {
+                return back()
+                    ->withErrors(['schedule_ids' => 'Ada jadwal privat yang tidak tersedia. Silakan pilih jadwal lain.'])
+                    ->withInput();
+            }
+        }
 
         // Harga dihitung dari harga kelas yang diatur admin (lihat TennisClass::packagePrice).
         $packageConfig = TennisClass::PACKAGES[$validated['payment_method']];
@@ -229,7 +225,8 @@ class BookingController extends Controller
             $sessions,
             $participants,
             $totalPrice,
-            $promo
+            $promo,
+            $viaAdmin
         ) {
             // Kunci kode promo supaya kuota terakhir tidak dipakai dua orang sekaligus.
             $discount = 0;
@@ -299,6 +296,9 @@ class BookingController extends Controller
                 'total_sessions' => $sessions,
                 'used_sessions' => 0,
                 'participants' => $participants,
+                'hold_until' => $viaAdmin
+                    ? now()->addMinutes((int) config('formlab.private_hold_minutes', 60))
+                    : null,
             ]);
 
             $booking->schedules()->attach($schedules->pluck('id'));
@@ -313,6 +313,15 @@ class BookingController extends Controller
 
         // Kabari admin ada booking baru.
         AdminNotifier::newBooking($booking);
+
+        // Privat lewat chat admin: slot sudah diambil, lanjut chat dari My Bookings.
+        if ($viaAdmin) {
+            return redirect()
+                ->route('member.bookings.index')
+                ->with('success', 'Slot privat kamu sudah diambil dan ditahan sampai '
+                    . $booking->hold_until->timezone('Asia/Makassar')->format('H:i')
+                    . ' WITA. Lanjut chat admin lewat tombol WhatsApp di bawah.');
+        }
 
         return redirect()->route('member.booking.payment', $booking->id);
     }
@@ -353,23 +362,24 @@ class BookingController extends Controller
         return view('member.my-bookings', compact('bookings', 'stats'));
     }
 
+    /** Alamat lama halaman privat: sekarang kelas privat dibooking seperti kelas regular. */
     public function private($id)
     {
-        $class = TennisClass::where('is_active', true)
-            ->where('type', 'private')
-            ->findOrFail($id);
-
-        $schedules = $this->privateSchedules([$class->id]);
-
-        return view('member.private-booking', compact('class', 'schedules'));
+        return redirect()->route('member.booking.create', $id);
     }
 
     /**
-     * Jadwal kelas privat yang masih tersedia, tidak termasuk yang bentrok jam dengan kelas regular.
-     * Dipakai oleh halaman privat dan kalender Classes (aturannya sama persis).
+     * Buang jadwal privat yang jamnya bentrok dengan jadwal kelas regular
+     * (lapangan & coach sedang dipakai kelas regular). Jadwal regular tidak disentuh.
      */
-    private function privateSchedules(array $classIds)
+    private function withoutPrivateClashes($schedules)
     {
+        $private = $schedules->filter(fn ($schedule) => ($schedule->tennisClass->type ?? null) === 'private');
+
+        if ($private->isEmpty()) {
+            return $schedules->values();
+        }
+
         $regularSchedules = ClassSchedule::whereHas('tennisClass', function ($query) {
             $query->where('type', 'regular');
         })
@@ -377,42 +387,38 @@ class BookingController extends Controller
         ->whereDate('schedule_date', '>=', today('Asia/Makassar'))
         ->get();
 
-        return ClassSchedule::with(['location', 'tennisClass'])
-            ->whereIn('class_id', $classIds)
-            ->whereDate('schedule_date', '>=', today('Asia/Makassar'))
-            ->where('is_available', true)
-            ->orderBy('schedule_date')
-            ->orderBy('start_time')
-            ->get()
-            ->filter(function ($privateSchedule) use ($regularSchedules) {
+        return $schedules->reject(function ($schedule) use ($regularSchedules) {
+            if (($schedule->tennisClass->type ?? null) !== 'private') {
+                return false;
+            }
 
-                foreach ($regularSchedules as $regularSchedule) {
-
-                    if (
-                        $privateSchedule->schedule_date->format('Y-m-d') ===
-                        $regularSchedule->schedule_date->format('Y-m-d')
-                    ) {
-                        if (
-                            $privateSchedule->start_time < $regularSchedule->end_time &&
-                            $privateSchedule->end_time > $regularSchedule->start_time
-                        ) {
-                            return false;
-                        }
-                    }
+            foreach ($regularSchedules as $regularSchedule) {
+                if (
+                    $schedule->schedule_date->format('Y-m-d') === $regularSchedule->schedule_date->format('Y-m-d')
+                    && $schedule->start_time < $regularSchedule->end_time
+                    && $schedule->end_time > $regularSchedule->start_time
+                ) {
+                    return true;
                 }
+            }
 
-                return true;
-            })
-            ->values();
+            return false;
+        })->values();
     }
 
-    /** Isi pesan WhatsApp untuk menanyakan jadwal privat. */
-    public static function privateWhatsappText(ClassSchedule $schedule): string
+    /** Isi pesan WhatsApp untuk booking privat yang slotnya sedang ditahan. */
+    public static function privateWhatsappText(Booking $booking): string
     {
-        return 'Halo Admin FORMLAB, saya ingin menanyakan booking ' . ($schedule->tennisClass->name ?? 'kelas privat')
-            . ' pada ' . $schedule->schedule_date->locale('id')->translatedFormat('l, d F Y')
-            . ' pukul ' . substr($schedule->start_time, 0, 5) . ' - ' . substr($schedule->end_time, 0, 5)
-            . ' WITA. Apakah jadwal ini tersedia?';
+        $sessions = $booking->schedules->sortBy(fn ($s) => $s->schedule_date->format('Y-m-d') . $s->start_time);
+        $schedule = $sessions->first();
+
+        return 'Halo Admin FORMLAB, saya sudah mengambil slot ' . $booking->class_name
+            . ' (Booking #' . $booking->id . ')'
+            . ($schedule ? ' mulai ' . $schedule->schedule_date->locale('id')->translatedFormat('l, d F Y')
+                . ' pukul ' . substr($schedule->start_time, 0, 5) . '-' . substr($schedule->end_time, 0, 5) . ' WITA' : '')
+            . ($sessions->count() > 1 ? ' (' . $sessions->count() . ' sesi)' : '')
+            . ', ' . ($booking->participants ?? 1) . ' orang, total Rp' . number_format($booking->total_price, 0, ',', '.')
+            . '. Mohon konfirmasinya ya.';
     }
 
     /**

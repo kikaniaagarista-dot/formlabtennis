@@ -24,4 +24,8 @@ return [
 
     // Dicek sekian jam sebelum latihan dimulai (H-1).
     'min_check_hours' => 24,
+    
+    // Kelas privat lewat "Ambil slot & chat admin": slot ditahan selama ini (menit)
+    // sebelum dilepas otomatis kalau belum dibayar.
+    'private_hold_minutes' => 60,
 ];

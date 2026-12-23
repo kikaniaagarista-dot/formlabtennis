@@ -4,6 +4,9 @@
 @section('subtitle', 'Lihat, cari, dan pantau semua booking kelas tenis kamu')
 
 @section('content')
+    @if (session('success'))
+        <div class="m-alert ok">{{ session('success') }}</div>
+    @endif
 @php
     $statusInfo = [
         'pending'   => ['Menunggu', 'fa-hourglass-half', 'amber'],
@@ -111,7 +114,27 @@
             <p class="mb-empty-sessions">Belum ada jadwal pertemuan.</p>
         @endif
 
-        @if ($booking->payment_status !== 'paid' && $booking->status === 'pending')
+        @if ($booking->isHeldForAdmin())
+            {{-- Kelas privat: slot ditahan sambil chat admin --}}
+            <div class="mb-actions mb-hold">
+                <span>
+                    <i class="fa-solid fa-lock"></i>
+                    Slot ditahan sampai <b>{{ $booking->hold_until->timezone('Asia/Makassar')->format('H:i') }} WITA</b>.
+                    Chat admin, lalu bayar sebelum waktu habis. Tidak jadi? Batalkan supaya slot kembali.
+                </span>
+                <div class="mb-btns">
+                    <a href="{{ \App\Support\Contact::whatsappUrl(\App\Http\Controllers\Member\BookingController::privateWhatsappText($booking)) }}"
+                       class="m-btn mb-wa" target="_blank" rel="noopener">
+                        <i class="fa-brands fa-whatsapp"></i> Chat admin
+                    </a>
+                    <a href="{{ route('member.booking.payment', $booking->id) }}" class="m-btn lime">Bayar <i class="fa-solid fa-arrow-right"></i></a>
+                    <form method="POST" action="{{ route('member.booking.cancel', $booking->id) }}" data-confirm="Batalkan booking ini? Slot akan dilepas.">
+                        @csrf
+                        <button type="submit" class="m-btn"><i class="fa-solid fa-xmark"></i> Batal</button>
+                    </form>
+                </div>
+            </div>
+        @elseif ($booking->payment_status !== 'paid' && $booking->status === 'pending')
             <div class="mb-actions">
                 <span><i class="fa-solid fa-circle-info"></i> Selesaikan pembayaran supaya slot kamu tidak dilepas.</span>
                 <a href="{{ route('member.booking.payment', $booking->id) }}" class="m-btn lime">Bayar sekarang <i class="fa-solid fa-arrow-right"></i></a>
@@ -548,6 +571,27 @@
 
     .mb-wa i {
         font-size: 15px;
+    }
+    
+    .mb-hold {
+        padding: 14px;
+        border: 1px solid #3b3557;
+        border-radius: 12px;
+        background: #1a1824;
+    }
+
+    .mb-hold span {
+        flex: 1 1 260px;
+        color: #c4b5fd;
+        line-height: 1.5;
+    }
+
+    .mb-hold span b {
+        color: #ffffff;
+    }
+
+    .mb-hold form {
+        margin: 0;
     }
 
     .mb-policy {

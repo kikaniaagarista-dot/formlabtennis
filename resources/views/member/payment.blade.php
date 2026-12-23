@@ -770,12 +770,16 @@
 
         @if($booking->status === 'pending' && $booking->payment_status === 'unpaid')
             <div class="payment-timer" id="paymentTimer"
-                data-expiry="{{ $booking->created_at->copy()->addMinutes(15)->toIso8601String() }}">
+                data-expiry="{{ $booking->paymentDeadline()->toIso8601String() }}">
 
                 <h3>Complete Your Payment Before Time Runs Out</h3>
-                <p>Please complete your payment within 15 minutes.</p>
+                @if ($booking->hold_until)
+                    <p>Slot kamu ditahan sampai {{ $booking->hold_until->timezone('Asia/Makassar')->format('H:i') }} WITA. Selesaikan pembayaran sebelum waktu habis.</p>
+                @else
+                    <p>Please complete your payment within 15 minutes.</p>
+                @endif
 
-                <div class="timer-countdown" id="countdown">15:00</div>
+                <div class="timer-countdown" id="countdown">--:--</div>
             </div>
         @endif
 

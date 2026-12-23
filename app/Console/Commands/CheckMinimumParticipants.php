@@ -34,6 +34,8 @@ class CheckMinimumParticipants extends Command
                     ->where('bookings.payment_status', 'paid')
                     ->with('user');
             }])
+            // Kelas privat tidak punya minimal peserta.
+            ->whereHas('tennisClass', fn ($query) => $query->where('type', '!=', 'private'))
             ->whereDate('schedule_date', '>=', $now->toDateString())
             ->whereDate('schedule_date', '<=', $limit->toDateString())
             ->get();
