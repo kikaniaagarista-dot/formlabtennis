@@ -704,7 +704,6 @@
         transform: rotateX(-3deg) rotateY(8deg);
     }
 }
-
 /* Hormati pengguna yang mematikan animasi */
 @media (prefers-reduced-motion: reduce) {
     .hc *,
@@ -717,5 +716,26 @@
     .hc [data-reveal] {
         opacity: 1;
         transform: none;
+    }
+}
+
+/* ---------- HP: teks coach rata tengah supaya serasi dengan judul ---------- */
+@media (max-width: 900px) {
+    .hc-info {
+        text-align: center;
+    }
+
+    .hc-desc {
+        margin-right: auto;
+        margin-left: auto;
+    }
+
+    .hc-stat {
+        text-align: center;
+    }
+
+    .hc-award {
+        flex-direction: column;
+        text-align: center;
     }
 }

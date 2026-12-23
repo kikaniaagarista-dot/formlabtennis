@@ -734,8 +734,32 @@
         opacity: 1;
         transform: none;
     }
-
     .fh-statement p span {
         color: #141713;
+    }
+}
+
+/* ---------- Label "Form your journey" di bagian akhir: kotak pil di tengah ---------- */
+.fh-cta .fh-kicker {
+    justify-content: center;
+    margin-bottom: 22px;
+    padding: 9px 18px;
+    border: 1px solid rgba(217, 255, 67, 0.4);
+    border-radius: 999px;
+    background: rgba(217, 255, 67, 0.08);
+    text-align: center;
+}
+
+.fh-cta .fh-kicker::before {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .fh-cta .fh-kicker {
+        max-width: 100%;
+        padding: 8px 14px;
+        font-size: 9.5px;
+        letter-spacing: 1.5px;
+        line-height: 1.5;
     }
 }
