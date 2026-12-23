@@ -580,22 +580,140 @@
 }
 
 @media (max-width: 480px) {
+    .fh-hero {
+        padding: 56px 6% 96px;
+    }
+
+    .fh-label {
+        gap: 8px;
+        margin-bottom: 18px;
+        font-size: 10px;
+        letter-spacing: 2.5px;
+    }
+
+    .fh-label::before {
+        width: 20px;
+    }
+
     .fh-hero h1 {
+        margin-bottom: 18px;
         letter-spacing: -2px;
     }
 
     .fh-hero-desc {
+        margin-bottom: 28px;
         font-size: 15px;
+        line-height: 1.65;
+    }
+
+    .fh-buttons {
+        gap: 12px;
     }
 
     .fh-btn,
     .fh-btn-ghost {
         justify-content: center;
         width: 100%;
+        padding-top: 15px;
+        padding-bottom: 15px;
+    }
+
+    .fh-scroll {
+        bottom: 26px;
+    }
+
+    .fh-band {
+        padding: 14px 0;
     }
 
     .fh-band-track span {
-        font-size: 17px;
+        gap: 20px;
+        padding-right: 20px;
+        font-size: 16px;
+    }
+
+    .fh-about {
+        padding: 64px 6% 64px;
+    }
+
+    .fh-about-top {
+        gap: 16px;
+        margin-bottom: 32px;
+    }
+
+    .fh-kicker {
+        margin-bottom: 12px;
+        font-size: 11px;
+        letter-spacing: 2.5px;
+    }
+
+    .fh-about-intro {
+        font-size: 15px;
+        line-height: 1.7;
+    }
+
+    .fh-values {
+        gap: 12px;
+        margin-bottom: 52px;
+    }
+
+    .fh-value {
+        padding: 22px 20px;
+        border-radius: 20px;
+    }
+
+    .fh-value b {
+        margin-bottom: 6px;
+        font-size: 26px;
+    }
+
+    .fh-value h3 {
+        margin-bottom: 6px;
+        font-size: 19px;
+    }
+
+    .fh-value p {
+        line-height: 1.65;
+    }
+
+    .fh-statement p {
+        margin-bottom: 16px;
+        font-size: 27px;
+        letter-spacing: -1px;
+    }
+
+    .fh-statement small {
+        display: block;
+        line-height: 1.6;
+    }
+
+    .fh-cta {
+        padding: 72px 6%;
+    }
+
+    .fh-cta::before {
+        display: none;
+    }
+
+    .fh-cta .fh-kicker {
+        justify-content: center;
+        font-size: 10px;
+        letter-spacing: 2px;
+        line-height: 1.6;
+    }
+
+    .fh-cta .fh-kicker::before {
+        display: none;
+    }
+
+    .fh-cta h2 {
+        margin-bottom: 12px;
+    }
+
+    .fh-cta p {
+        margin-bottom: 28px;
+        font-size: 15px;
+        line-height: 1.6;
     }
 }
 

@@ -562,12 +562,45 @@
 }
 
 @media (max-width: 480px) {
+    .hc {
+        padding: 64px 6% 72px;
+    }
+
+    .hc::before {
+        display: none;
+    }
+
+    .hc-heading {
+        margin-bottom: 48px;
+    }
+
     .hc-heading h2 {
         font-size: 32px;
     }
 
+    .hc-heading p {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .hc-grid {
+        gap: 44px;
+    }
+
+    .hc-info h3 {
+        margin-bottom: 12px;
+        font-size: 28px;
+    }
+
+    .hc-desc {
+        margin-bottom: 26px;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+
     .hc-stats {
         gap: 8px;
+        margin-bottom: 24px;
     }
 
     .hc-stat {
@@ -578,9 +611,18 @@
         font-size: 24px;
     }
 
+    .hc-stat small {
+        font-size: 11px;
+    }
+
     .hc-award {
         gap: 14px;
+        margin-bottom: 26px;
         padding: 18px;
+    }
+
+    .hc-award b {
+        font-size: 19px;
     }
 
     .hc-trophy {
@@ -589,8 +631,20 @@
         font-size: 24px;
     }
 
-    .hc::before {
-        background: none;
+    .hc-timeline {
+        margin-bottom: 24px;
+    }
+
+    .hc-timeline li {
+        font-size: 11px;
+    }
+
+    .hc-timeline b {
+        font-size: 14px;
+    }
+
+    .hc-quote {
+        line-height: 1.6;
     }
 
     .hc-badge {
@@ -620,10 +674,34 @@
         right: 4px;
         width: 50px;
         height: 50px;
+        margin-top: 36px;
     }
 
     .hc-closing {
         font-size: 24px;
+    }
+}
+
+/* ---------- HP / layar sentuh: kartu bergoyang pelan & ikut jari ---------- */
+@media (hover: none) {
+    .hc-card {
+        animation: hc-sway 7s ease-in-out infinite;
+    }
+
+    .hc-card.is-touch,
+    .hc-card.is-gyro {
+        animation: none;
+    }
+}
+
+@keyframes hc-sway {
+    0%,
+    100% {
+        transform: rotateX(3deg) rotateY(-8deg);
+    }
+
+    50% {
+        transform: rotateX(-3deg) rotateY(8deg);
     }
 }
 
