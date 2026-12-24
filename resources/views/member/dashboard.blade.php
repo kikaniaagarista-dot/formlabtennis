@@ -573,10 +573,60 @@
             opacity: 0.5;
             cursor: wait;
         }
+    
+        .push-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .push-btn-ghost {
+            background: transparent;
+            border: 1px solid #3a4034;
+            color: #cfd4c8;
+        }
+
+        .push-steps {
+            margin: 10px 0 0;
+            padding-left: 20px;
+            color: #cfd4c8;
+            font-size: 12.5px;
+            line-height: 1.6;
+        }
+
+        .push-steps li {
+            margin-bottom: 6px;
+            padding-left: 2px;
+        }
+
+        .push-steps b {
+            display: inline;
+            margin: 0;
+            color: #ffffff;
+            font-size: inherit;
+        }
+
+        .push-steps .push-key {
+            display: inline-block;
+            padding: 0 5px;
+            border-radius: 6px;
+            background: #262a22;
+            color: #ffffff;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .push-card[data-state="ios-install"] {
+            align-items: flex-start;
+        }
 
         @media (max-width: 480px) {
             .push-card {
                 flex-wrap: wrap;
+            }
+
+            .push-actions {
+                width: 100%;
             }
 
             .push-btn {
@@ -974,8 +1024,12 @@
                 <div class="push-text">
                     <b id="pushTitle">Notifikasi jadwal baru</b>
                     <span id="pushDesc">Dapat kabar langsung di HP saat admin membuka jadwal latihan baru.</span>
+                    <ol class="push-steps" id="pushSteps" hidden></ol>
                 </div>
-                <button type="button" class="push-btn" id="pushBtn">🔔 Aktifkan</button>
+                <div class="push-actions">
+                    <button type="button" class="push-btn" id="pushBtn">🔔 Aktifkan</button>
+                    <button type="button" class="push-btn push-btn-ghost" id="pushInstall" hidden>📲 Pasang di HP</button>
+                </div>
             </section>
         @endif
 
