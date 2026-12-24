@@ -573,7 +573,74 @@
             opacity: 0.5;
             cursor: wait;
         }
-    
+
+        .push-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .push-btn-ghost {
+            background: transparent;
+            border: 1px solid #3a4034;
+            color: #cfd4c8;
+        }
+
+        .push-steps {
+            margin: 10px 0 0;
+            padding-left: 20px;
+            color: #cfd4c8;
+            font-size: 12.5px;
+            line-height: 1.6;
+        }
+
+        .push-steps li {
+            margin-bottom: 6px;
+            padding-left: 2px;
+        }
+
+        .push-steps b {
+            display: inline;
+            margin: 0;
+            color: #ffffff;
+            font-size: inherit;
+        }
+
+        .push-steps .push-key {
+            display: inline-block;
+            padding: 0 5px;
+            border-radius: 6px;
+            background: #262a22;
+            color: #ffffff;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .push-steps img {
+            display: block;
+            width: 100%;
+            max-width: 280px;
+            margin: 8px 0 4px;
+            border-radius: 12px;
+            border: 1px solid #30352b;
+        }
+
+        .push-steps i {
+            color: #9ca393;
+            font-style: normal;
+        }
+
+        .push-card[data-state="ios-install"],
+        .push-card[data-state="in-app"],
+        .push-card[data-state="denied"] {
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .push-card[data-state="in-app"] {
+            border-left-color: #f5b041;
+        }
+
         .push-actions {
             display: flex;
             flex-direction: column;
@@ -623,6 +690,10 @@
         @media (max-width: 480px) {
             .push-card {
                 flex-wrap: wrap;
+            }
+
+            .push-actions {
+                width: 100%;
             }
 
             .push-actions {
@@ -1019,7 +1090,8 @@
                      data-key="{{ config('formlab.vapid.public_key') }}"
                      data-subscribe="{{ route('member.push.subscribe') }}"
                      data-unsubscribe="{{ route('member.push.unsubscribe') }}"
-                     data-csrf="{{ csrf_token() }}">
+                     data-csrf="{{ csrf_token() }}"
+                     data-tutorial="{{ asset('images/tutorial') }}">
                 <div class="push-icon"><i class="fa-solid fa-bell"></i></div>
                 <div class="push-text">
                     <b id="pushTitle">Notifikasi jadwal baru</b>
@@ -1029,19 +1101,11 @@
                 <div class="push-actions">
                     <button type="button" class="push-btn" id="pushBtn">🔔 Aktifkan</button>
                     <button type="button" class="push-btn push-btn-ghost" id="pushInstall" hidden>📲 Pasang di HP</button>
+                    <button type="button" class="push-btn" id="pushAlt" hidden></button>
+                </div>
                 </div>
             </section>
         @endif
-
-        <!-- PASANG APLIKASI (PWA) -->
-        <section class="push-card" id="installCard" hidden>
-            <div class="push-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
-            <div class="push-text">
-                <b>Pasang aplikasi FORMLAB</b>
-                <span>Buka jadwal dan booking langsung dari layar HP, tanpa mengetik alamat website.</span>
-            </div>
-            <button type="button" class="push-btn" id="installBtn">📲 Pasang</button>
-        </section>
 
         <!-- PROGRAM BANNER -->
         <section class="program-banner">
@@ -1244,7 +1308,6 @@
 <script src="{{ asset('js/keep-scroll.js') }}" defer></script>
 <script src="{{ asset('js/member-motion.js') }}?v={{ md5_file(public_path('js/member-motion.js')) }}" defer></script>
 <script src="{{ asset('js/push.js') }}?v={{ md5_file(public_path('js/push.js')) }}" defer></script>
-<script src="{{ asset('js/pwa-install.js') }}?v={{ md5_file(public_path('js/pwa-install.js')) }}" defer></script>
 
 {{-- Tur panduan member baru (muncul otomatis sekali) --}}
 <x-member-tour name="dashboard" done-label="Mulai!" :steps="[

@@ -4,6 +4,7 @@
  *  - Android/laptop (Chrome/Edge): tampilkan jendela pasang aplikasi, lalu minta izin notifikasi.
  *  - iPhone di Safari: tampilkan tutorial pasang ke layar utama (notifikasi baru bisa setelah dipasang).
  *  - Sudah terpasang / browser lain: langsung minta izin notifikasi.
+ *  - Dibuka dari Instagram/TikTok/Facebook: minta buka di Safari/Chrome dulu.
  */
 (function () {
     const card = document.getElementById('pushCard');
@@ -11,6 +12,7 @@
 
     const btn = document.getElementById('pushBtn');
     const installBtn = document.getElementById('pushInstall');
+    const altBtn = document.getElementById('pushAlt');
     const title = document.getElementById('pushTitle');
     const desc = document.getElementById('pushDesc');
     const steps = document.getElementById('pushSteps');
@@ -18,20 +20,51 @@
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
         || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const isAndroid = /android/i.test(navigator.userAgent);
+    // Browser bawaan aplikasi lain tidak bisa memasang aplikasi atau menerima notifikasi.
+    const isInApp = /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Bytedance|Line\/|Snapchat|Twitter/i.test(navigator.userAgent);
     const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    const IMG = card.dataset.tutorial; // folder gambar tutorial
 
     let registration = null;
     let deferredPrompt = null; // jendela "Pasang aplikasi" dari Chrome
     let state = null;
 
+    // items: teks (boleh berisi <b>) atau [teks, nama gambar tutorial]
     function setSteps(items) {
         steps.innerHTML = '';
         steps.hidden = !items.length;
-        items.forEach(function (html) {
+        items.forEach(function (item) {
             const li = document.createElement('li');
-            li.innerHTML = html;
+            const text = Array.isArray(item) ? item[0] : item;
+            li.innerHTML = text;
+            if (Array.isArray(item) && item[1]) {
+                const img = document.createElement('img');
+                img.src = IMG + '/' + item[1];
+                img.alt = '';
+                img.loading = 'lazy';
+                li.appendChild(img);
+            }
             steps.appendChild(li);
         });
+    }
+
+    // Tombol kedua (salin link / buka Chrome / muat ulang).
+    function setAlt(label, action) {
+        altBtn.hidden = !label;
+        altBtn.textContent = label || '';
+        altBtn.onclick = action || null;
+    }
+
+    function copyLink() {
+        const link = window.location.origin + '/member';
+        const done = function () { altBtn.textContent = '✅ Link tersalin'; };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(link).then(done, function () { window.prompt('Salin link ini:', link); });
+        } else {
+            window.prompt('Salin link ini:', link);
+        }
     }
 
     function show(next) {
@@ -41,6 +74,7 @@
         btn.hidden = false;
         btn.disabled = false;
         installBtn.hidden = true;
+        setAlt(null);
         setSteps([]);
 
         if (next === 'on') {
@@ -67,18 +101,65 @@
             btn.textContent = '🔔 Izinkan notifikasi';
         } else if (next === 'denied') {
             title.textContent = 'Notifikasi diblokir';
-            desc.textContent = 'Izinkan notifikasi untuk FORMLAB lewat pengaturan situs di browser (ikon gembok di sebelah alamat), lalu muat ulang halaman ini.';
+            desc.textContent = 'Notifikasi FORMLAB pernah ditolak di perangkat ini. Cara menyalakannya lagi:';
+            if (isIOS) {
+                setSteps([
+                    'Buka aplikasi <b>Pengaturan</b> iPhone.',
+                    'Pilih <b>Notifikasi</b>, lalu cari <b>FORMLAB</b>.',
+                    'Nyalakan <b>Izinkan Notifikasi</b>, lalu kembali ke sini.',
+                ]);
+            } else if (isAndroid && isStandalone) {
+                setSteps([
+                    'Tekan lama ikon <b>FORMLAB</b> di layar HP, pilih <b>Info aplikasi</b> <span class="push-key">ⓘ</span>.',
+                    'Pilih <b>Notifikasi</b>, lalu nyalakan.',
+                    'Buka lagi FORMLAB.',
+                ]);
+            } else if (isAndroid) {
+                setSteps([
+                    'Tekan ikon <span class="push-key">⚙️</span> atau <span class="push-key">🔒</span> di sebelah kiri alamat website.',
+                    'Pilih <b>Izin</b> / <b>Notifikasi</b>, lalu ubah jadi <b>Izinkan</b>.',
+                    'Tekan tombol <b>Muat ulang</b> di bawah.',
+                ]);
+            } else {
+                setSteps([
+                    'Klik ikon <span class="push-key">🔒</span> di sebelah kiri alamat website.',
+                    'Ubah <b>Notifikasi</b> jadi <b>Izinkan</b>.',
+                    'Klik tombol <b>Muat ulang</b> di bawah.',
+                ]);
+            }
             btn.hidden = true;
+            setAlt('🔄 Muat ulang', function () { window.location.reload(); });
         } else if (next === 'ios-install') {
             title.textContent = 'Pasang FORMLAB di iPhone';
-            desc.textContent = 'Di iPhone, notifikasi baru bisa aktif setelah FORMLAB dipasang ke layar utama:';
+            desc.textContent = 'Di iPhone, notifikasi baru bisa aktif setelah FORMLAB dipasang ke layar utama. Ikuti 4 langkah ini di Safari:';
             setSteps([
-                'Tekan tombol <b>Bagikan</b> <span class="push-key">⬆️</span> di bawah layar Safari.',
-                'Geser ke bawah, pilih <b>Tambahkan ke Layar Utama</b> <span class="push-key">➕</span>, lalu <b>Tambah</b>.',
-                'Tutup Safari, buka <b>FORMLAB</b> dari ikon hijau di layar utama.',
-                'Login, lalu tekan <b>🔔 Aktifkan</b> di kartu ini.',
+                ['Tekan tombol <b>⋯</b> di bawah layar, lalu pilih <b>Bagikan</b>. (iPhone versi lama: langsung tekan <span class="push-key">⬆️</span>)', 'ios-1.jpg'],
+                ['Geser ke bawah, pilih <b>Tambah ke Layar Utama</b> <i>(Add to Home Screen)</i>.', 'ios-2.jpg'],
+                ['Tekan <b>Tambah</b> <i>(Add)</i> di pojok kanan atas.', 'ios-3.jpg'],
+                ['Buka <b>FORMLAB</b> dari ikon hijau di layar utama, login, lalu tekan <b>🔔 Aktifkan</b> di kartu ini.', 'ios-4.jpg'],
             ]);
             btn.hidden = true;
+        } else if (next === 'in-app') {
+            title.textContent = 'Buka di ' + (isIOS ? 'Safari' : 'Chrome') + ' dulu';
+            desc.textContent = 'Kamu membuka FORMLAB dari aplikasi lain (mis. Instagram/TikTok). Dari sini aplikasi FORMLAB tidak bisa dipasang dan notifikasi tidak bisa aktif.';
+            setSteps(isIOS ? [
+                'Tekan <b>⋯</b> di pojok kanan atas, lalu pilih <b>Buka di Safari</b> <i>(Open in browser)</i>.',
+                'Atau tekan <b>Salin link</b> di bawah, buka <b>Safari</b>, lalu tempel di kolom alamat.',
+            ] : [
+                'Tekan <b>Buka di Chrome</b> di bawah.',
+                'Kalau tidak bisa: tekan <b>⋮</b> di pojok kanan atas, lalu pilih <b>Buka di Chrome</b> / <b>Open in browser</b>.',
+            ]);
+            btn.hidden = true;
+            if (isAndroid) {
+                setAlt('🌐 Buka di Chrome', function () {
+                    window.location.href = 'intent://' + window.location.host + '/member#Intent;scheme=https;package=com.android.chrome;end';
+                });
+                installBtn.hidden = false;
+                installBtn.textContent = '📋 Salin link';
+                installBtn.onclick = copyLink;
+            } else {
+                setAlt('📋 Salin link', copyLink);
+            }
         }
     }
 
@@ -154,6 +235,11 @@
             .catch(function () { show('on'); });
     }
 
+    if (isInApp) {
+        show('in-app');
+        return;
+    }
+
     if (!supported) {
         if (isIOS && !isStandalone) show('ios-install');
         return; // Browser lain yang tidak mendukung: kartu tetap tersembunyi.
@@ -206,6 +292,7 @@
     });
 
     installBtn.addEventListener('click', function () {
+        if (state === 'in-app') return; // di mode ini tombolnya dipakai untuk "Salin link"
         installBtn.disabled = true;
         promptInstall().then(function () {
             installBtn.disabled = false;
