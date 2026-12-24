@@ -321,7 +321,12 @@
                                     <td>{{ $schedule->tennisClass->name ?? '-' }}</td>
                                     <td>{{ substr($schedule->start_time, 0, 5) }} - {{ substr($schedule->end_time, 0, 5) }}</td>
                                     <td>{{ $schedule->location->name ?? '-' }}</td>
-                                    <td>{{ (int) $schedule->booked_participants }} / {{ $schedule->capacity }} peserta</td>
+                                    <td>
+                                        {{ (int) $schedule->booked_participants }} / {{ $schedule->capacity }} peserta
+                                        @if ($schedule->rackets > 0)
+                                            <br><small>🎾 {{ $schedule->racketsUsed() }}/{{ $schedule->rackets }} raket</small>
+                                        @endif
+                                    </td>
                                     <td>{{ $schedule->is_available ? 'Available' : 'Unavailable' }}</td>
                                     <td style="white-space:nowrap">
                                         <a href="{{ route('admin.schedules.edit', $schedule->id) }}" class="fl-btn">Edit</a>
@@ -394,6 +399,7 @@
             </div>
 
             <div class="fl-note" id="dNote"></div>
+            <div class="fl-note" id="dRackets"></div>
 
             <div class="fl-sec"><span id="dPeopleTitle">Peserta</span><span id="dPaid" style="color:#3f7a00"></span></div>
             <div class="fl-ppl" id="dPeople"></div>
@@ -561,6 +567,12 @@
                 </div>
             </div>
 
+            <div class="fl-f">
+                <label>🎾 Raket pinjaman dari coach</label>
+                <input class="fl-inp" type="number" name="rackets" min="0" max="100" value="{{ old('rackets', 0) }}" style="max-width:140px">
+                <div class="fl-hint">Jumlah raket yang coach bawa untuk dipinjamkan di jadwal ini. Isi 0 kalau tidak ada.</div>
+            </div>
+
             <div class="fl-toggle">
                 <div>
                     <b>🔁 Ulangi tiap minggu</b>
@@ -717,13 +729,20 @@ function showDetail(id) {
     note.style.display = s.note ? '' : 'none';
     note.textContent = s.note ? '📝 ' + s.note : '';
 
+    // Raket pinjaman: berapa yang sudah dipinjam dari stok coach.
+    const rackets = document.getElementById('dRackets');
+    rackets.style.display = s.rackets > 0 ? '' : 'none';
+    rackets.textContent = s.rackets > 0
+        ? '🎾 Raket: ' + s.racketsUsed + ' dipinjam dari ' + s.rackets + ' · sisa ' + Math.max(0, s.rackets - s.racketsUsed)
+        : '';
+
     const paidCount = s.people.filter(p => p.paid).length;
     document.getElementById('dPeopleTitle').textContent = 'Peserta (' + s.booked + ')';
     document.getElementById('dPaid').textContent = s.people.length ? paidCount + ' dari ' + s.people.length + ' booking lunas' : '';
     document.getElementById('dPeople').innerHTML = s.people.length
         ? s.people.map(p => `<div class="fl-p">
             <div class="fl-av">${esc(p.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase())}</div>
-            <div class="fl-who"><b>${esc(p.name)}</b><small>${p.participants} peserta · ${esc(p.package)}</small></div>
+            <div class="fl-who"><b>${esc(p.name)}</b><small>${p.participants} peserta · ${esc(p.package)}${p.rackets > 0 ? ' · 🎾 ' + p.rackets + ' raket' : ''}</small></div>
             <span class="fl-st ${p.paid ? 'paid' : 'pend'}">${p.paid ? 'PAID' : 'PENDING'}</span>
         </div>`).join('')
         : '<div class="fl-empty">Belum ada yang booking.</div>';
@@ -737,6 +756,7 @@ function showDetail(id) {
             location_id: s.location_id,
             start: s.start,
             capacity: s.capacity,
+            rackets: s.rackets,
             note: s.note,
         });
     };
@@ -874,6 +894,7 @@ function openScheduleForm(prefill = {}) {
     if (prefill.location_id) sField('location_id').value = prefill.location_id;
     if (prefill.start) sField('start_time').value = prefill.start;
     if (prefill.capacity) sField('capacity').value = prefill.capacity;
+    if (prefill.rackets) sField('rackets').value = prefill.rackets;
     if (prefill.note) sField('note').value = prefill.note;
     if (prefill.class_id) {
         const radio = scheduleForm.querySelector(`input[name=class_id][value="${prefill.class_id}"]`);

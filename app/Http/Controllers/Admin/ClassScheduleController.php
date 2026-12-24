@@ -151,11 +151,14 @@ class ClassScheduleController extends Controller
             'maps'        => $schedule->location->google_maps_link ?? null,
             'capacity'    => (int) $schedule->capacity,
             'booked'      => $booked,
+            'rackets'     => (int) $schedule->rackets,
+            'racketsUsed' => (int) $bookings->sum('rackets'),
             'available'   => (bool) $schedule->is_available,
             'note'        => $schedule->note,
             'people'      => $bookings->map(fn ($booking) => [
                 'name'         => $booking->user->name ?? 'Member',
                 'participants' => (int) $booking->participants,
+                'rackets'      => (int) $booking->rackets,
                 'package'      => TennisClass::PACKAGES[$booking->payment_method]['label'] ?? 'Booking',
                 'paid'         => $booking->payment_status === 'paid',
             ])->values(),
@@ -181,6 +184,7 @@ class ClassScheduleController extends Controller
             'schedule_date' => 'required|date|after_or_equal:today',
             'start_time'    => 'required|date_format:H:i',
             'capacity'      => 'required|integer|min:1|max:100',
+            'rackets'       => 'nullable|integer|min:0|max:100',
             'note'          => 'nullable|string|max:1000',
             // Ulangi tiap minggu: 1 = tidak diulang, 2–12 = jumlah minggu.
             'repeat_weeks'  => 'nullable|integer|min:1|max:12',
@@ -232,6 +236,7 @@ class ClassScheduleController extends Controller
                     'start_time'    => $startTime,
                     'end_time'      => $endTime,
                     'capacity'      => $validated['capacity'],
+                    'rackets'       => (int) ($validated['rackets'] ?? 0),
                     'note'          => $validated['note'] ?? null,
                     'is_available'  => true,
                 ]);
@@ -293,10 +298,23 @@ class ClassScheduleController extends Controller
             'schedule_date' => 'required|date',
             'start_time' => 'required|date_format:H:i',
             'capacity' => 'required|integer|min:1|max:100',
+            'rackets' => 'nullable|integer|min:0|max:100',
             'note' => 'nullable|string|max:1000',
             'is_available' => 'required|boolean',
         ]);
 
+        // Raket yang sudah dipinjam member tidak boleh "hilang" karena stok dikurangi.
+        $validated['rackets'] = (int) ($validated['rackets'] ?? 0);
+        $racketsUsed = $schedule->racketsUsed();
+
+        if ($validated['rackets'] < $racketsUsed) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'rackets' => "Sudah ada {$racketsUsed} raket yang dipinjam member di jadwal ini, jadi jumlah raket minimal {$racketsUsed}.",
+                ]);
+        }
+        
         $tennisClass = TennisClass::findOrFail($validated['class_id']);
 
         if (stripos($tennisClass->name, 'regular') !== false

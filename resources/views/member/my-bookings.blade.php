@@ -78,7 +78,13 @@
 
         <div class="mb-info">
             <div><small>Paket</small><b>{{ $package }}</b></div>
-            <div><small>Peserta</small><b>{{ $booking->participants ?? 1 }} orang</b></div>
+            <div>
+                <small>Peserta</small>
+                <b>{{ $booking->participants ?? 1 }} orang</b>
+                @if ($booking->rackets > 0)
+                    <small>🎾 pinjam {{ $booking->rackets }} raket</small>
+                @endif
+            </div>
             <div><small>Sesi</small><b>{{ $done }}/{{ $total ?: ($booking->total_sessions ?? 1) }} selesai</b></div>
             <div><small>Total</small><b class="mb-price">Rp{{ number_format($booking->total_price, 0, ',', '.') }}</b></div>
         </div>
@@ -572,7 +578,7 @@
     .mb-wa i {
         font-size: 15px;
     }
-    
+
     .mb-hold {
         padding: 14px;
         border: 1px solid #3b3557;

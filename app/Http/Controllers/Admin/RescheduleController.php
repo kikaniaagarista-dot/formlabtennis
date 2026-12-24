@@ -48,7 +48,9 @@ class RescheduleController extends Controller
                         'schedule' => $s,
                         'left'     => $this->slotsLeft($s, $booking),
                     ])
-                    ->filter(fn ($o) => $o['left'] >= $booking->participants)
+                    // Raket yang dipinjam booking ini juga harus tersedia di jadwal pengganti.
+                    ->filter(fn ($o) => $o['left'] >= $booking->participants
+                        && $o['schedule']->racketsLeft($booking->id) >= (int) $booking->rackets)
                     ->values();
 
                 return compact('session', 'isPast', 'options');
@@ -114,6 +116,13 @@ class RescheduleController extends Controller
                         throw new \RuntimeException(
                             'Slot jadwal ' . $new->schedule_date->format('d M Y') . ' tidak cukup untuk '
                             . $booking->participants . ' peserta.'
+                        );
+                    }
+
+                    if ($new->racketsLeft($booking->id) < (int) $booking->rackets) {
+                        throw new \RuntimeException(
+                            'Raket di jadwal ' . $new->schedule_date->format('d M Y') . ' tidak cukup untuk '
+                            . $booking->rackets . ' raket pinjaman booking ini.'
                         );
                     }
 

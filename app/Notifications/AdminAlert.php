@@ -18,6 +18,7 @@ class AdminAlert extends Notification
         public string $title,
         public string $message,
         public ?string $url = null,
+        public array $details = [], // rincian per baris untuk email, mis. ['Booking' => '#57']
     ) {
     }
 
@@ -42,6 +43,11 @@ class AdminAlert extends Notification
             ->subject('[FORMLAB] ' . $this->title)
             ->greeting($this->title)
             ->line($this->message);
+
+        // Rincian dibuat per baris supaya mudah dibaca di Gmail.
+        foreach ($this->details as $label => $value) {
+            $mail->line('**' . $label . ':** ' . $value);
+        }
 
         if ($this->type === 'needs_review') {
             $mail->error();

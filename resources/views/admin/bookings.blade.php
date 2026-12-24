@@ -243,7 +243,12 @@
                                 </span>
                             </td>
 
-                            <td>{{ $booking->participants ?? 1 }}</td>
+                            <td>
+                                {{ $booking->participants ?? 1 }}
+                                @if ($booking->rackets > 0)
+                                    <br><small>🎾 {{ $booking->rackets }} raket</small>
+                                @endif
+                            </td>
 
                             <td>
                                 <span class="price">Rp {{ number_format($booking->total_price, 0, ',', '.') }}</span>

@@ -37,7 +37,9 @@ class TrainingReminder extends Notification
             ->line('**Tanggal:** ' . $date)
             ->line('**Jam:** ' . $time)
             ->line('**Lokasi:** ' . ($s->location->name ?? '-'))
-            ->line('**Peserta:** ' . $this->booking->participants . ' orang');
+            ->line('**Peserta:** ' . $this->booking->participants . ' orang')
+            ->line('**Pinjam raket:** ' . (int) $this->booking->rackets)
+            ;
 
         if ($s->note) {
             $mail->line('**Catatan:** ' . $s->note);
@@ -47,8 +49,13 @@ class TrainingReminder extends Notification
             $mail->action('Buka Lokasi di Google Maps', $s->location->google_maps_link);
         }
 
+        // Yang pinjam raket tidak perlu diingatkan bawa raket sendiri.
+        $tip = $this->booking->rackets > 0
+            ? 'Datang 10 menit lebih awal untuk pemanasan. Raket pinjamanmu disiapkan coach, jangan lupa bawa air minum.'
+            : 'Datang 10 menit lebih awal untuk pemanasan, dan jangan lupa bawa raket serta air minum.';
+
         return $mail
-            ->line('Datang 10 menit lebih awal untuk pemanasan, dan jangan lupa bawa raket serta air minum.')
+            ->line($tip)
             ->salutation('Sampai ketemu di lapangan, FORMLAB Tennis');
     }
 }

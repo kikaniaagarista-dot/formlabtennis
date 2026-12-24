@@ -11,7 +11,7 @@ body *:not(html):not(style):not(br):not(tr):not(code) {
 body {
     -webkit-text-size-adjust: none;
     background-color: #ffffff;
-    color: #52525b;
+    color: #27272a;
     height: 100%;
     line-height: 1.4;
     margin: 0;
@@ -60,9 +60,11 @@ h3 {
 }
 
 p {
+    color: #27272a;
     font-size: 16px;
     line-height: 1.5em;
     margin-top: 0;
+    margin-bottom: 10px;
     text-align: left;
 }
 

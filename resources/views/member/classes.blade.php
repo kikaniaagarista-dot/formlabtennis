@@ -162,7 +162,7 @@
             </div>
 
             <div class="fl-note" id="dNote"></div>
-
+            <div class="fl-note" id="dRackets"></div>
             <a class="fl-btn fl-btn-lime fl-cta" id="dBook">Book jadwal ini →</a>
             <p class="fl-hint" style="text-align:center" id="dHint">Di halaman berikutnya kamu bisa pilih paket (per meeting / 4 / 6 sesi) dan jumlah peserta.</p>
     </div>
@@ -300,6 +300,11 @@ function showDetail(id) {
     note.style.display = s.note ? '' : 'none';
     note.textContent = s.note ? '📝 ' + s.note : '';
 
+document.getElementById('dRackets').textContent = s.rackets > 0
+        ? (s.racketsLeft > 0
+            ? '🎾 Raket pinjaman coach: sisa ' + s.racketsLeft + ' dari ' + s.rackets
+            : '🎾 Raket pinjaman coach sudah habis dipinjam. Bawa raket sendiri ya.')
+        : '🎾 Tidak ada raket pinjaman di jadwal ini. Bawa raket sendiri ya.';
     const book = document.getElementById('dBook');
     const hint = document.getElementById('dHint');
     document.getElementById('dTag').textContent = s.private ? '🔒 Jadwal privat' : 'Jadwal latihan';

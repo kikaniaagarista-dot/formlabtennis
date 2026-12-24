@@ -34,6 +34,11 @@ class BookingController extends Controller
                     $query->where('bookings.status', '!=', 'cancelled');
                 }
             ], 'participants')
+            ->withSum([
+                'bookingsMany as rackets_used' => function ($query) {
+                    $query->where('bookings.status', '!=', 'cancelled');
+                }
+            ], 'rackets')
             ->whereIn('class_id', $classes->pluck('id'))
             ->where('is_available', true)
             ->whereDate('schedule_date', '>=', $today->toDateString())
@@ -62,6 +67,8 @@ class BookingController extends Controller
             'maps'      => $schedule->location->google_maps_link ?? null,
             'capacity'  => (int) $schedule->capacity,
             'remaining' => max(0, (int) $schedule->capacity - (int) $schedule->booked_participants - ($held[$schedule->id] ?? 0)),
+            'rackets'   => (int) $schedule->rackets,
+            'racketsLeft' => max(0, (int) $schedule->rackets - (int) $schedule->rackets_used),
             'note'      => $schedule->note,
             'private'   => ($schedule->tennisClass->type ?? null) === 'private',
             'book_url'  => route('member.booking.create', $schedule->class_id) . '?schedule=' . $schedule->id,
@@ -85,6 +92,11 @@ class BookingController extends Controller
                     $query->where('bookings.status', '!=', 'cancelled');
                 }
             ], 'participants')
+            ->withSum([
+                'bookingsMany as rackets_used' => function ($query) {
+                    $query->where('bookings.status', '!=', 'cancelled');
+                }
+            ], 'rackets')
             ->where('class_id', $class->id)
             ->where('is_available', true)
             ->whereDate('schedule_date', '>=', $today->toDateString())
@@ -113,6 +125,8 @@ class BookingController extends Controller
             'maps'      => $schedule->location->google_maps_link ?? null,
             'capacity'  => (int) $schedule->capacity,
             'remaining' => max(0, (int) $schedule->capacity - (int) $schedule->booked_participants - ($held[$schedule->id] ?? 0)),
+            'rackets'   => (int) $schedule->rackets,
+            'racketsLeft' => max(0, (int) $schedule->rackets - (int) $schedule->rackets_used),
             'note'      => $schedule->note,
             'waiting'   => $myWaitlist->has($schedule->id),
             'position'  => $myWaitlist->get($schedule->id)?->position(),
@@ -174,6 +188,7 @@ class BookingController extends Controller
             'schedule_ids' => 'required|array',
             'schedule_ids.*' => 'required|integer|distinct|exists:class_schedules,id',
             'participants' => 'required|integer|min:1',
+            'rackets' => 'nullable|integer|min:0|max:100',
         ]);
 
         // Kelas privat: jadwal yang bentrok jam dengan kelas regular tidak boleh dibooking.
@@ -203,6 +218,9 @@ class BookingController extends Controller
         }
 
         $participants = (int) $validated['participants'];
+        
+        // Pinjam raket: berlaku di setiap sesi booking ini.
+        $rackets = (int) ($validated['rackets'] ?? 0);
         $totalPrice = $price * $participants;
 
         // Kode promo (opsional).
@@ -226,7 +244,8 @@ class BookingController extends Controller
             $participants,
             $totalPrice,
             $promo,
-            $viaAdmin
+            $viaAdmin,
+            $rackets
         ) {
             // Kunci kode promo supaya kuota terakhir tidak dipakai dua orang sekaligus.
             $discount = 0;
@@ -276,6 +295,20 @@ class BookingController extends Controller
                         'participants' => "Jadwal {$schedule->schedule_date->format('d-m-Y')} hanya memiliki sisa {$remainingCapacity} slot.",
                     ]);
                 }
+
+                
+                // Pinjam raket: tidak boleh melebihi sisa raket coach di jadwal ini.
+                if ($rackets > 0) {
+                    $racketsLeft = $schedule->racketsLeft();
+
+                    if ($rackets > $racketsLeft) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'rackets' => $racketsLeft > 0
+                                ? "Jadwal {$schedule->schedule_date->format('d-m-Y')} hanya punya sisa {$racketsLeft} raket untuk dipinjam."
+                                : "Raket di jadwal {$schedule->schedule_date->format('d-m-Y')} sudah habis dipinjam.",
+                        ]);
+                    }
+                }
             }
 
             $firstSchedule = $schedules->first();
@@ -296,6 +329,7 @@ class BookingController extends Controller
                 'total_sessions' => $sessions,
                 'used_sessions' => 0,
                 'participants' => $participants,
+                'rackets' => $rackets,
                 'hold_until' => $viaAdmin
                     ? now()->addMinutes((int) config('formlab.private_hold_minutes', 60))
                     : null,

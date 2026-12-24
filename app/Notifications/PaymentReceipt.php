@@ -40,6 +40,7 @@ class PaymentReceipt extends Notification
 
         return $mail
             ->line('**Participants:** ' . $b->participants)
+            ->line('**Rackets Borrowed:** ' . (int) $b->rackets)
             ->line('**Amount paid:** Rp' . number_format((float) $b->total_price, 0, ',', '.')
                 . ($this->method ? ' via ' . strtoupper($this->method) : ''))
             ->action('View My Booking', url('/bookings/' . $b->id . '/payment'))

@@ -817,6 +817,11 @@
                 </div>
 
                 <div class="payment-detail">
+                    <span>Rackets Borrowed</span>
+                    <strong>{{ $booking->rackets }}</strong>
+                </div>
+
+                <div class="payment-detail">
                     <span>Total Sessions</span>
                     <strong>{{ $booking->total_sessions }}</strong>
                 </div>

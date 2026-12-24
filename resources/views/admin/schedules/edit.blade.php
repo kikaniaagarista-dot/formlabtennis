@@ -217,6 +217,21 @@
                 </div>
 
                 <div class="form-group">
+                    <label>🎾 Raket pinjaman dari coach</label>
+                    <input
+                        type="number"
+                        name="rackets"
+                        class="form-control"
+                        min="0"
+                        max="100"
+                        value="{{ old('rackets', $schedule->rackets) }}"
+                    >
+                    <small style="color:#777;">
+                        Sedang dipinjam: {{ $schedule->racketsUsed() }} raket. Isi 0 kalau tidak ada.
+                    </small>
+                </div>
+                
+                <div class="form-group">
                     <label>Training Notes (Optional)</label>
                     <textarea
                         name="note"

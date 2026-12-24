@@ -85,6 +85,17 @@
         opacity: 0.45;
     }
 
+    .fl-racket {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px dashed #30352b;
+    }
+
+    .fl-racket .fl-stepper button:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+    }
+
     .fl-hold-note {
         margin: 10px 0 0;
         color: #c4b5fd;
@@ -178,6 +189,19 @@
                     <button type="button" data-step="1">＋</button>
                 </div>
                 <div class="fl-hint">Maksimal {{ $class->capacity }} orang. Jadwal yang slotnya kurang otomatis tidak bisa dipilih.</div>
+                
+                {{-- Pinjam raket coach --}}
+                <div class="fl-racket">
+                    <div class="fl-sec"><span>🎾 Pinjam raket coach</span></div>
+                    <div class="fl-stepper">
+                        <button type="button" data-rstep="-1" aria-label="Kurangi raket">−</button>
+                        <input class="fl-inp" type="number" name="rackets" id="rackets"
+                               min="0" max="0" value="{{ old('rackets', 0) }}" readonly>
+                        <button type="button" data-rstep="1" aria-label="Tambah raket">＋</button>
+                    </div>
+                    <div class="fl-hint" id="racketHint">Pilih jadwal dulu untuk melihat sisa raket coach.</div>
+                </div>
+
             </div>
         </div>
 
@@ -317,7 +341,7 @@
             </div>
 
             <div class="fl-note" id="dNote"></div>
-
+            <div class="fl-note" id="dRackets"></div>
             <button type="button" class="fl-btn fl-btn-lime fl-cta" id="dPick"></button>
             <p class="fl-hint" id="dHint" style="text-align:center"></p>
         </div>
@@ -350,6 +374,7 @@ let viewYear, viewMonth;
 
 const form = document.getElementById('bookingForm');
 const participantsInput = document.getElementById('participants');
+const racketsInput = document.getElementById('rackets');
 
 function esc(text) {
     const div = document.createElement('div');
@@ -488,6 +513,12 @@ function showDetail(id) {
     note.style.display = s.note ? '' : 'none';
     note.textContent = s.note ? '📝 ' + s.note : '';
 
+    document.getElementById('dRackets').textContent = s.rackets > 0
+        ? (s.racketsLeft > 0
+            ? '🎾 Raket pinjaman coach: sisa ' + s.racketsLeft + ' dari ' + s.rackets
+            : '🎾 Raket pinjaman coach sudah habis dipinjam. Bawa raket sendiri ya.')
+        : '🎾 Tidak ada raket pinjaman di jadwal ini. Bawa raket sendiri ya.';
+
     const btn = document.getElementById('dPick');
     const hint = document.getElementById('dHint');
     const mine = picked.includes(s.id);
@@ -599,7 +630,8 @@ function update() {
     // Input tersembunyi schedule_ids[] yang dikirim ke server.
     document.getElementById('pickedInputs').innerHTML = picked
         .map(id => `<input type="hidden" name="schedule_ids[]" value="${id}">`).join('');
-
+    
+    updateRackets();
     const count = picked.length;
     const subtotal = (PRICES[packageKey()] || 0) * participants();
     const discount = promoDiscount(subtotal);
@@ -611,7 +643,8 @@ function update() {
     document.getElementById('stepSchedule').classList.toggle('done', count === needed());
 
     document.getElementById('sumCount').textContent = count + ' dari ' + needed() + ' jadwal';
-    document.getElementById('sumPackage').textContent = PACKAGE_NAMES[packageKey()] + ' · ' + participants() + ' peserta';
+    document.getElementById('sumPackage').textContent = PACKAGE_NAMES[packageKey()] + ' · ' + participants() + ' peserta'
+        + (Number(racketsInput.value) > 0 ? ' · 🎾 ' + racketsInput.value + ' raket' : '');
     document.getElementById('sumTotal').innerHTML = discount > 0
         ? '<s style="opacity:.5;font-size:.7em">Rp' + subtotal.toLocaleString('id-ID') + '</s> Rp' + total.toLocaleString('id-ID')
         : 'Rp' + total.toLocaleString('id-ID');
@@ -633,6 +666,43 @@ function update() {
     renderCalendar();
     if (selectedDate) renderSide(selectedDate);
 }
+/* ---------- Pinjam raket ---------- */
+// Batasnya = sisa raket coach di jadwal yang dipilih (paket: sisa paling sedikit dari semua sesinya).
+function racketMax() {
+    if (!picked.length) return 0;
+    return Math.min(...picked.map(id => findSchedule(id).racketsLeft));
+}
+
+function updateRackets() {
+    const max = racketMax();
+    racketsInput.max = max;
+    racketsInput.value = Math.max(0, Math.min(Number(racketsInput.value) || 0, max));
+
+    const chosen = picked.map(id => findSchedule(id));
+    const hint = document.getElementById('racketHint');
+
+    if (!chosen.length) {
+        hint.textContent = 'Pilih jadwal dulu untuk melihat sisa raket coach.';
+    } else if (chosen.every(s => s.rackets === 0)) {
+        hint.textContent = 'Coach tidak menyediakan raket pinjaman di jadwal ini. Bawa raket sendiri ya.';
+    } else if (max === 0) {
+        hint.textContent = chosen.some(s => s.rackets === 0)
+            ? 'Ada jadwal pilihanmu yang tidak menyediakan raket pinjaman, jadi raket tidak bisa dipinjam untuk pilihan ini.'
+            : 'Raket coach sudah habis dipinjam member lain' + (chosen.length > 1 ? ' di salah satu jadwal pilihanmu.' : '.');
+    } else if (chosen.length === 1) {
+        hint.textContent = 'Coach menyediakan ' + chosen[0].rackets + ' raket · sisa ' + chosen[0].racketsLeft + '. Raket dipakai saat latihan saja.';
+    } else {
+        hint.textContent = 'Sisa raket coach: paling sedikit ' + max + ' di jadwal pilihanmu. Berlaku untuk setiap sesi.';
+    }
+
+    document.querySelector('[data-rstep="-1"]').disabled = Number(racketsInput.value) <= 0;
+    document.querySelector('[data-rstep="1"]').disabled = Number(racketsInput.value) >= max;
+}
+
+document.querySelectorAll('[data-rstep]').forEach(btn => btn.addEventListener('click', () => {
+    racketsInput.value = Math.max(0, Math.min(racketMax(), (Number(racketsInput.value) || 0) + Number(btn.dataset.rstep)));
+    update();
+}));
 
 /* ---------- Paket & peserta ---------- */
 form.querySelectorAll('input[name=payment_method]').forEach(radio => radio.addEventListener('change', () => {
@@ -640,7 +710,7 @@ form.querySelectorAll('input[name=payment_method]').forEach(radio => radio.addEv
     update();
 }));
 
-document.querySelectorAll('.fl-stepper button').forEach(btn => btn.addEventListener('click', () => {
+document.querySelectorAll('.fl-stepper button[data-step]').forEach(btn => btn.addEventListener('click', () => {
     const next = participants() + Number(btn.dataset.step);
     participantsInput.value = Math.max(1, Math.min(Number(participantsInput.max), next));
     update();

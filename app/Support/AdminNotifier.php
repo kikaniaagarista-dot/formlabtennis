@@ -84,6 +84,7 @@ class AdminNotifier
             'New booking #' . $booking->id,
             self::who($booking) . ' booked ' . $booking->class_name
                 . ' (' . $booking->participants . ' participant' . ($booking->participants > 1 ? 's' : '') . ')'
+                . ($booking->rackets > 0 ? ' · borrows ' . $booking->rackets . ' racket' . ($booking->rackets > 1 ? 's' : '') : '')
                 . ' · ' . self::rupiah($booking->total_price) . ' · waiting for payment',
             '/admin/bookings',
         );
@@ -94,9 +95,9 @@ class AdminNotifier
         self::send(
             'payment_paid',
             'Payment received · ' . self::rupiah($booking->total_price),
-            self::who($booking) . ' paid booking #' . $booking->id . ' (' . $booking->class_name . ')'
-                . ($method ? ' via ' . strtoupper($method) : '') . '. Booking confirmed.',
+            self::who($booking) . ' paid booking #' . $booking->id . '. Booking confirmed.',
             '/admin/payments',
+            self::bookingDetails($booking, $method),
         );
     }
 
@@ -107,6 +108,7 @@ class AdminNotifier
             'Payment ' . $status . ' · booking #' . $booking->id,
             self::who($booking) . '\'s payment for ' . $booking->class_name . ' was ' . $status . '.',
             '/admin/payments',
+            self::bookingDetails($booking),
         );
     }
 
@@ -177,10 +179,10 @@ class AdminNotifier
         );
     }
     
-    private static function send(string $type, string $title, string $message, ?string $url): void
+    private static function send(string $type, string $title, string $message, ?string $url, array $details = []): void
     {
         // Dikirim setelah transaksi database selesai, supaya tidak mengganggu proses utama.
-        DB::afterCommit(function () use ($type, $title, $message, $url) {
+        DB::afterCommit(function () use ($type, $title, $message, $url, $details) {
             try {
                 $admins = User::where('role', 'admin')->get();
 
@@ -195,14 +197,45 @@ class AdminNotifier
             if ($email && in_array($type, config('admin_notifications.email_types', []), true)) {
                 try {
                     Notification::route('mail', $email)
-                        ->notify(new AdminAlert($type, $title, $message, $url));
+                        ->notify(new AdminAlert($type, $title, $message, $url, $details));
                 } catch (\Throwable $e) {
                     Log::warning('Admin email notification failed', ['error' => $e->getMessage()]);
                 }
             }
         });
     }
+    /** Rincian booking untuk email admin (satu baris per data). */
+    private static function bookingDetails(Booking $booking, ?string $method = null): array
+    {
+        $schedule = $booking->schedules()
+            ->orderBy('schedule_date')
+            ->orderBy('start_time')
+            ->first();
 
+        $details = [
+            'Booking'          => '#' . $booking->id,
+            'Member'           => self::who($booking) . ($booking->user?->email ? ' (' . $booking->user->email . ')' : ''),
+            'Class'            => $booking->class_name,
+        ];
+
+        if ($schedule) {
+            $details['Schedule'] = $schedule->schedule_date->format('d M Y') . ', '
+                . substr((string) $schedule->start_time, 0, 5) . ' WITA'
+                . ($booking->total_sessions > 1 ? ' (' . $booking->total_sessions . ' sessions)' : '');
+        }
+
+        $details['Participants'] = (string) $booking->participants;
+        $details['Rackets borrowed'] = (string) (int) $booking->rackets;
+
+        if ($method) {
+            $details['Method'] = strtoupper($method);
+        }
+
+        $details['Amount'] = self::rupiah($booking->total_price);
+
+        return $details;
+    }
+    
     private static function who(Booking $booking): string
     {
         return $booking->user?->name ?? 'A member';

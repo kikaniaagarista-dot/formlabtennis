@@ -22,6 +22,7 @@ class Booking extends Model
         'total_sessions',
         'used_sessions',
         'participants',
+        'rackets',
         'schedule_id',
         'payment_proof',
         'payment_submitted_at',
