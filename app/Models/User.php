@@ -33,6 +33,12 @@ class User extends Authenticatable
                         'password' => 'hashed',
         ];
     }
+    
+    /** Perangkat yang mengaktifkan notifikasi push. */
+    public function pushSubscriptions()
+    {
+        return $this->hasMany(PushSubscription::class);
+    }
 
     /**
      * Alamat gambar latar profil. Kalau belum diatur, pakai gambar bawaan.

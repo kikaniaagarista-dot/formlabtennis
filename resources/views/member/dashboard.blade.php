@@ -492,6 +492,95 @@
             grid-template-columns: 1.1fr 1fr;
             gap: 17px;
         }
+        /* Kartu notifikasi push */
+        .push-card {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 18px;
+            padding: 16px 19px;
+            background: #1a1d18;
+            border: 1px solid #30352b;
+            border-left: 4px solid #b8ed43;
+            border-radius: 12px;
+        }
+
+        .push-card[hidden] {
+            display: none;
+        }
+
+        .push-card[data-state="on"] {
+            border-left-color: #25d366;
+        }
+
+        .push-card[data-state="denied"],
+        .push-card[data-state="ios-install"] {
+            border-left-color: #f5b041;
+        }
+
+        .push-icon {
+            flex: 0 0 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: rgba(184, 237, 67, 0.12);
+            color: #b8ed43;
+            font-size: 18px;
+        }
+
+        .push-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .push-text b {
+            display: block;
+            margin-bottom: 3px;
+            font-size: 14px;
+        }
+
+        .push-text span {
+            display: block;
+            color: #9ca393;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .push-btn {
+            flex: 0 0 auto;
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 10px;
+            background: #b8ed43;
+            color: #141713;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .push-card[data-state="on"] .push-btn {
+            background: transparent;
+            border: 1px solid #3a4034;
+            color: #cfd4c8;
+        }
+
+        .push-btn:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
+
+        @media (max-width: 480px) {
+            .push-card {
+                flex-wrap: wrap;
+            }
+
+            .push-btn {
+                width: 100%;
+            }
+        }
 
         .panel {
             background: #1a1d18;
@@ -872,6 +961,21 @@
             </div>
 
         </section>
+        @if (\App\Support\WebPush::configured())
+            <!-- NOTIFIKASI PUSH -->
+            <section class="push-card" id="pushCard" hidden
+                     data-key="{{ config('formlab.vapid.public_key') }}"
+                     data-subscribe="{{ route('member.push.subscribe') }}"
+                     data-unsubscribe="{{ route('member.push.unsubscribe') }}"
+                     data-csrf="{{ csrf_token() }}">
+                <div class="push-icon"><i class="fa-solid fa-bell"></i></div>
+                <div class="push-text">
+                    <b id="pushTitle">Notifikasi jadwal baru</b>
+                    <span id="pushDesc">Dapat kabar langsung di HP saat admin membuka jadwal latihan baru.</span>
+                </div>
+                <button type="button" class="push-btn" id="pushBtn">🔔 Aktifkan</button>
+            </section>
+        @endif
 
         <!-- PROGRAM BANNER -->
         <section class="program-banner">
@@ -1073,6 +1177,7 @@
 </div>
 <script src="{{ asset('js/keep-scroll.js') }}" defer></script>
 <script src="{{ asset('js/member-motion.js') }}?v={{ md5_file(public_path('js/member-motion.js')) }}" defer></script>
+<script src="{{ asset('js/push.js') }}?v={{ md5_file(public_path('js/push.js')) }}" defer></script>
 
 {{-- Tur panduan member baru (muncul otomatis sekali) --}}
 <x-member-tour name="dashboard" done-label="Mulai!" :steps="[

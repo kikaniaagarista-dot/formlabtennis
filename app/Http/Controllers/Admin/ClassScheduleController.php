@@ -5,6 +5,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ClassSchedule;
 use App\Models\TennisClass;
 use App\Models\TrainingLocation;
+use App\Support\PushNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -253,6 +254,13 @@ class ClassScheduleController extends Controller
                     'start_time' => 'Jadwal tidak dapat disimpan karena waktu yang dipilih bertabrakan dengan jadwal lain pada lokasi yang sama. Silakan pilih waktu atau lokasi yang berbeda.'
                 ]);
         }
+        
+        // Kabari member lewat notifikasi push (dikirim setelah halaman admin tampil).
+        PushNotifier::toMembers(
+            'Jadwal baru: ' . $tennisClass->name . ' 🎾',
+            implode(', ', $created) . ' · ' . substr($startTime, 0, 5) . ' WITA. Yuk booking sebelum penuh!',
+            route('member.classes')
+        );
 
         $message = count($created) === 1
             ? 'Jadwal latihan berhasil ditambahkan!'
@@ -314,7 +322,7 @@ class ClassScheduleController extends Controller
                     'rackets' => "Sudah ada {$racketsUsed} raket yang dipinjam member di jadwal ini, jadi jumlah raket minimal {$racketsUsed}.",
                 ]);
         }
-        
+
         $tennisClass = TennisClass::findOrFail($validated['class_id']);
 
         if (stripos($tennisClass->name, 'regular') !== false

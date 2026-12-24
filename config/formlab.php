@@ -28,4 +28,11 @@ return [
     // Kelas privat lewat "Ambil slot & chat admin": slot ditahan selama ini (menit)
     // sebelum dilepas otomatis kalau belum dibayar.
     'private_hold_minutes' => 60,
+    
+    // Notifikasi push (Web Push). Buat kuncinya sekali dengan: php artisan push:vapid
+    'vapid' => [
+        'public_key'  => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+        'subject'     => env('VAPID_SUBJECT', 'mailto:admin@formlabtennis.store'),
+    ],
 ];

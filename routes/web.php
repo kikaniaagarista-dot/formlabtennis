@@ -181,6 +181,14 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/my-bookings', [MemberBookingController::class, 'myBookings'])
         ->name('member.bookings.index');
 
+    // Notifikasi push (aktifkan / matikan di perangkat ini).
+    Route::post('/push/subscribe', [\App\Http\Controllers\Member\PushSubscriptionController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('member.push.subscribe');
+    Route::post('/push/unsubscribe', [\App\Http\Controllers\Member\PushSubscriptionController::class, 'destroy'])
+        ->middleware('throttle:10,1')
+        ->name('member.push.unsubscribe');
+
 });
 
 
