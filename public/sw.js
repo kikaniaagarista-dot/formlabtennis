@@ -1,14 +1,51 @@
 /*
- * Service worker FORMLAB: hanya untuk notifikasi push.
- * Tidak ada handler "fetch", jadi halaman website tetap dimuat seperti biasa (tidak di-cache).
+ * Service worker FORMLAB: notifikasi push + halaman offline.
+ * Halaman website TIDAK di-cache: setiap halaman tetap diambil langsung dari server.
+ * Hanya kalau internet mati, halaman "Kamu sedang offline" yang ditampilkan.
  */
 
-self.addEventListener('install', function () {
-    self.skipWaiting();
+const OFFLINE_CACHE = 'formlab-offline-v1';
+const OFFLINE_URL = '/offline.html';
+
+self.addEventListener('install', function (event) {
+    event.waitUntil(
+        caches.open(OFFLINE_CACHE)
+            .then(function (cache) {
+                return cache.add(OFFLINE_URL);
+            })
+            .then(function () {
+                return self.skipWaiting();
+            })
+    );
 });
 
 self.addEventListener('activate', function (event) {
-    event.waitUntil(self.clients.claim());
+    event.waitUntil(
+        caches.keys()
+            .then(function (keys) {
+                return Promise.all(keys
+                    .filter(function (key) { return key.startsWith('formlab-offline-') && key !== OFFLINE_CACHE; })
+                    .map(function (key) { return caches.delete(key); }));
+            })
+            .then(function () {
+                return self.clients.claim();
+            })
+    );
+});
+
+// Hanya membuka halaman (GET) yang diawasi. Form, pembayaran, gambar, dan lainnya lewat seperti biasa.
+self.addEventListener('fetch', function (event) {
+    const request = event.request;
+
+    if (request.mode !== 'navigate' || request.method !== 'GET') {
+        return;
+    }
+
+    event.respondWith(
+        fetch(request).catch(function () {
+            return caches.match(OFFLINE_URL);
+        })
+    );
 });
 
 self.addEventListener('push', function (event) {
@@ -24,8 +61,8 @@ self.addEventListener('push', function (event) {
 
     event.waitUntil(self.registration.showNotification(title, {
         body: data.body || '',
-        icon: data.icon || '/apple-touch-icon.png',
-        badge: '/apple-touch-icon.png',
+        icon: data.icon || '/icons/icon-192.png',
+        badge: '/icons/icon-192.png',
         tag: data.tag || 'formlab',
         data: { url: data.url || '/' },
     }));

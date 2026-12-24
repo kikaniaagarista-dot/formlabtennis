@@ -32,6 +32,15 @@ Route::get('/', function () {
     return view('home');
 });
 
+// Halaman awal saat aplikasi (PWA) dibuka dari layar HP: arahkan sesuai peran.
+Route::get('/app', function () {
+    if (! auth()->check()) {
+        return redirect()->route('login');
+    }
+
+    return redirect(auth()->user()->role === 'admin' ? '/admin' : '/member');
+})->name('pwa.start');
+
 // Halaman Kebijakan Privasi (wajib untuk login Google)
 Route::view('/privacy', 'privacy')->name('privacy');
 Route::view('/syarat-ketentuan', 'legal.terms')->name('terms');

@@ -101,6 +101,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard | FORMLAB Tennis</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" sizes="any">
+    @include('partials.pwa')
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -977,6 +979,16 @@
             </section>
         @endif
 
+        <!-- PASANG APLIKASI (PWA) -->
+        <section class="push-card" id="installCard" hidden>
+            <div class="push-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+            <div class="push-text">
+                <b>Pasang aplikasi FORMLAB</b>
+                <span>Buka jadwal dan booking langsung dari layar HP, tanpa mengetik alamat website.</span>
+            </div>
+            <button type="button" class="push-btn" id="installBtn">📲 Pasang</button>
+        </section>
+
         <!-- PROGRAM BANNER -->
         <section class="program-banner">
 
@@ -1178,6 +1190,7 @@
 <script src="{{ asset('js/keep-scroll.js') }}" defer></script>
 <script src="{{ asset('js/member-motion.js') }}?v={{ md5_file(public_path('js/member-motion.js')) }}" defer></script>
 <script src="{{ asset('js/push.js') }}?v={{ md5_file(public_path('js/push.js')) }}" defer></script>
+<script src="{{ asset('js/pwa-install.js') }}?v={{ md5_file(public_path('js/pwa-install.js')) }}" defer></script>
 
 {{-- Tur panduan member baru (muncul otomatis sekali) --}}
 <x-member-tour name="dashboard" done-label="Mulai!" :steps="[
